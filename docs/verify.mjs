@@ -1323,12 +1323,17 @@ check(
   'home: headline metric labels avoid jargon',
   homeLabels.join(' | '),
 )
+// Scoped to the gate cards. The four comparative bars deliberately carry no
+// hover prose: their labels name the tool, the caption under the chart states
+// what was measured, and the methodology block below carries the route
+// evidence and the mixed lane's non-comparability disclaimer. A gate card is
+// different, since a bare number there does not say what was measured.
 const homeNotes = await page.evaluate(() =>
-  [...document.querySelectorAll('.home-bench .bench-row')].map((row) => row.dataset.note ?? ''),
+  [...document.querySelectorAll('.home-bench .gate-card')].map((row) => row.dataset.note ?? ''),
 )
 check(
-  homeNotes.every((note) => note.length > 20),
-  'home: every metric has a plain-language explanation on hover',
+  homeNotes.length >= 6 && homeNotes.every((note) => note.length > 20),
+  'home: every release gate has a plain-language explanation on hover',
 )
 await page.goto(`${baseUrl}/reference/benchmarks`, { waitUntil: 'load' })
 const glossaryTerms = await page.evaluate(() =>
@@ -1405,12 +1410,18 @@ await page.goto(`${baseUrl}/`, { waitUntil: 'load' })
 const compLabels = await page.evaluate(() =>
   [...document.querySelectorAll('.home-bench .bench-row')].map((row) => row.dataset.label),
 )
+// Our own matched lane is now called "Oxlint + TSRX", which itself contains
+// the substring "Oxlint". A substring test for the official competitor lane
+// would therefore pass even if that lane were dropped from the chart, so both
+// non-ESLint clauses match the exact label instead: 'official Oxlint' can only
+// be the upstream tool, and 'Oxlint + TSRX' can only be our matched all-TSX
+// lane, never the longer mixed-file label.
 check(
   compLabels.some((l) => l.includes('ESLint')) &&
-    compLabels.some((l) => l.includes('Oxlint')) &&
-    compLabels.some((l) => l.includes('OXC for TSRX')),
-  'comparative: home shows the matched ESLint, Oxlint, and OXC for TSRX lanes',
-  compLabels.filter((l) => /ESLint|Oxlint|OXC for TSRX/.test(l)).join(' | '),
+    compLabels.some((l) => l === 'official Oxlint') &&
+    compLabels.some((l) => l === 'Oxlint + TSRX'),
+  'comparative: home shows the matched ESLint, official Oxlint, and Oxlint + TSRX lanes',
+  compLabels.filter((l) => /ESLint|Oxlint/.test(l)).join(' | '),
 )
 if (mode === 'native') {
   const quick = await page.evaluate(async () => {
