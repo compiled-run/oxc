@@ -5,7 +5,7 @@ use std::{collections::HashSet, error::Error, fmt, str::FromStr, time::Instant};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{ObjectExpression, Program, TSTypeLiteral};
 use oxc_ast_visit::{Visit, walk};
-use oxc_diagnostics::{GraphicalTheme, OxcDiagnostic};
+use oxc_diagnostics::{GraphicalTheme, LabeledSpan, OxcDiagnostic};
 use oxc_formatter::{
     ArrowParentheses, AttributePosition, BracketSameLine, BracketSpacing, CommentLineStrategy,
     CustomGroupDefinition, Expand, GroupEntry, ImportModifier, ImportSelector, JsFormatOptions,
@@ -389,7 +389,7 @@ fn reject_parse_diagnostics(
     let Some(first) = retained.next() else {
         return Ok(());
     };
-    let offset = first.labels.first().map(|label| label.offset());
+    let offset = first.labels.first().map(LabeledSpan::offset);
     let detail =
         std::iter::once(first).chain(retained).map(ToString::to_string).collect::<Vec<_>>();
     Err(FormatError::Parse { detail: detail.join("; "), offset })

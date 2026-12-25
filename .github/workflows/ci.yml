@@ -77,7 +77,7 @@ jobs:
       - name: Lint and test the Rust workspace
         shell: bash
         run: |
-          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo clippy --workspace --all-targets --locked --keep-going -- -D warnings
           cargo test --workspace --all-targets --locked
 
       - name: Build the distributable native executables and parser addon
@@ -157,7 +157,7 @@ jobs:
         if: matrix.node == '20.19.0'
         shell: bash
         run: |
-          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo clippy --workspace --all-targets --locked --keep-going -- -D warnings
           cargo test --workspace --all-targets --locked
 
       - name: Install the locked JavaScript graph without lifecycle scripts
