@@ -25,6 +25,12 @@ pub enum ProjectionError {
         offset: u32,
         name: String,
     },
+    /// A declaration TSUI does not have, such as `component Name() {}`. The message says what to
+    /// write instead.
+    RemovedSyntax {
+        offset: u32,
+        message: &'static str,
+    },
     MarkerSpaceExhausted,
     MarkerMissing {
         index: usize,
@@ -49,7 +55,7 @@ pub enum ProjectionError {
 impl ProjectionError {
     /// The authored-source UTF-8 byte offset this failure points at, when it has one.
     ///
-    /// Five variants carry an offset; the other nine describe a whole-source or marker-level
+    /// Six variants carry an offset; the other nine describe a whole-source or marker-level
     /// failure with no position. Every offset is an index into the `&str` handed to [`crate::scan`]
     /// and is taken at a token start, so it always lands on a character boundary. This accessor
     /// exists so a caller that needs the position never has to re-parse the [`fmt::Display`] text,
@@ -62,7 +68,8 @@ impl ProjectionError {
             | Self::UnsupportedSyntax { offset, .. }
             | Self::UnterminatedSyntax { offset, .. }
             | Self::MalformedSyntax { offset, .. }
-            | Self::UnclosedTag { offset, .. } => Some(*offset),
+            | Self::UnclosedTag { offset, .. }
+            | Self::RemovedSyntax { offset, .. } => Some(*offset),
             Self::SourceTooLarge
             | Self::MarkerSpaceExhausted
             | Self::MarkerMissing { .. }
@@ -95,6 +102,7 @@ impl fmt::Display for ProjectionError {
             Self::UnclosedTag { name, .. } => {
                 formatter.write_str(&crate::model::unclosed_tag_message(name))
             }
+            Self::RemovedSyntax { message, .. } => formatter.write_str(message),
             Self::MarkerSpaceExhausted => {
                 formatter.write_str("unable to create a collision-free TSUI marker namespace")
             }
@@ -145,6 +153,10 @@ mod tests {
             // exactly why re-parsing the text is the wrong way to read it.
             assert!(error.to_string().contains("byte 7"), "{error}");
         }
+
+        let removed = ProjectionError::RemovedSyntax { offset: 7, message: "write a function" };
+        assert_eq!(removed.byte_offset(), Some(7));
+        assert_eq!(removed.to_string(), "write a function");
 
         let positionless = [
             ProjectionError::SourceTooLarge,

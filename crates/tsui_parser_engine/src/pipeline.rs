@@ -11,7 +11,8 @@ use oxc_adapter::{
 };
 use tsui_syntax::{
     ImplicitClose, Overlay, OverlayView, PARSER_RECOVERY_DIAGNOSTIC, ProjectionView,
-    SyntheticAnchor, project_for_parser, recover_for_parser, scan_for_parser,
+    SyntheticAnchor, name_removed_syntax, project_for_parser, recover_for_parser, removed_syntax,
+    scan_for_parser,
 };
 use tsui_tape_schema::{
     CommentTable, DiagnosticPhase, DiagnosticSeverity, DiagnosticTable, FlatTape, ModuleTable,
@@ -206,7 +207,7 @@ fn parse_tsui_utf8_source_once<W: Utf16WorkObserver>(
             return projection_grammar_result(
                 source,
                 options.filename,
-                &error,
+                &name_removed_syntax(source, error),
                 retain_rejection_module_names,
             );
         }
@@ -238,6 +239,18 @@ fn parse_tsui_utf8_source_once<W: Utf16WorkObserver>(
         retain_module,
         observer,
     )
+}
+
+/// The failure for a declaration TSUI does not have, when the first error stopped on one.
+fn removed_syntax_result(
+    source: &str,
+    errors: &DiagnosticTable,
+    filename: &str,
+    retain_rejection_module_names: bool,
+) -> Option<Result<TsuiParseResult, TsuiParseError>> {
+    let label = errors.labels(errors.records().first()?.labels)?.first()?;
+    let error = removed_syntax(source, label.span.start)?;
+    Some(projection_grammar_result(source, filename, &error, retain_rejection_module_names))
 }
 
 fn parse_direct<W: Utf16WorkObserver>(
@@ -275,6 +288,13 @@ fn parse_direct<W: Utf16WorkObserver>(
     }
     require_one_oxc_parse(parsed.parse_count)?;
     let mut errors = parsed.errors;
+    if parsed.syntax_failed
+        && parsed.program.is_none()
+        && let Some(result) =
+            removed_syntax_result(source, &errors, options.filename, retain_rejection_module_names)
+    {
+        return result;
+    }
     let suppressed_diagnostics = parsed.suppressed_diagnostics;
     render_diagnostic_codeframes(options.filename, source, &mut errors)
         .map_err(TsuiParseError::from)?;
@@ -401,6 +421,13 @@ fn parse_projected<W: Utf16WorkObserver>(
         projection_view.segments,
         options.recovery == TsuiParseRecovery::Editor,
     )?;
+    if syntax_failed
+        && program.is_none()
+        && let Some(result) =
+            removed_syntax_result(source, &errors, options.filename, retain_rejection_module_names)
+    {
+        return result;
+    }
     push_invalid_dynamic_tag_diagnostics(
         source,
         &mut errors,

@@ -23,8 +23,9 @@ use crate::{DynamicTagContract, DynamicTagError, SourceKind, find_invalid_dynami
 /// Why one canonical Oxfmt formatting pass produced no output.
 #[derive(Debug)]
 pub enum FormatError {
-    /// Canonical OXC could not parse the projected source. Holds its joined diagnostic text.
-    Parse { detail: String },
+    /// Canonical OXC could not parse the projected source. Holds its joined diagnostic text and
+    /// the projected byte offset of the first diagnostic, when it has one.
+    Parse { detail: String, offset: Option<u32> },
     /// Canonical Oxfmt built a document it could not print. Holds its wording.
     Print { detail: String },
     /// One of the caller's Oxfmt options is not usable.
@@ -36,7 +37,7 @@ pub enum FormatError {
 impl fmt::Display for FormatError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Parse { detail } => write!(formatter, "OXC formatter parse failed: {detail}"),
+            Self::Parse { detail, .. } => write!(formatter, "OXC formatter parse failed: {detail}"),
             Self::Print { detail } => write!(formatter, "OXC formatter print failed: {detail}"),
             Self::Options(error) => error.fmt(formatter),
             Self::DynamicTags(error) => error.fmt(formatter),
@@ -388,9 +389,10 @@ fn reject_parse_diagnostics(
     let Some(first) = retained.next() else {
         return Ok(());
     };
+    let offset = first.labels.first().map(|label| label.offset());
     let detail =
         std::iter::once(first).chain(retained).map(ToString::to_string).collect::<Vec<_>>();
-    Err(FormatError::Parse { detail: detail.join("; ") })
+    Err(FormatError::Parse { detail: detail.join("; "), offset })
 }
 
 /// Counts non-empty object and type literals whose source has a line break between `{` and the

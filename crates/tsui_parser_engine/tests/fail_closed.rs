@@ -59,3 +59,34 @@ fn affine_authored_comments_are_byte_validated_and_accepted() {
         );
     }
 }
+
+#[test]
+fn a_component_declaration_and_a_renders_clause_say_to_write_a_function() {
+    for (source, word) in [
+        ("component App() { return <a />; }", "component"),
+        ("export component App() { return <a />; }", "component"),
+        ("export default component App({ a }: Props) @{ <a /> }", "component"),
+        ("function View() @{ <a /> }\ncomponent App() @{ <a /> }", "component"),
+        ("function App() renders Row @{ <a /> }", "renders"),
+        ("function App() renders Row { return <a />; }", "renders"),
+    ] {
+        assert_failed(source);
+        let result = parse_tsui(&TsuiParseRequest { source }).unwrap();
+        let [error] = result.errors.records() else {
+            panic!("{source}: one error, got {}", result.errors.records().len());
+        };
+        let message = result.errors.string(error.message).unwrap();
+        assert!(message.contains(&format!("`{word}`")), "{source}: {message}");
+        assert!(message.contains("Write a function"), "{source}: {message}");
+        let start = result.errors.labels(error.labels).unwrap()[0].span.start;
+        assert_eq!(start as usize, source.find(word).unwrap(), "{source}");
+    }
+    for source in [
+        "const component = 1; component;",
+        "component as Type;",
+        "function component() @{ <a /> }",
+        "const renders = component(1);",
+    ] {
+        assert_complete(source);
+    }
+}

@@ -12,11 +12,14 @@ use std::{
 use globset::{Glob, GlobSet, GlobSetBuilder};
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use oxc_adapter::{
-    DynamicTagContract, FormatOptions as EngineFormatOptions, FormatRequest, SourceKind,
+    DynamicTagContract, FormatError as EngineFormatError, FormatOptions as EngineFormatOptions,
+    FormatRequest, SourceKind,
 };
 use serde::Deserialize;
 use serde_json::Value;
-use tsui_syntax::{lift_formatted, project_for_format, scan_for_parser};
+use tsui_syntax::{
+    lift_formatted, name_removed_syntax, project_for_format, removed_syntax, scan_for_parser,
+};
 
 pub use error::{ConfigScope, FormatError, GlobField};
 pub use oxc_adapter::OXC_REVISION;
@@ -698,11 +701,12 @@ fn format_once(
 
     let mut timings = FormatTimings::default();
     let started = Instant::now();
-    let overlay = scan_for_parser(source)?;
+    let overlay = scan_for_parser(source).map_err(|error| name_removed_syntax(source, error))?;
     timings.scan_ns = elapsed_ns(started);
 
     let started = Instant::now();
-    let projection = project_for_format(source, &overlay)?;
+    let projection =
+        project_for_format(source, &overlay).map_err(|error| name_removed_syntax(source, error))?;
     timings.projection_ns = elapsed_ns(started);
 
     let engine = oxc_adapter::format(&FormatRequest {
@@ -713,6 +717,14 @@ fn format_once(
         }),
         options: options.map(|options| &options.engine),
         tsui: true,
+    })
+    .map_err(|error| match error {
+        // The projection leaves these words as written, so its own text names them.
+        EngineFormatError::Parse { offset: Some(offset), .. } => {
+            removed_syntax(projection.source(), offset)
+                .map_or(FormatError::Engine(error), FormatError::RemovedSyntax)
+        }
+        error => FormatError::Engine(error),
     })?;
     timings.parse_ns = engine.timings.parse_ns;
     timings.format_ns = engine.timings.format_ns;
@@ -2653,6 +2665,18 @@ mod tests {
             let first = format_text(Path::new("App.tsui"), source).unwrap();
             assert_eq!(first.code, expected);
             assert_eq!(format_text(Path::new("App.tsui"), &first.code).unwrap().code, expected);
+        }
+    }
+
+    #[test]
+    fn a_component_declaration_is_refused_with_what_to_write_instead() {
+        for source in [
+            "export component App() { return <a />; }",
+            "export component App() @{ <a /> }",
+            "function App() renders Row @{ <a /> }",
+        ] {
+            let error = format_text(Path::new("App.tsui"), source).unwrap_err().to_string();
+            assert!(error.contains("Write a function"), "{source}: {error}");
         }
     }
 }

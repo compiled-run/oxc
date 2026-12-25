@@ -7,6 +7,7 @@ mod parser_recovery;
 mod parser_scanner;
 mod projection;
 mod projection_view;
+mod removed_syntax;
 mod scanner;
 mod script_end_tags;
 
@@ -29,6 +30,7 @@ pub use projection::{
     project_for_format, project_for_lint, project_for_types,
 };
 pub use projection_view::{ProjectionSegment, ProjectionView};
+pub use removed_syntax::{name_removed_syntax, removed_syntax};
 pub use script_end_tags::{
     SCRIPT_END_TAG_IN_BODY_CODE, ScriptEndTagInBody, script_end_tags_in_body,
 };

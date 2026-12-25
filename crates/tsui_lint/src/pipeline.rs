@@ -12,8 +12,8 @@ use oxc_adapter::{
     LintResult, OXC_REVISION, SourceKind, TypeBatchFile, TypeBatchOverlay,
 };
 use tsui_syntax::{
-    MappedProjection, SCRIPT_END_TAG_IN_BODY_CODE, TypeProjection, project_for_lint,
-    project_for_types, scan_for_parser, script_end_tags_in_body,
+    MappedProjection, SCRIPT_END_TAG_IN_BODY_CODE, TypeProjection, name_removed_syntax,
+    project_for_lint, project_for_types, removed_syntax, scan_for_parser, script_end_tags_in_body,
 };
 
 use crate::{
@@ -151,7 +151,15 @@ pub(crate) fn run_syntax_lint(
     path: &Path,
     source: &str,
 ) -> Result<(PreparedSource, LintResult), LintError> {
-    let prepared = prepare_source(path, source, session.engine.type_aware_enabled())?;
+    let prepared =
+        prepare_source(path, source, session.engine.type_aware_enabled()).map_err(|error| {
+            match error {
+                LintError::Projection(error) => {
+                    LintError::Projection(name_removed_syntax(source, error))
+                }
+                error => error,
+            }
+        })?;
     let parse_source = prepared.parse_source(source);
     let request = LintRequest {
         path,
@@ -172,7 +180,8 @@ pub(crate) fn run_syntax_lint(
         // be mapped back to what the user wrote. A span the projection cannot map is dropped
         // rather than invented; the file is still named, and the batch still continues.
         Err(EngineLintError::Parse { detail, diagnostics }) => {
-            return Err(unparsed(path, "OXC parse failed", detail, diagnostics, &prepared));
+            let error = unparsed(path, "OXC parse failed", detail, diagnostics, &prepared);
+            return Err(removed_syntax_in(source, &error, &prepared).unwrap_or(error));
         }
         Err(EngineLintError::Semantic { detail, diagnostics }) => {
             let headline = "OXC semantic analysis failed";
@@ -181,6 +190,22 @@ pub(crate) fn run_syntax_lint(
         Err(error) => return Err(error.into()),
     };
     Ok((prepared, syntax))
+}
+
+/// The removed syntax the parser stopped on, when that is what an unparsed TSUI file holds.
+fn removed_syntax_in(
+    source: &str,
+    error: &LintError,
+    prepared: &PreparedSource,
+) -> Option<LintError> {
+    let LintError::Unparsed(unparsed) = error else {
+        return None;
+    };
+    if !prepared.is_tsui {
+        return None;
+    }
+    let label = unparsed.diagnostics.first()?.labels.first()?;
+    removed_syntax(source, label.offset).map(LintError::Projection)
 }
 
 fn unparsed(

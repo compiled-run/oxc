@@ -62,3 +62,25 @@ fn an_unparsable_file_is_a_named_positioned_error_and_the_batch_continues() {
     }
     let _ = fs::remove_dir_all(directory);
 }
+
+#[test]
+fn a_component_declaration_is_reported_with_what_to_write_instead() {
+    let directory = scratch("removed-syntax");
+    fs::write(directory.join(".oxlintrc.json"), "{}").unwrap();
+    let session = LintSession::new(&directory, None, &[], false).unwrap();
+    for (source, word) in [
+        ("export component App() {\n\treturn <a />;\n}\n", "component"),
+        ("export component App() @{\n\t<a />\n}\n", "component"),
+        ("function App() renders Row @{\n\t<a />\n}\n", "renders"),
+    ] {
+        let path = directory.join("App.tsui");
+        fs::write(&path, source).unwrap();
+        let outputs = session.lint_files(&[path]).unwrap();
+        let [diagnostic] = &outputs[0].diagnostics[..] else {
+            panic!("{source}: {:?}", outputs[0].diagnostics);
+        };
+        assert!(diagnostic.message.contains("Write a function"), "{}", diagnostic.message);
+        assert_eq!(diagnostic.labels[0].span.offset as usize, source.find(word).unwrap());
+    }
+    let _ = fs::remove_dir_all(directory);
+}

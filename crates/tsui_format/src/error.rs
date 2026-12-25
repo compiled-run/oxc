@@ -104,6 +104,8 @@ pub enum FormatError {
     SourceKind(SourceKindError),
     /// The TSUI source could not be scanned, projected, or lifted back.
     Projection(ProjectionError),
+    /// The parse stopped on a declaration TSUI does not have. Holds what to write instead.
+    RemovedSyntax(ProjectionError),
     /// Canonical Oxfmt could not parse, print, or accept its options.
     Engine(EngineFormatError),
 }
@@ -196,7 +198,7 @@ impl fmt::Display for FormatError {
                 write!(formatter, "Oxfmt config base is not a directory: {}", path.display())
             }
             Self::SourceKind(error) => error.fmt(formatter),
-            Self::Projection(error) => error.fmt(formatter),
+            Self::Projection(error) | Self::RemovedSyntax(error) => error.fmt(formatter),
             Self::Engine(error) => error.fmt(formatter),
         }
     }
@@ -209,7 +211,7 @@ impl Error for FormatError {
                 Some(error)
             }
             Self::SourceKind(error) => Some(error),
-            Self::Projection(error) => Some(error),
+            Self::Projection(error) | Self::RemovedSyntax(error) => Some(error),
             Self::Engine(error) => Some(error),
             _ => None,
         }

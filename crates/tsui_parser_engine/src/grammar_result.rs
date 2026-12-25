@@ -24,7 +24,8 @@ pub(super) fn projection_grammar_result(
         ProjectionError::UnsupportedSyntax { offset, .. }
         | ProjectionError::UnterminatedSyntax { offset, .. }
         | ProjectionError::MalformedSyntax { offset, .. }
-        | ProjectionError::UnclosedTag { offset, .. } => *offset,
+        | ProjectionError::UnclosedTag { offset, .. }
+        | ProjectionError::RemovedSyntax { offset, .. } => *offset,
         other => return Err(TsuiParseError::from(other.clone())),
     };
     let message = error.to_string();
