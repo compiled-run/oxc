@@ -19,11 +19,12 @@ pub fn removed_syntax(source: &str, offset: u32) -> Option<ProjectionError> {
     let line_start = before.rfind(['\n', '\r']).map_or(0, |index| index + 1);
     let line = source[line_start..].split(['\n', '\r']).next()?;
     // The statement may end on this line and fail on a later word, so only the words up to the
-    // failure count.
+    // failure count. A missing semicolon is reported at the end of the word before it, so the
+    // word right after the failure counts too.
     let (word, message) = declaration(line, "component", starts_statement)
         .map(|index| (index, COMPONENT))
         .or_else(|| declaration(line, "renders", ends_signature).map(|index| (index, RENDERS)))?;
-    if line_start + word > at {
+    if source.get(at..line_start + word).is_some_and(|between| !between.trim().is_empty()) {
         return None;
     }
     let offset = u32::try_from(line_start + word).ok()?;
@@ -104,6 +105,8 @@ mod tests {
             at(source, "renders"),
             Some(ProjectionError::RemovedSyntax { offset: 15, message: RENDERS })
         );
+        // Where the parser reports the semicolon it misses: right after the parameters.
+        assert_eq!(at(source, " renders"), at(source, "renders"));
     }
 
     #[test]
@@ -117,6 +120,7 @@ mod tests {
             ("component App() {}\nconst = 1;", "= 1"),
             ("const = 1; component App() {}", "= 1"),
             ("renders Row", "Row"),
+            ("function App( = 1) renders Row", "= 1"),
         ] {
             assert_eq!(at(source, needle), None, "{source}");
         }
