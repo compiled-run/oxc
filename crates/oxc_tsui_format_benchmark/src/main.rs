@@ -5,7 +5,6 @@
 // readable rates. The harness is release-only and retains every raw latency/RSS sample.
 #![expect(
     clippy::cast_precision_loss,
-    clippy::similar_names,
     clippy::struct_field_names,
     clippy::too_many_lines,
     reason = "benchmark math converts bounded counters to floating point and the report structs name their units"
