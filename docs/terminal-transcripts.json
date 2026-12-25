@@ -82,7 +82,7 @@
       ]
     },
     "formatting-usage": {
-      "caption": "Real output, captured at build time. The sample src/Counter.tsui starts with double quotes and no statement semicolons after JSX, so the formatter has work to do.",
+      "caption": "Real output, captured at build time. The sample src/Counter.tsui starts with double quotes and sloppy spacing, so the formatter has work to do.",
       "transcript": [
         {
           "comment": "Check without modifying files; exits 1 and lists files that differ",
