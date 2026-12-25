@@ -812,9 +812,7 @@ async function runSetupValueSession({
 /**
  * Drive the real VS Code sessions.
  *
- * Everything above is exported harness: `tests/editor/vscode-run.mjs` reuses it
- * to build the same install-only workspace for this repository's own client, so
- * the packing, local registry, decoy, and fixture machinery has one definition.
+ * Everything above is exported harness.
  */
 async function main() {
   const officialExtension = await resolveOfficialExtension();

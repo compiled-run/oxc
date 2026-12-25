@@ -602,8 +602,7 @@ test("an explicit --config is honoured on the .tsui path", async () => {
 });
 
 test("context.filename is the projection's path in the mirror, not the authored .tsui", async () => {
-  // Documented in docs/integrations/custom-js-plugins.md as a known difference.
-  // Pinning it here is what stops that paragraph becoming a guess.
+  // A known difference from linting an ordinary file.
   await withProject(
     {
       jsPlugins: ["./demo-plugin.mjs"],

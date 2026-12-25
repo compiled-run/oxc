@@ -476,7 +476,7 @@ test(
           },
           {
             label: "the key is rewritten to the collider's shim",
-            // The exact thing `docs/guide/getting-started.md:213` claims is ours.
+            // The shim another tool owns.
             settings: `${JSON.stringify({ [EDITOR_KEY]: "node_modules/.bin/oxlint" }, null, 2)}\n`,
             expected: /would spawn .*node_modules[\\/]\.bin[\\/]oxlint\b/u,
           },

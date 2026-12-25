@@ -400,8 +400,7 @@ test("an isolated consumer resolves every public export and bin from the package
     }
 
     // --- The capability calling convention -------------------------------
-    // Documented in docs/architecture/provider-protocol.md, "Capability
-    // calling convention". No host calls lint or format through discovery, so
+    // No host calls lint or format through discovery, so
     // these assertions are what an adopting host would be able to rely on.
     const executors = [
       ["oxc-tsui-lint", "lint", []],

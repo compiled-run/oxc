@@ -40,28 +40,11 @@
 // What this script deliberately does NOT touch:
 //
 //   * `Cargo.lock`, `licenses/rust-dependencies.json`, `licenses/RUST_DEPENDENCIES.md`,
-//     `pnpm-lock.yaml`, `packages/vscode/licenses/*`, `docs/terminal-transcripts.json`
-//     and `docs/acceptance/performance-report.json`. Those are generated, and a
-//     text substitution would desynchronise them from the checksums and hashes
-//     they also carry. `docs/releasing/publish-runbook.md` lists the command
-//     that regenerates each one, in the order they have to run.
-//
-//   * `docs/releasing/v0.1.0-launch.json`. Its `version` field is a launch
-//     identity marker, not a per-release manifest. It is read in exactly one
-//     place, `tests/release/launch-contract.test.mjs`, which pins it to the
-//     literal `0.1.0`.
-//
-//   * `docs/releasing/publish-runbook.md` and the historical release notes.
-//     Their version references are true statements about what is already on the
-//     registry. Rewriting them would turn accurate history into a lie.
+//     and `pnpm-lock.yaml`. Those are generated, and a text substitution would
+//     desynchronise them from the checksums and hashes they also carry.
 //
 //   * `benchmarks/**/results-*.json`. Those are dated evidence files recording
-//     what a specific binary measured. They are history too.
-//
-// The lockstep backstop is `pnpm run test:release`
-// (`tests/release/launch-contract.test.mjs`), which reads the root manifest at
-// runtime and asserts every package manifest equals it. If this script ever
-// drifts from the real surface, that test is what catches it.
+//     what a specific binary measured. They are history.
 
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";

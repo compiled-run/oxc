@@ -1,7 +1,7 @@
 {
   "name": "@markless/oxc-monorepo",
   "version": "0.26.0",
-  "description": "The official OXC integration for TSUI",
+  "description": "Linter, formatter and parser for .tsui files, built on OXC",
   "private": true,
   "keywords": [
     "oxc",

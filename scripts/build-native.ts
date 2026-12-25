@@ -7,9 +7,7 @@
 // leading subcommand. Tools that spawn `target/release/oxc-tsui` with a
 // subcommand need nothing extra, but a caller that can only name a file still
 // needs the old name to exist. `benchmarks/native-format/budgets.json` is one:
-// its `candidateBinary` is byte-frozen evidence (the file is SHA-256 pinned by
-// tests/acceptance/performance-contract.test.mjs and embedded in
-// docs/acceptance/performance-report.json), so the path has to be made valid
+// its `candidateBinary` names a file path only, so the path has to be made valid
 // rather than edited. Pointing it at plain `oxc-tsui` would silently benchmark
 // the linter, because that is the no-tool default.
 //

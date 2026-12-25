@@ -1,7 +1,7 @@
 {
   "name": "@markless/oxc",
   "version": "0.26.0",
-  "description": "The official OXC integration for TSUI — Rust-native Oxlint and Oxfmt for .tsui, JavaScript, TypeScript, and JSX",
+  "description": "Linter, formatter and parser for .tsui files, built on OXC",
   "keywords": [
     "formatter",
     "javascript",

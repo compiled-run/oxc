@@ -10,10 +10,7 @@ pnpm run benchmark:native-format
 Use `pnpm run build:native`, not bare `cargo build`. The three old release
 binaries are now one multi-call executable that selects its tool from `argv[0]`
 or from a leading subcommand, and `budgets.json` names the candidate by file
-path only, so it cannot pass a subcommand. `budgets.json` is frozen evidence:
-`tests/acceptance/performance-contract.test.mjs` pins its SHA-256 and
-`docs/acceptance/performance-report.json` embeds its exact bytes, so the
-`candidateBinary` path is made valid instead of edited. It also cannot simply
+path only, so it cannot pass a subcommand. It also cannot simply
 point at `target/release/oxc-tsui`, because with no tool in `argv[0]` and no
 subcommand that binary runs the linter, which would silently measure the wrong
 tool.
