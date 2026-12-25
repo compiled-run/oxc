@@ -27,6 +27,9 @@ jobs:
   correctness:
     name: Node 24.22.2 / Rust 1.97.0 (correctness)
     runs-on: ubuntu-24.04
+    env:
+      # rust-toolchain.toml says stable and would win over rustup default
+      RUSTUP_TOOLCHAIN: 1.97.0
     timeout-minutes: 50
     steps:
       - name: Check out the exact source revision
@@ -101,6 +104,9 @@ jobs:
   product-floor:
     name: Product floor / Node ${{ matrix.node }} / Rust 1.96.0
     runs-on: ubuntu-24.04
+    env:
+      # rust-toolchain.toml says stable and would win over rustup default
+      RUSTUP_TOOLCHAIN: 1.96.0
     timeout-minutes: 50
     strategy:
       fail-fast: false
@@ -191,6 +197,9 @@ jobs:
     # is the whole cost of covering a platform.
     name: Install and arbitration (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
+    env:
+      # rust-toolchain.toml says stable and would win over rustup default
+      RUSTUP_TOOLCHAIN: 1.96.0
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -327,6 +336,9 @@ jobs:
   supported-vite-plus:
     name: Clean install / Vite+ 1.5.1 and 1.10.0
     runs-on: ubuntu-24.04
+    env:
+      # rust-toolchain.toml says stable and would win over rustup default
+      RUSTUP_TOOLCHAIN: 1.96.0
     timeout-minutes: 50
     steps:
       - name: Check out the exact source revision
