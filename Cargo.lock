@@ -947,7 +947,7 @@ dependencies = [
 
 [[package]]
 name = "oxc_adapter"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "globset",
  "json-strip-comments",
@@ -1474,7 +1474,7 @@ dependencies = [
 
 [[package]]
 name = "oxc_tsui_benchmark"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "memory-stats",
  "oxc_adapter",
@@ -1486,7 +1486,7 @@ dependencies = [
 
 [[package]]
 name = "oxc_tsui_cli"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "ignore",
  "oxc_adapter",
@@ -1498,7 +1498,7 @@ dependencies = [
 
 [[package]]
 name = "oxc_tsui_format_benchmark"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "memory-stats",
  "oxc_adapter",
@@ -1533,7 +1533,7 @@ dependencies = [
 
 [[package]]
 name = "parser_napi_binding"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "mimalloc-safe",
  "napi",
@@ -2122,7 +2122,7 @@ dependencies = [
 
 [[package]]
 name = "tsui_format"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "globset",
  "ignore",
@@ -2135,7 +2135,7 @@ dependencies = [
 
 [[package]]
 name = "tsui_lint"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "memchr",
  "oxc_adapter",
@@ -2146,7 +2146,7 @@ dependencies = [
 
 [[package]]
 name = "tsui_parser_engine"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "oxc_adapter",
  "tsui_syntax",
@@ -2157,14 +2157,14 @@ dependencies = [
 
 [[package]]
 name = "tsui_syntax"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "unicode-id-start",
 ]
 
 [[package]]
 name = "tsui_tape_schema"
-version = "0.26.0"
+version = "0.27.0"
 
 [[package]]
 name = "unicode-id"

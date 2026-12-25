@@ -687,7 +687,7 @@ test("the real entry point discovers the index and still starts only canonical O
   context.after(() => rm(project, { recursive: true, force: true }));
   await writeFile(
     join(project, "package.json"),
-    `${JSON.stringify({ name: "host", private: true, dependencies: { "@markless/oxc": "0.26.0" } })}\n`,
+    `${JSON.stringify({ name: "host", private: true, dependencies: { "@markless/oxc": "0.27.0" } })}\n`,
   );
   await mkdir(join(project, "node_modules/@markless"), { recursive: true });
   await symlink(toolchainRoot, join(project, "node_modules/@markless/oxc"), "dir");
@@ -745,7 +745,7 @@ test("a folder with no package.json above it still formats .tsui through the ins
   await mkdir(join(frontend, "node_modules/@markless"), { recursive: true });
   await writeFile(
     join(frontend, "package.json"),
-    `${JSON.stringify({ name: "frontend", private: true, devDependencies: { "@markless/oxc": "0.26.0" } })}\n`,
+    `${JSON.stringify({ name: "frontend", private: true, devDependencies: { "@markless/oxc": "0.27.0" } })}\n`,
   );
   await symlink(toolchainRoot, join(frontend, "node_modules/@markless/oxc"), "dir");
   const sourcePath = join(frontend, "Hello.tsui");
@@ -799,7 +799,7 @@ test("a project's own official Oxlint is the canonical upstream when the launche
   context.after(() => rm(project, { recursive: true, force: true }));
   await writeFile(
     join(project, "package.json"),
-    `${JSON.stringify({ name: "host", private: true, dependencies: { "@markless/oxc": "0.26.0", oxlint: "1.81.0" } })}\n`,
+    `${JSON.stringify({ name: "host", private: true, dependencies: { "@markless/oxc": "0.27.0", oxlint: "1.81.0" } })}\n`,
   );
   await mkdir(join(project, "node_modules/@markless"), { recursive: true });
   await symlink(toolchainRoot, join(project, "node_modules/@markless/oxc"), "dir");

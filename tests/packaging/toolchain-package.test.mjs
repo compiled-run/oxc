@@ -238,7 +238,7 @@ test("an isolated consumer resolves every public export and bin from the package
         name: "clean-oxc-tsui-consumer",
         private: true,
         type: "module",
-        devDependencies: { "@markless/oxc": "0.26.0" },
+        devDependencies: { "@markless/oxc": "0.27.0" },
       }, null, 2)}\n`,
     );
 
@@ -513,7 +513,7 @@ test("the canonical command names arbitrate from the project manifest alone", as
   try {
     // Nothing declared: the launcher keeps the name, which is the only reason a
     // plain install reaches a released host at all.
-    const plain = await project("plain", { "@markless/oxc": "0.26.0" });
+    const plain = await project("plain", { "@markless/oxc": "0.27.0" });
     assert.deepEqual(await decideCanonicalCommand("oxlint", { cwd: plain }), {
       command: "oxlint",
       owner: "@markless/oxc",
@@ -524,13 +524,13 @@ test("the canonical command names arbitrate from the project manifest alone", as
     // A transitive official package is not a statement about the command name,
     // so an installed-but-undeclared `oxlint` changes nothing. This is the case
     // every Vite+ project is in.
-    const transitive = await project("transitive", { "@markless/oxc": "0.26.0" }, { oxlint: officialOxlint });
+    const transitive = await project("transitive", { "@markless/oxc": "0.27.0" }, { oxlint: officialOxlint });
     assert.equal((await decideCanonicalCommand("oxlint", { cwd: transitive })).owner, "@markless/oxc");
 
     // A direct declaration is such a statement, and it wins outright.
     const pinned = await project(
       "pinned",
-      { "@markless/oxc": "0.26.0", oxlint: "1.72.0" },
+      { "@markless/oxc": "0.27.0", oxlint: "1.72.0" },
       { oxlint: officialOxlint },
     );
     const deferred = await decideCanonicalCommand("oxlint", { cwd: pinned });
@@ -551,7 +551,7 @@ test("the canonical command names arbitrate from the project manifest alone", as
     // nearest project root, so a nested directory inherits it.
     const development = await project(
       "development",
-      { "@markless/oxc": "0.26.0" },
+      { "@markless/oxc": "0.27.0" },
       { oxlint: officialOxlint },
     );
     const developmentManifest = JSON.parse(
@@ -571,17 +571,17 @@ test("the canonical command names arbitrate from the project manifest alone", as
     // Deferring to it would re-enter this launcher without bound, so it does not.
     const bridged = await project(
       "bridged",
-      { "@markless/oxc": "0.26.0", oxlint: "1.72.0" },
+      { "@markless/oxc": "0.27.0", oxlint: "1.72.0" },
       {
         oxlint: {
           manifest: {
             name: "oxlint",
-            version: "0.26.0",
+            version: "0.27.0",
             bin: { oxlint: "./bin/oxlint" },
             oxcTsuiCompatibility: {
               schemaVersion: 1,
               provider: "oxc-tsui",
-              providerVersion: "0.26.0",
+              providerVersion: "0.27.0",
               capability: "lint",
             },
           },
@@ -596,7 +596,7 @@ test("the canonical command names arbitrate from the project manifest alone", as
     // Genuinely ambiguous: the project named a package that is not there. There
     // is no safe guess, so it refuses instead of quietly linting with the wrong
     // tool.
-    const missing = await project("missing", { "@markless/oxc": "0.26.0", oxfmt: "0.44.0" });
+    const missing = await project("missing", { "@markless/oxc": "0.27.0", oxfmt: "0.44.0" });
     await assert.rejects(
       () => decideCanonicalCommand("oxfmt", { cwd: missing }),
       /declares the official oxfmt package in dependencies.*not installed/su,
@@ -764,7 +764,7 @@ async function providerFixture(temporary, name, { ownsLinterShim }) {
         name: basename(name),
         private: true,
         type: "module",
-        devDependencies: { "@markless/oxc": "0.26.0" },
+        devDependencies: { "@markless/oxc": "0.27.0" },
       },
       null,
       2,
@@ -772,7 +772,7 @@ async function providerFixture(temporary, name, { ownsLinterShim }) {
   );
   await writeFile(
     join(provider, "package.json"),
-    `${JSON.stringify({ name: "@markless/oxc", version: "0.26.0", bin: { oxlint: "./bin/oxlint" } }, null, 2)}\n`,
+    `${JSON.stringify({ name: "@markless/oxc", version: "0.27.0", bin: { oxlint: "./bin/oxlint" } }, null, 2)}\n`,
   );
   await writeFile(join(provider, "bin", "oxlint"), "#!/usr/bin/env node\n");
 
@@ -1437,7 +1437,7 @@ test("unnecessary is proven from every folder that might be opened, not assumed"
     await mkdir(join(monorepo, "node_modules", ".bin"), { recursive: true });
     await writeFile(
       join(hoisted, "package.json"),
-      `${JSON.stringify({ name: "@markless/oxc", version: "0.26.0", bin: { oxlint: "./bin/oxlint" } }, null, 2)}\n`,
+      `${JSON.stringify({ name: "@markless/oxc", version: "0.27.0", bin: { oxlint: "./bin/oxlint" } }, null, 2)}\n`,
     );
     await writeFile(join(hoisted, "bin", "oxlint"), "#!/usr/bin/env node\n");
     const rootShim = join(monorepo, "node_modules", ".bin", "oxlint");

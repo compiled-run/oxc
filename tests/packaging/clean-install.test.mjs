@@ -128,7 +128,7 @@ test("untouched tarballs run the complete supported workflow from an empty consu
     private: true,
     type: "module",
     dependencies: {
-      "@markless/oxc": "0.26.0",
+      "@markless/oxc": "0.27.0",
       "vite-plus": "1.10.0",
     },
   };

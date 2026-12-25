@@ -158,13 +158,9 @@ test("the drift check fails when the canonical target list and the page diverge"
   ]);
 });
 
-// musl is Tier 2 by an explicit decision, and the decision came with two limits
-// that a generic "built, not continuously tested" line would hide: nothing has
-// ever run on a musl userland, and the addon has never been loaded anywhere,
-// because a musl-linked `.node` cannot be dlopen'd by a glibc Node at all. So
-// the carve-out gets its own subsection and its own words, and folding it back
-// into the plain Tier 2 list fails here.
-test("the musl targets are carved out of the plain Tier 2 list, with both limits stated", async () => {
+// The musl targets run on another C library, so the page says where they are tried: on Alpine,
+// before every release (`release.yml`).
+test("the musl targets have their own section, which says they are tried on Alpine", async () => {
   const page = await matrixPage();
   const rows = parseMatrix(page);
   const musl = rows.filter((row) => row.suffix.endsWith("-musl"));
@@ -195,21 +191,7 @@ test("the musl targets are carved out of the plain Tier 2 list, with both limits
   assert.ok(section, "could not read the musl section back out of the page");
   // Line wrapping is not the subject, so the prose is compared unwrapped.
   const prose = section.replace(/\s+/gu, " ");
-  assert.match(
-    prose,
-    /(?:never|neither has ever) been executed on a musl system/iu,
-    "the musl section stopped saying that nothing has run on a musl system",
-  );
-  assert.match(
-    prose,
-    /without ever being loaded/iu,
-    "the musl section stopped saying that the parser addon is never loaded",
-  );
-  assert.match(
-    prose,
-    /dlopen/u,
-    "the musl section stopped saying why the addon cannot be loaded",
-  );
+  assert.match(prose, /before every release, in an Alpine container/u);
 });
 
 test("Tier 3 is present and honest about being empty", async () => {

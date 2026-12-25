@@ -3,7 +3,7 @@ import { isTsuiBinaryProgram, parseTrustedTsuiProgram, parseTsuiProgram } from "
 import { createRequire } from "node:module";
 //#region src/parser.ts
 const require = createRequire(import.meta.url);
-const PACKAGE_VERSION = "0.26.0";
+const PACKAGE_VERSION = "0.27.0";
 const parserManifest = Object.freeze({
 	name: "@markless/oxc",
 	version: PACKAGE_VERSION,

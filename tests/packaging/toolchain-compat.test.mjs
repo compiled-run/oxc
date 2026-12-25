@@ -155,7 +155,7 @@ test(
             name: `oxc-tsui-${manager.name}-consumer`,
             private: true,
             type: "module",
-            devDependencies: { "@markless/oxc": "0.26.0" },
+            devDependencies: { "@markless/oxc": "0.27.0" },
           };
           await writeFile(
             join(consumer, "package.json"),
@@ -274,7 +274,7 @@ test(
             assert.deepEqual(facade.oxcTsuiCompatibility, {
               schemaVersion: 1,
               provider: "oxc-tsui",
-              providerVersion: "0.26.0",
+              providerVersion: "0.27.0",
               capability,
             });
           }
@@ -465,7 +465,7 @@ test(
               name: `oxc-tsui-${manager.name}-direct-consumer`,
               private: true,
               type: "module",
-              devDependencies: { "@markless/oxc": "0.26.0", oxlint: officialVersion },
+              devDependencies: { "@markless/oxc": "0.27.0", oxlint: officialVersion },
             },
             null,
             2,

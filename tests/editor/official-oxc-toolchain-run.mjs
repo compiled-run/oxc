@@ -363,7 +363,7 @@ async function runPatchedHostSession({
         name: "oxc-tsui-patched-host-discovery-proof",
         private: true,
         type: "module",
-        dependencies: { "@markless/oxc": "0.26.0" },
+        dependencies: { "@markless/oxc": "0.27.0" },
       },
       null,
       2,
@@ -879,7 +879,7 @@ async function main() {
           name: "oxc-tsui-official-extension-proof",
           private: true,
           type: "module",
-          dependencies: { "@markless/oxc": "0.26.0" },
+          dependencies: { "@markless/oxc": "0.27.0" },
         },
         null,
         2,
@@ -905,7 +905,7 @@ async function main() {
     const directDependencies = JSON.parse(
       await readFile(join(consumer, "package.json"), "utf8"),
     ).dependencies;
-    assert.deepEqual(directDependencies, { "@markless/oxc": "0.26.0" });
+    assert.deepEqual(directDependencies, { "@markless/oxc": "0.27.0" });
 
     const { ordinaryPath, tsuiPath } = await writeWorkspaceFixtures(consumer, {
       "oxc.enable.oxlint": true,
@@ -946,7 +946,7 @@ async function main() {
           name: "oxc-tsui-install-only-discovery-proof",
           private: true,
           type: "module",
-          dependencies: { "@markless/oxc": "0.26.0" },
+          dependencies: { "@markless/oxc": "0.27.0" },
         },
         null,
         2,

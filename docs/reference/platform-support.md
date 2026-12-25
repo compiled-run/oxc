@@ -1,6 +1,6 @@
 ---
 title: Platform Support
-description: The eight platforms @markless/oxc publishes, which of them a real run exercises on every pull request, and which of them are only built.
+description: The eight platforms @markless/oxc publishes, which of them are tested on every pull request, and which are tested before every release.
 ---
 
 # Platform Support
@@ -16,8 +16,8 @@ keeps the same three tiers and prints them as plain lists:
 
 - **Tier 1** is guaranteed to work. It is built *and* exercised on every pull
   request.
-- **Tier 2** is guaranteed to build. It is built and packaged for every release,
-  and the tests are not run on it continuously.
+- **Tier 2** is guaranteed to build. It is built, installed and tried before
+  every release, and the tests are not run on it continuously.
 - **Tier 3** would be built and published and nothing else. It is empty here.
 
 "Exercised" on this page means one thing: this project spawned the binary it
@@ -57,38 +57,27 @@ feature has been driven on every Tier 1 platform. See
 - `linux-arm64-gnu` (`aarch64-unknown-linux-gnu`)
 - `win32-arm64-msvc` (`aarch64-pc-windows-msvc`)
 
-Nothing runs on these three when a commit lands or a pull request opens. They
-are built and packaged for every release, and they are smoked when a release
-candidate is built.
+Nothing runs on these three when an ordinary pull request opens. Before every
+release, `.github/workflows/release.yml` builds each one on a machine of its own
+operating system and processor. Then it installs the packages in an empty folder
+on such a machine, and lints, parses and formats a `.tsui` file with them. If
+one fails, nothing is published.
 
-That smoke is real work, not a compile check. `release-candidate.yml` gives each
-target a runner of its own architecture and operating system (`macos-15-intel`,
-`ubuntu-22.04-arm`, `windows-11-arm`), which runs the same lint, format, and
-`--lsp` sessions as Tier 1 and loads that target's `parser.node`.
+What they lack is a run tied to the change that would break them, so a fault on
+`linux-arm64-gnu` can stay hidden until the next release is prepared.
 
-What they lack is a run tied to the change that would break them. The release
-candidate starts by hand, so a regression on `linux-arm64-gnu` stays invisible
-until someone cuts a release.
-
-### musl is Tier 2, with a carve-out
+### musl is Tier 2 too
 
 - `linux-x64-musl` (`x86_64-unknown-linux-musl`)
 - `linux-arm64-musl` (`aarch64-unknown-linux-musl`)
 
-These two get their own sentence, because the Tier 2 line above would flatter
-them. **Neither has ever been executed on a musl system.** There is no Alpine
-container and no musl runner in any workflow here: both are cross-compiled on a
-glibc runner, and the release candidate's smoke runs there too, which proves the
-binary carries its own libc and nothing at all about Alpine.
-
-Their `parser.node` addon is built, checksummed, and packaged without ever being
-loaded anywhere, because a musl-linked `.node` cannot be `dlopen`'d by a glibc
-Node at all. That needs a musl Node on a musl system, a runner this project does
-not have yet.
+These two are for Alpine Linux. They get the same try before every release, in an
+Alpine container with Node.js 24, on a machine of the same processor. The
+`parser.node` addon is built on Alpine as well, because a musl addon cannot be
+loaded by the Node.js of other Linux systems.
 
 If you run `oxc-tsui` on Alpine and something breaks, please
-[file it](https://github.com/compiled-run/oxc/issues). That report is what
-would buy the Alpine lane.
+[file it](https://github.com/compiled-run/oxc/issues).
 
 ## Tier 3
 

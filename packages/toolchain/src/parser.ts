@@ -7,7 +7,7 @@ import {
 import { NATIVE_TARGETS, nativePackageName, nativeTargetForHost } from "./native-targets.js";
 
 const require = createRequire(import.meta.url);
-const PACKAGE_VERSION = "0.26.0";
+const PACKAGE_VERSION = "0.27.0";
 const parserManifest = Object.freeze({
   name: "@markless/oxc",
   version: PACKAGE_VERSION,

@@ -6,7 +6,7 @@ build dependency closure of the three binaries in `oxc_tsui_cli` and the
 native addon in `parser_napi_binding`; benchmark and development-only
 dependencies are excluded.
 
-- Cargo.lock SHA-256: `85700d2a8dc20f60d494dbe4714a6269e3331d112d17a343d5881a5b235eb717`
+- Cargo.lock SHA-256: `31b9dbbac09624c960de1cb27b628a22cbe07e325b46ff3c528acfe501d9d8fc`
 - Canonical OXC revision: `5a6e37e5cf895143a5b34050c50109c46e2ae96a`
 - Shipping third-party packages: 235
 - Accepted license policy: `licenses/allowed-rust-license-expressions.json`
