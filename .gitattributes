@@ -31,5 +31,5 @@
 pnpm-lock.yaml  -diff linguist-generated
 Cargo.lock      -diff linguist-generated
 
-# GitHub does not know TSUI yet: colour it as TSX.
-*.tsui   linguist-language=TSX
+# GitHub does not know TSUI yet: colour it with the nearest grammar it has.
+*.tsui   linguist-language=TSRX -linguist-detectable
