@@ -2066,11 +2066,6 @@ async function pipelineHtml(kind) {
 // A page whose subject is not shipped says so directly under its title, in the
 // same words every time, so a reader never has to infer status from prose.
 const PAGE_STATUS = {
-  // On every page until the package is published; then this entry goes.
-  unpublished: {
-    label: 'Not on npm yet',
-    text: '@markless/oxc is not published yet, so the install commands on this site do not work today. Until then, build it from the repository.',
-  },
   proposal: {
     label: 'Proposal',
     text: 'Nothing on this page is required to use @markless/oxc. It is a design written down here and implemented in this repository only: no released OXC, Oxlint, Oxfmt, Vite+, or VS Code build reads it, and nothing has been submitted upstream.',
@@ -2086,7 +2081,7 @@ function statusBannerHtml(status) {
 }
 
 function renderDocPage({ page, article, headings, pageIndex, flat, leadWords = 0 }) {
-  const banner = statusBannerHtml('unpublished') + statusBannerHtml(page.status)
+  const banner = statusBannerHtml(page.status)
   const withBanner = banner
     ? article.replace(/(<\/h1>\n?)/, (match) => `${match}${banner}`)
     : article

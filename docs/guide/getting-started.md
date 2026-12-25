@@ -16,8 +16,7 @@ It does not compile anything. Building and running `.tsui` is
 ## Install
 
 You need Node.js 20.19 or newer on the 20.x line, or Node.js 22.12 or newer.
-Node 21 and Node 22.0 through 22.11 are not supported. The package is not on npm yet. Until it
-is, [build it from source](#build-from-source-optional). When it is, one dev
+Node 21 and Node 22.0 through 22.11 are not supported. One dev
 dependency, `@markless/oxc`, is the whole setup. There is no config file and no ignore file to write.
 The tools are Rust, but you get a prebuilt binary for your platform: no Rust
 needed, no install scripts, nothing fetched later. It works on CI that blocks
