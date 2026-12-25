@@ -413,3 +413,79 @@ jobs:
             tests/packaging/vite-plus-matrix-report.json
           if-no-files-found: error
           retention-days: 14
+
+  site:
+    name: Site
+    runs-on: ubuntu-24.04
+    env:
+      # rust-toolchain.toml says stable and would win over rustup default
+      RUSTUP_TOOLCHAIN: 1.97.0
+    timeout-minutes: 50
+    steps:
+      - name: Check out the exact source revision
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Install the pinned pnpm
+        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+
+      - name: Install Node.js 24.22.2
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.22.2
+          cache: pnpm
+
+      # docs/tools/demo-wasm/rust-toolchain.toml pins the Rust of the playground engine
+      - name: Install Rust 1.97.0 and the playground engine's Rust
+        shell: bash
+        run: |
+          rustup toolchain install 1.97.0 --profile minimal
+          cd docs/tools/demo-wasm
+          env -u RUSTUP_TOOLCHAIN rustup toolchain install
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
+        with:
+          key: site
+          cache-all-crates: true
+          workspaces: |
+            .
+            docs/tools/demo-wasm
+
+      - name: Install locked development dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Build the release binary the page samples are checked with
+        run: cargo build --release --locked -p oxc_tsui_cli --bins
+
+      - name: Record the terminal output the pages show
+        run: pnpm run docs:transcripts
+
+      - name: Keep the recordings, to commit when they changed
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: terminal-transcripts
+          path: docs/terminal-transcripts.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check the committed recordings are what the binary prints
+        run: git diff --exit-code docs/terminal-transcripts.json
+
+      - name: Build the playground engine
+        run: env -u RUSTUP_TOOLCHAIN pnpm run docs:wasm
+
+      - name: Build and test the site
+        shell: bash
+        run: |
+          OXC_TSUI_REQUIRE_WASM=1 pnpm run docs:build
+          pnpm run test:site:unit
+          node tests/site/verify-static.mjs --require-wasm
+          pnpm run docs:check
+
+      - name: Keep the built site
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: site
+          path: docs/dist
+          if-no-files-found: error
+          retention-days: 14

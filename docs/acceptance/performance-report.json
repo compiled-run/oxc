@@ -1,0 +1,1721 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "startedAt": "2026-09-19T19:40:26.362Z",
+  "completedAt": "2026-09-19T19:41:51.458Z",
+  "commands": [
+    {
+      "label": "fresh native lint performance gate",
+      "command": "npm run benchmark:native-lint",
+      "status": 0,
+      "signal": null,
+      "startedAtUnixMs": 1789846826363,
+      "completedAtUnixMs": 1789846860018,
+      "durationMs": 33654.3,
+      "reportPath": "benchmarks/native-lint/results-1789846859997.json"
+    },
+    {
+      "label": "fresh native format performance gate",
+      "command": "npm run benchmark:native-format",
+      "status": 0,
+      "signal": null,
+      "startedAtUnixMs": 1789846860019,
+      "completedAtUnixMs": 1789846871552,
+      "durationMs": 11533.3,
+      "reportPath": "benchmarks/native-format/results-1789846871499.json"
+    },
+    {
+      "label": "fresh type-aware performance gate",
+      "command": "npm run benchmark:type-aware",
+      "status": 0,
+      "signal": null,
+      "startedAtUnixMs": 1789846871554,
+      "completedAtUnixMs": 1789846873139,
+      "durationMs": 1585.7,
+      "reportPath": "benchmarks/type-aware/results-1789846873134.json"
+    },
+    {
+      "label": "fresh Vite/Vite+ boundary gate",
+      "command": "/Users/jacksm5pro/.local/share/fnm/node-versions/v24.15.0/installation/bin/node benchmarks/vite/run.mjs",
+      "status": 0,
+      "signal": null,
+      "startedAtUnixMs": 1789846873140,
+      "completedAtUnixMs": 1789846886127,
+      "durationMs": 12986.9,
+      "reportPath": "benchmarks/vite/results-1789846886123.json"
+    },
+    {
+      "label": "fresh incremental editor performance gate",
+      "command": "npm run benchmark:editor",
+      "status": 0,
+      "signal": null,
+      "startedAtUnixMs": 1789846886128,
+      "completedAtUnixMs": 1789846886880,
+      "durationMs": 752.3,
+      "reportPath": "benchmarks/editor/results-1789846886872.json"
+    },
+    {
+      "label": "fresh like-for-like comparative gate",
+      "command": "/Users/jacksm5pro/.local/share/fnm/node-versions/v24.15.0/installation/bin/node benchmarks/comparative/run.mjs",
+      "status": 0,
+      "signal": null,
+      "startedAtUnixMs": 1789846886881,
+      "completedAtUnixMs": 1789846911458,
+      "durationMs": 24577.2,
+      "reportPath": "benchmarks/comparative/results-1789846911273.json"
+    }
+  ],
+  "results": {
+    "native-lint": {
+      "path": "benchmarks/native-lint/results-1789846859997.json",
+      "generatedAtUnixMs": 1789846859997,
+      "assertions": [
+        {
+          "name": "P01 median standard-path latency ratio",
+          "comparison": "<=",
+          "observed": 1.000572104951667,
+          "threshold": 1.05,
+          "pass": true
+        },
+        {
+          "name": "P01 p95 standard-path latency ratio",
+          "comparison": "<=",
+          "observed": 1.0049108450119073,
+          "threshold": 1.08,
+          "pass": true
+        },
+        {
+          "name": "P01 diagnostic parity",
+          "comparison": "==",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "P01 direct standard bypass",
+          "comparison": "==",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "P02 median scan+copy+parse throughput",
+          "comparison": ">=",
+          "observed": 216.30414930202753,
+          "threshold": 75,
+          "pass": true
+        },
+        {
+          "name": "P02 p95 scan+copy+parse throughput",
+          "comparison": ">=",
+          "observed": 201.42555684771958,
+          "threshold": 60,
+          "pass": true
+        },
+        {
+          "name": "P02 equivalent-TSX throughput ratio",
+          "comparison": ">=",
+          "observed": 0.49069455668012335,
+          "threshold": 0.45,
+          "pass": true
+        },
+        {
+          "name": "P02 warm 10 KiB p95 scan+copy+parse latency",
+          "comparison": "<=",
+          "observed": 0.048083,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "P03 in-process one-thread lint throughput",
+          "comparison": ">=",
+          "observed": 110.39312377508229,
+          "threshold": 35,
+          "pass": true
+        },
+        {
+          "name": "P03 CLI one-thread lint throughput",
+          "comparison": ">=",
+          "observed": 67.84121587906857,
+          "threshold": 35,
+          "pass": true
+        },
+        {
+          "name": "P03 end-to-end CLI latency ratio",
+          "comparison": "<=",
+          "observed": 1.2210007635508744,
+          "threshold": 1.35,
+          "pass": true
+        },
+        {
+          "name": "P03 diagnostic parity",
+          "comparison": "==",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "P03 config compiled once",
+          "comparison": "==",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "P03 config one parse per file",
+          "comparison": "==",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "P03 configured rule applied",
+          "comparison": "==",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "P05 fresh-process TSRX p95 latency",
+          "comparison": "<=",
+          "observed": 3.882208,
+          "threshold": 50,
+          "pass": true
+        },
+        {
+          "name": "P05 fresh-process upstream latency ratio",
+          "comparison": "<=",
+          "observed": 0.10774433799425205,
+          "threshold": 1.25,
+          "pass": true
+        },
+        {
+          "name": "P05 startup-rule diagnostic parity",
+          "comparison": "==",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "P07 TSRX peak RSS",
+          "comparison": "<=",
+          "observed": 231030784,
+          "threshold": 250626048,
+          "pass": true,
+          "thresholdDerivation": "min(candidateTsxMedianRssBytes * 1.25, candidateTsxMedianRssBytes + 33554432)"
+        }
+      ],
+      "allPassed": true,
+      "budgets": {
+        "schemaVersion": 1,
+        "warmups": 5,
+        "samples": 30,
+        "warm10kSamples": 100,
+        "coldProcessSamples": 20,
+        "rssProcessSamples": 5,
+        "corpusTargetBytes": 1048576,
+        "memoryCorpusTargetBytes": 8388608,
+        "candidateBinary": "target/release/oxc-tsrx",
+        "stockOxlintBinary": "node_modules/oxlint-current/bin/oxlint",
+        "p01": {
+          "medianLatencyRatioMax": 1.05,
+          "p95LatencyRatioMax": 1.08
+        },
+        "p02": {
+          "medianMibPerSecondMin": 75,
+          "p95MibPerSecondMin": 60,
+          "equivalentTsxRatioMin": 0.45,
+          "warm10kP95MsMax": 1
+        },
+        "p03": {
+          "oneThreadMedianMibPerSecondMin": 35,
+          "endToEndLatencyRatioMax": 1.35
+        },
+        "p05": {
+          "coldP95MsMax": 50,
+          "upstreamLatencyRatioMax": 1.25
+        },
+        "p07": {
+          "upstreamRatioMax": 1.25,
+          "additiveBytesMax": 33554432
+        }
+      },
+      "adjudication": {
+        "bandFraction": 0.03,
+        "triggered": false,
+        "triggeredBy": [],
+        "requiredReports": 1,
+        "decision": "passed",
+        "selectedReport": "benchmarks/native-lint/results-1789846859997.json",
+        "selectionPolicy": {
+          "kind": "median-normalized-budget-pressure",
+          "assertions": [],
+          "aggregation": "maximum-pressure-across-triggering-assertions",
+          "ordering": "ascending-pressure",
+          "tieBreak": "report-path-ascending",
+          "selectedIndex": 0,
+          "orderedReports": [
+            {
+              "path": "benchmarks/native-lint/results-1789846859997.json",
+              "budgetPressure": 0
+            }
+          ]
+        },
+        "reports": [
+          {
+            "path": "benchmarks/native-lint/results-1789846859997.json",
+            "reportPassed": true,
+            "budgetPressure": 0,
+            "oxcRevision": "5a6e37e5cf895143a5b34050c50109c46e2ae96a",
+            "corpusIdentity": "{\"kind\":\"generated retained statement-control TSRX corpus\",\"bytes\":1048596,\"fnv1a64\":\"a941bfde2889495a\",\"structuralForms\":[\"@{\",\"@if\",\"@else\"],\"diagnosticRule\":\"no-debugger\",\"note\":\"Retains the original statement-control workload for longitudinal lint comparisons; the supported TSRX grammar is broader than this corpus.\"}",
+            "budgetsIdentity": "{\"schemaVersion\":1,\"warmups\":5,\"samples\":30,\"warm10kSamples\":100,\"coldProcessSamples\":20,\"rssProcessSamples\":5,\"corpusTargetBytes\":1048576,\"memoryCorpusTargetBytes\":8388608,\"candidateBinary\":\"target/release/oxc-tsrx\",\"stockOxlintBinary\":\"node_modules/oxlint-current/bin/oxlint\",\"p01\":{\"medianLatencyRatioMax\":1.05,\"p95LatencyRatioMax\":1.08},\"p02\":{\"medianMibPerSecondMin\":75,\"p95MibPerSecondMin\":60,\"equivalentTsxRatioMin\":0.45,\"warm10kP95MsMax\":1},\"p03\":{\"oneThreadMedianMibPerSecondMin\":35,\"endToEndLatencyRatioMax\":1.35},\"p05\":{\"coldP95MsMax\":50,\"upstreamLatencyRatioMax\":1.25},\"p07\":{\"upstreamRatioMax\":1.25,\"additiveBytesMax\":33554432}}",
+            "hostIdentity": "{\"os\":\"macos\",\"architecture\":\"aarch64\",\"rustc\":\"rustc 1.97.1 (8bab26f4f 2026-07-14) (Homebrew)\",\"system\":\"Darwin Jacks-MacBook-Pro.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:19:08 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_T6050 arm64\",\"buildProfile\":\"release (codegen-units=1, thin LTO, panic=abort, stripped)\",\"oxcRevision\":\"5a6e37e5cf895143a5b34050c50109c46e2ae96a\",\"stockOxlintVersion\":\"1.83.0\"}",
+            "buildIdentity": "{}",
+            "versionsIdentity": "{}",
+            "routeIdentity": "native-lint"
+          }
+        ],
+        "assertionDecisions": [
+          {
+            "name": "P01 median standard-path latency ratio",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1.000572104951667,
+                "threshold": 1.05,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.04707418576031725,
+                "budgetPressure": 0.9529258142396827
+              }
+            ]
+          },
+          {
+            "name": "P01 p95 standard-path latency ratio",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1.0049108450119073,
+                "threshold": 1.08,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.06952699535934515,
+                "budgetPressure": 0.9304730046406549
+              }
+            ]
+          },
+          {
+            "name": "P01 diagnostic parity",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "P01 direct standard bypass",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "P02 median scan+copy+parse throughput",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 216.30414930202753,
+                "threshold": 75,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 1.8840553240270337,
+                "budgetPressure": 0.3467339865740476
+              }
+            ]
+          },
+          {
+            "name": "P02 p95 scan+copy+parse throughput",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 201.42555684771958,
+                "threshold": 60,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 2.3570926141286597,
+                "budgetPressure": 0.29787679845095727
+              }
+            ]
+          },
+          {
+            "name": "P02 equivalent-TSX throughput ratio",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 0.49069455668012335,
+                "threshold": 0.45,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 0.09043234817805186,
+                "budgetPressure": 0.9170674381320852
+              }
+            ]
+          },
+          {
+            "name": "P02 warm 10 KiB p95 scan+copy+parse latency",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 0.048083,
+                "threshold": 1,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.951917,
+                "budgetPressure": 0.048083
+              }
+            ]
+          },
+          {
+            "name": "P03 in-process one-thread lint throughput",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 110.39312377508229,
+                "threshold": 35,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 2.1540892507166367,
+                "budgetPressure": 0.3170487327753301
+              }
+            ]
+          },
+          {
+            "name": "P03 CLI one-thread lint throughput",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 67.84121587906857,
+                "threshold": 35,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 0.9383204536876735,
+                "budgetPressure": 0.5159105647868959
+              }
+            ]
+          },
+          {
+            "name": "P03 end-to-end CLI latency ratio",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1.2210007635508744,
+                "threshold": 1.35,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.09555498996231533,
+                "budgetPressure": 0.9044450100376846
+              }
+            ]
+          },
+          {
+            "name": "P03 diagnostic parity",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "P03 config compiled once",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "P03 config one parse per file",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "P03 configured rule applied",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "P05 fresh-process TSRX p95 latency",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 3.882208,
+                "threshold": 50,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.92235584,
+                "budgetPressure": 0.07764416
+              }
+            ]
+          },
+          {
+            "name": "P05 fresh-process upstream latency ratio",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 0.10774433799425205,
+                "threshold": 1.25,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.9138045296045985,
+                "budgetPressure": 0.08619547039540164
+              }
+            ]
+          },
+          {
+            "name": "P05 startup-rule diagnostic parity",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "P07 TSRX peak RSS",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-lint/results-1789846859997.json",
+                "observed": 231030784,
+                "threshold": 250626048,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.07818526508465712,
+                "budgetPressure": 0.9218147349153428
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "native-format": {
+      "path": "benchmarks/native-format/results-1789846871499.json",
+      "generatedAtUnixMs": 1789846871499,
+      "assertions": [
+        {
+          "name": "p04_direct_median_ratio",
+          "comparison": "candidate standard median / canonical formatter median",
+          "observed": 1.2110445118406699,
+          "threshold": 1.25,
+          "pass": true
+        },
+        {
+          "name": "p04_direct_p95_ratio",
+          "comparison": "candidate standard p95 / canonical formatter p95",
+          "observed": 1.2216736929593544,
+          "threshold": 1.35,
+          "pass": true
+        },
+        {
+          "name": "p04_direct_output_parity",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_direct_bypass",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_sequential_median_mib_s",
+          "comparison": "complete TSRX format median throughput",
+          "observed": 99.18449249923711,
+          "threshold": 15,
+          "pass": true
+        },
+        {
+          "name": "p04_sequential_p95_mib_s",
+          "comparison": "complete TSRX format throughput at p95 latency",
+          "observed": 87.90107764423021,
+          "threshold": 12,
+          "pass": true
+        },
+        {
+          "name": "p04_historical_incumbent_derived_floor_mib_s",
+          "comparison": "candidate median throughput / absolute 16.6 MiB/s floor derived from 10 x a non-comparable historical 1.66 MiB/s incumbent result",
+          "observed": 99.18449249923711,
+          "threshold": 16.6,
+          "pass": true
+        },
+        {
+          "name": "p04_default_thread_mib_s",
+          "comparison": "complete multi-file --check throughput at p95 latency",
+          "observed": 322.3545778088716,
+          "threshold": 100,
+          "pass": true
+        },
+        {
+          "name": "p04_generalized_control_median_mib_s",
+          "comparison": "complete nested/control/dynamic/style format median throughput",
+          "observed": 16.12776370996111,
+          "threshold": 12,
+          "pass": true
+        },
+        {
+          "name": "p04_generalized_control_p95_mib_s",
+          "comparison": "complete nested/control/dynamic/style format throughput at p95 latency",
+          "observed": 14.89726866847682,
+          "threshold": 10,
+          "pass": true
+        },
+        {
+          "name": "p04_generalized_control_linear_scaling",
+          "comparison": "full/half median latency normalized by corpus byte ratio",
+          "observed": 1.0085469779867922,
+          "threshold": 1.35,
+          "pass": true
+        },
+        {
+          "name": "p04_generalized_control_idempotent",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_generalized_control_one_parse",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_generalized_dynamic_style_coverage",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_generalized_style_metadata",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_generalized_no_hidden_embedded_parse",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_idempotent",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_one_parse",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_config_compiled_once",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_config_one_parse_per_file",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p04_config_options_applied",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p05_stdin_p95_ms",
+          "comparison": "fresh candidate TSRX stdin p95 milliseconds",
+          "observed": 3.364042,
+          "threshold": 110,
+          "pass": true
+        },
+        {
+          "name": "p05_upstream_ratio",
+          "comparison": "candidate TSRX stdin p95 / stock Oxfmt TSX stdin p95",
+          "observed": 0.10099751211166919,
+          "threshold": 1.25,
+          "pass": true
+        },
+        {
+          "name": "p05_complete_output",
+          "comparison": "required boolean invariant",
+          "observed": 1,
+          "threshold": 1,
+          "pass": true
+        },
+        {
+          "name": "p07_rss_ratio",
+          "comparison": "candidate TSRX RSS / canonical TSX RSS",
+          "observed": 1.1183888575192924,
+          "threshold": 1.3,
+          "pass": true
+        }
+      ],
+      "allPassed": true,
+      "budgets": {
+        "schemaVersion": 2,
+        "warmups": 5,
+        "samples": 30,
+        "generalizedControlWarmups": 5,
+        "generalizedControlSamples": 15,
+        "batchWarmups": 5,
+        "batchSamples": 15,
+        "coldProcessSamples": 20,
+        "rssProcessSamples": 5,
+        "corpusTargetBytes": 1048576,
+        "generalizedControlTargetBytes": 262144,
+        "batchCorpusTargetBytes": 16777216,
+        "memoryCorpusTargetBytes": 8388608,
+        "candidateBinary": "target/release/oxc-tsrx-fmt",
+        "stockOxfmtBinary": "node_modules/oxfmt-current/bin/oxfmt",
+        "p04": {
+          "directMedianLatencyRatioMax": 1.25,
+          "directP95LatencyRatioMax": 1.35,
+          "sequentialMedianMibPerSecondMin": 15,
+          "sequentialP95MibPerSecondMin": 12,
+          "historicalIncumbentDerivedMibPerSecondMin": 16.6,
+          "defaultThreadMibPerSecondMin": 100,
+          "generalizedControlMedianMibPerSecondMin": 12,
+          "generalizedControlP95MibPerSecondMin": 10,
+          "generalizedControlScalingRatioMax": 1.35
+        },
+        "p05": {
+          "stdinP95MsMax": 110,
+          "upstreamLatencyRatioMax": 1.25
+        },
+        "p07": {
+          "upstreamRatioMax": 1.3
+        }
+      },
+      "adjudication": {
+        "bandFraction": 0.03,
+        "triggered": false,
+        "triggeredBy": [],
+        "requiredReports": 1,
+        "decision": "passed",
+        "selectedReport": "benchmarks/native-format/results-1789846871499.json",
+        "selectionPolicy": {
+          "kind": "median-normalized-budget-pressure",
+          "assertions": [],
+          "aggregation": "maximum-pressure-across-triggering-assertions",
+          "ordering": "ascending-pressure",
+          "tieBreak": "report-path-ascending",
+          "selectedIndex": 0,
+          "orderedReports": [
+            {
+              "path": "benchmarks/native-format/results-1789846871499.json",
+              "budgetPressure": 0
+            }
+          ]
+        },
+        "reports": [
+          {
+            "path": "benchmarks/native-format/results-1789846871499.json",
+            "reportPassed": true,
+            "budgetPressure": 0,
+            "oxcRevision": "5a6e37e5cf895143a5b34050c50109c46e2ae96a",
+            "corpusIdentity": "{\"corpus\":{\"bytes\":1049086,\"equivalentTsxBytes\":1049086,\"fnv1a64\":\"1986613a3c555b65\",\"structuralForms\":[\"@{\",\"@if\",\"@else\"],\"note\":\"Retained statement-control corpus for comparison with earlier formatter reports.\"},\"generalizedControlCorpus\":{\"bytes\":262339,\"halfBytes\":131516,\"fnv1a64\":\"ee30862dabc592f4\",\"structuralForms\":[\"@{\",\"@if\",\"@else\",\"@for\",\"@empty\",\"index/key\",\"@switch/@case/@default\",\"@try/@pending/@catch\",\"<{dynamic}>\",\"<style>\"],\"dynamicTagCount\":394,\"stylePayloadCount\":197,\"note\":\"Repeated direct JSX-child, nested, expression, annotated loop, switch, source-order try, nested dynamic-tag, and raw-style forms.\"}}",
+            "budgetsIdentity": "{\"schemaVersion\":2,\"warmups\":5,\"samples\":30,\"generalizedControlWarmups\":5,\"generalizedControlSamples\":15,\"batchWarmups\":5,\"batchSamples\":15,\"coldProcessSamples\":20,\"rssProcessSamples\":5,\"corpusTargetBytes\":1048576,\"generalizedControlTargetBytes\":262144,\"batchCorpusTargetBytes\":16777216,\"memoryCorpusTargetBytes\":8388608,\"candidateBinary\":\"target/release/oxc-tsrx-fmt\",\"stockOxfmtBinary\":\"node_modules/oxfmt-current/bin/oxfmt\",\"p04\":{\"directMedianLatencyRatioMax\":1.25,\"directP95LatencyRatioMax\":1.35,\"sequentialMedianMibPerSecondMin\":15,\"sequentialP95MibPerSecondMin\":12,\"historicalIncumbentDerivedMibPerSecondMin\":16.6,\"defaultThreadMibPerSecondMin\":100,\"generalizedControlMedianMibPerSecondMin\":12,\"generalizedControlP95MibPerSecondMin\":10,\"generalizedControlScalingRatioMax\":1.35},\"p05\":{\"stdinP95MsMax\":110,\"upstreamLatencyRatioMax\":1.25},\"p07\":{\"upstreamRatioMax\":1.3}}",
+            "hostIdentity": "{\"os\":\"macos\",\"architecture\":\"aarch64\",\"rustc\":\"rustc 1.97.1 (8bab26f4f 2026-07-14) (Homebrew)\",\"system\":\"Darwin Jacks-MacBook-Pro.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:19:08 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_T6050 arm64\",\"buildProfile\":\"release (codegen-units=1, thin LTO, panic=abort, stripped)\",\"oxcRevision\":\"5a6e37e5cf895143a5b34050c50109c46e2ae96a\",\"stockOxfmtVersion\":\"Version: 0.68.0\"}",
+            "buildIdentity": "{}",
+            "versionsIdentity": "{}",
+            "routeIdentity": "native-format"
+          }
+        ],
+        "assertionDecisions": [
+          {
+            "name": "p04_direct_median_ratio",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1.2110445118406699,
+                "threshold": 1.25,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.031164390527464114,
+                "budgetPressure": 0.9688356094725359
+              }
+            ]
+          },
+          {
+            "name": "p04_direct_p95_ratio",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1.2216736929593544,
+                "threshold": 1.35,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.09505652373381165,
+                "budgetPressure": 0.9049434762661883
+              }
+            ]
+          },
+          {
+            "name": "p04_direct_output_parity",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_direct_bypass",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_sequential_median_mib_s",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 99.18449249923711,
+                "threshold": 15,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 5.612299499949141,
+                "budgetPressure": 0.15123331906059181
+              }
+            ]
+          },
+          {
+            "name": "p04_sequential_p95_mib_s",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 87.90107764423021,
+                "threshold": 12,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 6.325089803685851,
+                "budgetPressure": 0.1365170976466143
+              }
+            ]
+          },
+          {
+            "name": "p04_historical_incumbent_derived_floor_mib_s",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 99.18449249923711,
+                "threshold": 16.6,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 4.974969427664886,
+                "budgetPressure": 0.1673648730937216
+              }
+            ]
+          },
+          {
+            "name": "p04_default_thread_mib_s",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 322.3545778088716,
+                "threshold": 100,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 2.2235457780887162,
+                "budgetPressure": 0.3102174030836669
+              }
+            ]
+          },
+          {
+            "name": "p04_generalized_control_median_mib_s",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 16.12776370996111,
+                "threshold": 12,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 0.3439803091634257,
+                "budgetPressure": 0.7440585201895259
+              }
+            ]
+          },
+          {
+            "name": "p04_generalized_control_p95_mib_s",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 14.89726866847682,
+                "threshold": 10,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 0.4897268668476819,
+                "budgetPressure": 0.6712639895634276
+              }
+            ]
+          },
+          {
+            "name": "p04_generalized_control_linear_scaling",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1.0085469779867922,
+                "threshold": 1.35,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.25292816445422805,
+                "budgetPressure": 0.747071835545772
+              }
+            ]
+          },
+          {
+            "name": "p04_generalized_control_idempotent",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_generalized_control_one_parse",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_generalized_dynamic_style_coverage",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_generalized_style_metadata",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_generalized_no_hidden_embedded_parse",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_idempotent",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_one_parse",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_config_compiled_once",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_config_one_parse_per_file",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p04_config_options_applied",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p05_stdin_p95_ms",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 3.364042,
+                "threshold": 110,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.9694178,
+                "budgetPressure": 0.0305822
+              }
+            ]
+          },
+          {
+            "name": "p05_upstream_ratio",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 0.10099751211166919,
+                "threshold": 1.25,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.9192019903106647,
+                "budgetPressure": 0.08079800968933534
+              }
+            ]
+          },
+          {
+            "name": "p05_complete_output",
+            "invariant": true,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1,
+                "threshold": 1,
+                "operator": "==",
+                "pass": true,
+                "relativeMargin": null,
+                "budgetPressure": null
+              }
+            ]
+          },
+          {
+            "name": "p07_rss_ratio",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/native-format/results-1789846871499.json",
+                "observed": 1.1183888575192924,
+                "threshold": 1.3,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.13970087883131357,
+                "budgetPressure": 0.8602991211686865
+              }
+            ]
+          }
+        ]
+      },
+      "rssAdjudication": {
+        "bandFraction": 0.03,
+        "relativeMargin": 0.13970087883131357,
+        "triggered": false,
+        "requiredReports": 1,
+        "passCount": 1,
+        "failCount": 0,
+        "decision": "passed",
+        "reports": [
+          {
+            "path": "benchmarks/native-format/results-1789846871499.json",
+            "ratio": 1.1183888575192924,
+            "threshold": 1.3,
+            "pass": true,
+            "oxcRevision": "5a6e37e5cf895143a5b34050c50109c46e2ae96a",
+            "corpusIdentity": "{\"corpus\":{\"bytes\":1049086,\"equivalentTsxBytes\":1049086,\"fnv1a64\":\"1986613a3c555b65\",\"structuralForms\":[\"@{\",\"@if\",\"@else\"],\"note\":\"Retained statement-control corpus for comparison with earlier formatter reports.\"},\"generalizedControlCorpus\":{\"bytes\":262339,\"halfBytes\":131516,\"fnv1a64\":\"ee30862dabc592f4\",\"structuralForms\":[\"@{\",\"@if\",\"@else\",\"@for\",\"@empty\",\"index/key\",\"@switch/@case/@default\",\"@try/@pending/@catch\",\"<{dynamic}>\",\"<style>\"],\"dynamicTagCount\":394,\"stylePayloadCount\":197,\"note\":\"Repeated direct JSX-child, nested, expression, annotated loop, switch, source-order try, nested dynamic-tag, and raw-style forms.\"}}"
+          }
+        ]
+      }
+    },
+    "type-aware": {
+      "path": "benchmarks/type-aware/results-1789846873134.json",
+      "generatedAtUnixMs": 1789846873133,
+      "assertions": [
+        {
+          "name": "defaultSyntaxP95",
+          "pass": true
+        },
+        {
+          "name": "singleTypeAwareP95",
+          "pass": true
+        },
+        {
+          "name": "projectTypeAwareP95",
+          "pass": true
+        },
+        {
+          "name": "singleTypeAwareCold",
+          "pass": true
+        },
+        {
+          "name": "projectTypeAwareCold",
+          "pass": true
+        },
+        {
+          "name": "singleTypeAwareRatio",
+          "pass": true
+        },
+        {
+          "name": "defaultPathUnchanged",
+          "pass": true
+        },
+        {
+          "name": "oneTypeProcessPerBatch",
+          "pass": true
+        }
+      ],
+      "allPassed": true,
+      "budgets": {
+        "defaultSyntaxP95MsMax": 10,
+        "singleTypeAwareP95MsMax": 60,
+        "projectTypeAwareP95MsMax": 70,
+        "singleTypeAwareColdMsMax": 100,
+        "projectTypeAwareColdMsMax": 120,
+        "singleTypeAwareVsDefaultP95RatioMax": 12,
+        "typeAwareProcessesPerBatch": 1,
+        "defaultParseCountPerFile": 1
+      }
+    },
+    "vite": {
+      "path": "benchmarks/vite/results-1789846886123.json",
+      "generatedAtUnixMs": 1789846886122,
+      "assertions": [
+        {
+          "name": "directLintP95",
+          "pass": true
+        },
+        {
+          "name": "directLintRatio",
+          "pass": true
+        },
+        {
+          "name": "directFormatP95",
+          "pass": true
+        },
+        {
+          "name": "directFormatRatio",
+          "pass": true
+        },
+        {
+          "name": "directOrdinaryFormatP95",
+          "pass": true
+        },
+        {
+          "name": "directOrdinaryFormatRatio",
+          "pass": true
+        },
+        {
+          "name": "vitePlusLintP95",
+          "pass": true
+        },
+        {
+          "name": "oneNativeParse",
+          "pass": true
+        }
+      ],
+      "allPassed": true,
+      "budgets": {
+        "schemaVersion": 2,
+        "directLintP95MsMax": 150,
+        "directLintVsCanonicalP95RatioMax": 2.5,
+        "directFormatP95MsMax": 220,
+        "directFormatVsCanonicalP95RatioMax": 2.1,
+        "directOrdinaryFormatP95MsMax": 150,
+        "directOrdinaryFormatVsCanonicalP95RatioMax": 1.25,
+        "vitePlusCurrentLintP95MsMax": 750,
+        "nativeTsrxParseCountPerFile": 1
+      }
+    },
+    "editor": {
+      "path": "benchmarks/editor/results-1789846886872.json",
+      "generatedAtUnixMs": 1789846886871,
+      "assertions": [
+        {
+          "name": "initialOpen",
+          "pass": true
+        },
+        {
+          "name": "editDiagnosticsP95",
+          "pass": true
+        },
+        {
+          "name": "formatP95",
+          "pass": true
+        },
+        {
+          "name": "codeActionP95",
+          "pass": true
+        },
+        {
+          "name": "residentMemory",
+          "pass": true
+        },
+        {
+          "name": "editSoakGrowth",
+          "pass": true
+        },
+        {
+          "name": "sourceSize",
+          "pass": true
+        },
+        {
+          "name": "oneServerProcess",
+          "pass": true
+        }
+      ],
+      "allPassed": true,
+      "budgets": {
+        "initialOpenMsMax": 50,
+        "editDiagnosticsP95MsMax": 25,
+        "formatP95MsMax": 15,
+        "codeActionP95MsMax": 25,
+        "residentMemoryMiBMax": 96,
+        "editSoakGrowthMiBMax": 8,
+        "minimumSourceBytes": 1000
+      }
+    },
+    "comparative": {
+      "path": "benchmarks/comparative/results-1789846911273.json",
+      "generatedAtUnixMs": 1789846911273,
+      "assertions": [
+        {
+          "name": "nearOxlintParity",
+          "observed": 1.206287213495976,
+          "threshold": 1.25,
+          "comparison": "<=",
+          "pass": true
+        },
+        {
+          "name": "fasterThanEslint",
+          "observed": 13.177472462022202,
+          "threshold": 2,
+          "comparison": ">=",
+          "pass": true
+        },
+        {
+          "name": "mixedNoBlowup",
+          "observed": 1.4093488653296804,
+          "threshold": 1.5,
+          "comparison": "<=",
+          "pass": true
+        }
+      ],
+      "allPassed": true,
+      "budgets": {
+        "schemaVersion": 3,
+        "warmups": 5,
+        "samples": 20,
+        "files": 1000,
+        "tsrxShare": 0.2,
+        "oxcTsrxVsOxlintMax": 1.25,
+        "eslintVsOxcTsrxMin": 2,
+        "mixedVsTsxMax": 1.5
+      },
+      "adjudication": {
+        "bandFraction": 0.03,
+        "triggered": false,
+        "triggeredBy": [],
+        "requiredReports": 1,
+        "decision": "passed",
+        "selectedReport": "benchmarks/comparative/results-1789846911273.json",
+        "selectionPolicy": {
+          "kind": "median-normalized-budget-pressure",
+          "assertions": [],
+          "aggregation": "maximum-pressure-across-triggering-assertions",
+          "ordering": "ascending-pressure",
+          "tieBreak": "report-path-ascending",
+          "selectedIndex": 0,
+          "orderedReports": [
+            {
+              "path": "benchmarks/comparative/results-1789846911273.json",
+              "budgetPressure": 0
+            }
+          ]
+        },
+        "reports": [
+          {
+            "path": "benchmarks/comparative/results-1789846911273.json",
+            "reportPassed": true,
+            "budgetPressure": 0,
+            "oxcRevision": "5a6e37e5cf895143a5b34050c50109c46e2ae96a",
+            "corpusIdentity": "d750dcd9b4a56e71b6f575d9ed907666de03c207851bf712b37fcc1feb0915b0:1a6ee24b7e052bf686e0a9e955561b3b7859a76544948b2f98041ae2f001867b:c6b3fb65e113af11e5b807c6bdad3c8f09a8fb77270459c5025febd90cd3693a",
+            "budgetsIdentity": "{\"schemaVersion\":3,\"warmups\":5,\"samples\":20,\"files\":1000,\"tsrxShare\":0.2,\"oxcTsrxVsOxlintMax\":1.25,\"eslintVsOxcTsrxMin\":2,\"mixedVsTsxMax\":1.5}",
+            "hostIdentity": "{\"platform\":\"darwin\",\"arch\":\"arm64\",\"cpu\":\"Apple M5 Pro\",\"cores\":18,\"osRelease\":\"25.6.0\",\"node\":\"v24.15.0\"}",
+            "buildIdentity": "{\"profile\":\"release\",\"binary\":\"node_modules/@tsrx/oxc/bin/oxlint (all TSX -> in-process oxlint-current declared bin; mixed -> public oxlint-current Node child + target/release/oxc-tsrx)\",\"oxcRevision\":\"5a6e37e5cf895143a5b34050c50109c46e2ae96a\"}",
+            "versionsIdentity": "{\"eslint\":\"v10.7.0\",\"typescriptEslint\":\"8.64.0\",\"oxlint\":\"Version: 1.83.0\",\"oxcTsrx\":\"oxc-tsrx 0.14.0 (OXC 5a6e37e5cf895143a5b34050c50109c46e2ae96a)\",\"oxcTsrxLauncher\":\"@tsrx/oxc 0.14.0\"}",
+            "routeIdentity": "{\"boundary\":{\"rules\":[\"no-debugger\"],\"fileSelection\":\"same explicit file list\",\"output\":\"zero-diagnostic default output\",\"crossToolCorpus\":\"byte-identical TSX files\",\"launch\":\"every lane measured through its npm CLI entry point, Node launcher included\",\"compileCache\":\"@tsrx/oxc enables the Node module compile cache before routing; five fresh-process warmups precede measurements\",\"productRouting\":{\"allTsx\":\"@tsrx/oxc npm launcher -> oxlint-current declared npm binary in the same Node process\",\"mixed\":\"@tsrx/oxc npm launcher -> public oxlint-current declared npm binary in a Node subprocess plus target/release/oxc-tsrx; the canonical child starts while the bridge loads\"},\"executables\":{\"eslint\":\"node_modules/.bin/eslint\",\"oxlint\":\"node_modules/oxlint-current/bin/oxlint\",\"oxcTsrx\":\"node_modules/@tsrx/oxc/bin/oxlint\",\"oxcTsrxMixed\":\"node_modules/@tsrx/oxc/bin/oxlint\"},\"argumentShape\":{\"eslint\":\"--config eslint.config.mjs --no-ignore --no-warn-ignored <1,000 explicit TSX files>\",\"oxlint\":\"--allow all --deny no-debugger --no-ignore <1,000 explicit TSX files>\",\"oxcTsrx\":\"--allow all --deny no-debugger --no-ignore <1,000 explicit TSX files>\",\"oxcTsrxMixed\":\"--allow all --deny no-debugger --no-ignore <1,000 explicit paired TSX/TSRX files>\"},\"mixedComparison\":\"paired generated component specifications; internal OXC for TSRX workload ratio only\",\"configSha256\":\"413bac026c6018f2f92e63f7e48f74ffb9ba603904fbeee676095efa0e52c07b\"},\"routeEvidence\":{\"ordinaryDispatchEvents\":0,\"mixedDispatchEvents\":2,\"publicCanonicalNodeChildren\":1,\"nativeTsrxChildren\":1,\"privateInProcessAdapterChildren\":0,\"mixedUsesPublicCanonicalNodeChild\":true,\"mixedUsesNativeTsrxChild\":true,\"mixedUsesPrivateInProcessAdapter\":false}}"
+          }
+        ],
+        "assertionDecisions": [
+          {
+            "name": "nearOxlintParity",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/comparative/results-1789846911273.json",
+                "observed": 1.206287213495976,
+                "threshold": 1.25,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.03497022920321928,
+                "budgetPressure": 0.9650297707967808
+              }
+            ]
+          },
+          {
+            "name": "fasterThanEslint",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/comparative/results-1789846911273.json",
+                "observed": 13.177472462022202,
+                "threshold": 2,
+                "operator": ">=",
+                "pass": true,
+                "relativeMargin": 5.588736231011101,
+                "budgetPressure": 0.15177417412664296
+              }
+            ]
+          },
+          {
+            "name": "mixedNoBlowup",
+            "invariant": false,
+            "triggered": false,
+            "passCount": 1,
+            "failCount": 0,
+            "definitiveFailure": false,
+            "decision": "passed",
+            "samples": [
+              {
+                "path": "benchmarks/comparative/results-1789846911273.json",
+                "observed": 1.4093488653296804,
+                "threshold": 1.5,
+                "operator": "<=",
+                "pass": true,
+                "relativeMargin": 0.060434089780213064,
+                "budgetPressure": 0.939565910219787
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "failure": null
+}

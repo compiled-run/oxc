@@ -1,0 +1,24 @@
+{
+  "generatedBy": "docs/generate-type-error.mjs, from a real oxc-tsui --type-aware (tsgolint) run. Do not edit by hand.",
+  "note": "saveTask returns a Promise nobody awaits. Only types reveal that, so tsgolint’s no-floating-promises catches it and plain oxlint cannot.",
+  "pregeneratedNote": "saveTask returns a Promise nobody awaits, which only types reveal. tsgolint cannot run in the browser, so this is the real --type-aware report, replayed from the build.",
+  "tsui": "type Task = { id: string; label: string; done: boolean };\n\nasync function saveTask(task: Task): Promise<void> {\n  await Promise.resolve(task.id);\n}\n\nexport function TaskRow({ task }: { task: Task }) @{\n  function toggle() {\n    saveTask(task);\n  }\n\n  <li>\n    <button onClick={toggle}>{task.label}</button>\n  </li>;\n}",
+  "ruleCount": 110,
+  "parseCount": 1,
+  "diagnostics": [
+    {
+      "rule": "no-floating-promises",
+      "code": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "labels": [
+        {
+          "span": {
+            "offset": 228,
+            "length": 15
+          }
+        }
+      ]
+    }
+  ]
+}
