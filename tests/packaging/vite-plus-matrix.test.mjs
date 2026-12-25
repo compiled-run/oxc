@@ -286,7 +286,7 @@ async function exerciseLane(lane, artifacts, environment) {
       private: true,
       type: "module",
       dependencies: {
-        "@markless/oxc": "0.26.0",
+        "@markless/oxc": "0.27.0",
         react: "19.2.7",
         "react-dom": "19.2.7",
         "vite-plus": lane.vitePlusVersion,

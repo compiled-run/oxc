@@ -1,6 +1,6 @@
 {
   "name": "@markless/oxc-monorepo",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "Linter, formatter and parser for .tsui files, built on OXC",
   "private": true,
   "keywords": [

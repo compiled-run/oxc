@@ -110,6 +110,6 @@ code a bundler can consume.
   lane, and the JavaScript plugin lane. Windows and macOS get a real lint, a real
   format, live `--lsp` sessions, and a parser addon load on every pull request,
   so treat those three as unverified there rather than known-good.
-- Publishing a platform is a weaker promise than testing one, and the two musl
-  targets have never run on a musl system.
+- Only three of the eight platforms are tested on every pull request. The other
+  five are tested before a release.
   [Platform support](/reference/platform-support) has the per-target split.

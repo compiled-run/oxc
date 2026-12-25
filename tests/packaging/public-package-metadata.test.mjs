@@ -34,7 +34,7 @@ test("@markless/oxc is the complete public toolchain boundary", async () => {
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
 
   assert.equal(manifest.name, "@markless/oxc");
-  assert.equal(manifest.version, "0.26.0");
+  assert.equal(manifest.version, "0.27.0");
   assert.deepEqual(manifest.bin, {
     "oxc-tsui": "./bin/oxc-tsui",
     oxlint: "./bin/oxlint",
@@ -56,14 +56,14 @@ test("@markless/oxc is the complete public toolchain boundary", async () => {
   // The eight-platform split is what makes a user download one binary instead
   // of eight, and this package is now the only place that declares it.
   assert.deepEqual(Object.entries(manifest.optionalDependencies), [
-    ["@markless/oxc-darwin-arm64", "0.26.0"],
-    ["@markless/oxc-darwin-x64", "0.26.0"],
-    ["@markless/oxc-linux-arm64-gnu", "0.26.0"],
-    ["@markless/oxc-linux-arm64-musl", "0.26.0"],
-    ["@markless/oxc-linux-x64-gnu", "0.26.0"],
-    ["@markless/oxc-linux-x64-musl", "0.26.0"],
-    ["@markless/oxc-win32-arm64-msvc", "0.26.0"],
-    ["@markless/oxc-win32-x64-msvc", "0.26.0"],
+    ["@markless/oxc-darwin-arm64", "0.27.0"],
+    ["@markless/oxc-darwin-x64", "0.27.0"],
+    ["@markless/oxc-linux-arm64-gnu", "0.27.0"],
+    ["@markless/oxc-linux-arm64-musl", "0.27.0"],
+    ["@markless/oxc-linux-x64-gnu", "0.27.0"],
+    ["@markless/oxc-linux-x64-musl", "0.27.0"],
+    ["@markless/oxc-win32-arm64-msvc", "0.27.0"],
+    ["@markless/oxc-win32-x64-msvc", "0.27.0"],
   ]);
   assert.deepEqual(Object.keys(manifest.exports), [
     ".",
