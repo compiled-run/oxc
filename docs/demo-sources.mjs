@@ -4,8 +4,8 @@
 // silently becomes a no-op, which is exactly how the hero's "Type-aware lint"
 // example went dead. The assertions below turn that drift into a build error.
 
-// Real TSUI hero snippet, highlighted with the actual TSUI grammar. This is
-// oxc-tsui-fmt's converged output, so the default demo state is format-clean.
+// Real TSUI hero snippet, highlighted with the actual TSUI grammar. It is
+// written the way people write TSUI, with no `;` after an element.
 //
 // The outer @if guards on `user`, not on `pending.length`: the @for already
 // owns the empty case through @empty, and guarding the loop on the list's
@@ -17,17 +17,17 @@ export const heroCode = `export function TaskList({ user, tasks }: Props) @{
   <section class="tasks">
     @if (user) {
       @for (const task of pending; key task.id) {
-        <TaskRow task={task} />;
+        <TaskRow task={task} />
       } @empty {
-        <AllDone />;
+        <AllDone />
       }
     } @else {
-      <SignIn />;
+      <SignIn />
     }
     <style>
       .tasks { display: grid; gap: 0.5rem; }
     </style>
-  </section>;
+  </section>
 }`
 
 // Self-contained playground default: declares its own types and components
@@ -35,7 +35,7 @@ export const heroCode = `export function TaskList({ user, tasks }: Props) @{
 export const playgroundCode = `type Task = { id: string; label: string; done: boolean };
 
 function TaskRow({ task }: { task: Task }) @{
-  <li>{task.label}</li>;
+  <li>{task.label}</li>
 }
 
 export function TaskList({ tasks }: { tasks: Task[] }) @{
@@ -45,13 +45,13 @@ export function TaskList({ tasks }: { tasks: Task[] }) @{
     @if (pending.length > 0) {
       <ul>
         @for (const task of pending; key task.id) {
-          <TaskRow task={task} />;
+          <TaskRow task={task} />
         }
-      </ul>;
+      </ul>
     } @else {
-      <p>All done!</p>;
+      <p>All done!</p>
     }
-  </section>;
+  </section>
 }`
 
 // The "Type-aware lint" example. The point is a finding only tsgolint can
@@ -75,7 +75,7 @@ export function TaskRow({ task }: { task: Task }) @{
 
   <li>
     <button onClick={toggle}>{task.label}</button>
-  </li>;
+  </li>
 }`
 
 // The unawaited call is the whole example; without it the run comes back clean

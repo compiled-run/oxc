@@ -1259,7 +1259,7 @@ export async function initDemo(panel) {
   const scenarios = {
     clean: {
       make: () => original,
-      note: 'The converged example: lint clean, format converged.',
+      note: 'The clean example: oxlint finds nothing.',
     },
     lint: {
       make: lintVariant,

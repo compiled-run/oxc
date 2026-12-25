@@ -8,8 +8,8 @@ export function LintDemo({ ready, items }: Props) @{
 
   @if (ready == true) {
     debugger;
-    <button onClick={() => legacyCount++}>{items.length} items</button>;
+    <button onClick={() => legacyCount++}>{items.length} items</button>
   } @else {
-    <p>Waiting</p>;
+    <p>Waiting</p>
   }
 }
