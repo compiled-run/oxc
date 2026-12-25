@@ -53,7 +53,7 @@ test("native LSP activates TSUI formatting, live diagnostics, edits, and safe ac
   const formatted = applyTextEdits(source, formatting);
   assert.notEqual(formatted, source);
   assert.match(formatted, /export function View\(\) @\{\n  var total = 0;/);
-  assert.match(formatted, /<button aria-label=\{label\}>\{total\}<\/button>;/);
+  assert.match(formatted, /<button aria-label=\{label\}>\{total\}<\/button>\n/);
 
   const actions = await client.request("textDocument/codeAction", {
     textDocument: { uri },

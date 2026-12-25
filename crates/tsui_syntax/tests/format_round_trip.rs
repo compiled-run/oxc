@@ -318,3 +318,109 @@ fn a_control_that_really_continues_an_expression_keeps_its_wrapper_scaffold() {
         );
     }
 }
+
+fn lift_verbatim(source: &str) -> String {
+    let overlay = scan(source).unwrap_or_else(|error| panic!("scan `{source}`: {error}"));
+    let projection = project_for_format(source, &overlay)
+        .unwrap_or_else(|error| panic!("project `{source}`: {error}"));
+    lift_formatted(projection.source(), source, &projection)
+        .unwrap_or_else(|error| panic!("lift `{source}`: {error}\n{}", projection.source()))
+}
+
+/// Oxfmt ends an element that stands on its own with `;`, as the statement it is in the TSX copy.
+/// Each source here holds that `;` in one place an element can stand, and the lift drops it.
+#[test]
+fn no_place_an_element_can_stand_keeps_its_semicolon() {
+    for (place, source) in [
+        ("a component body", "function A() @{\n  <p>x</p>;\n}\n"),
+        ("after a statement", "function A() @{\n  const a = 1;\n  <p>{a}</p>;\n}\n"),
+        ("a self-closing element", "function A() @{\n  <B />;\n}\n"),
+        ("a member element", "function A() @{\n  <B.C />;\n}\n"),
+        ("a fragment", "function A() @{\n  <>x</>;\n}\n"),
+        ("a dynamic tag", "function A() @{\n  <{Tag}>x</{Tag}>;\n}\n"),
+        ("a self-closing dynamic tag", "function A() @{\n  <{Tag} />;\n}\n"),
+        ("an element with type arguments", "function A() @{\n  <List<string> />;\n}\n"),
+        ("a style element", "function A() @{\n  <p />;\n  <style>.a{color:red}</style>;\n}\n"),
+        ("an @if", "function A() @{\n  @if (a) {\n    <b />;\n  }\n}\n"),
+        ("an @else", "function A() @{\n  @if (a) {\n    <b />;\n  } @else {\n    <i />;\n  }\n}\n"),
+        (
+            "an @else if",
+            "function A() @{\n  @if (a) {\n    <b />;\n  } @else if (c) {\n    <i />;\n  }\n}\n",
+        ),
+        ("a @for", "function A() @{\n  @for (const a of b; key a.id) {\n    <i>{a}</i>;\n  }\n}\n"),
+        (
+            "an @empty",
+            "function A() @{\n  @for (const a of b) {\n    <i />;\n  } @empty {\n    <b />;\n  }\n}\n",
+        ),
+        (
+            "a @case and a @default",
+            "function A() @{\n  @switch (a) {\n    @case 1: {\n      <i />;\n    }\n    @default: {\n      <b />;\n    }\n  }\n}\n",
+        ),
+        (
+            "a @try, a @pending and a @catch",
+            "function A() @{\n  @try {\n    <i />;\n  } @pending {\n    <b />;\n  } @catch (e) {\n    <u>{e}</u>;\n  }\n}\n",
+        ),
+        (
+            "a control inside an element",
+            "function A() @{\n  <ul>\n    @for (const a of b) {\n      <li>{a}</li>;\n    }\n  </ul>;\n}\n",
+        ),
+        ("a control used as a value", "const a = @if (b) {\n  <i />;\n} @else {\n  <b />;\n};\n"),
+        ("a code block used as a value", "const a = @{\n  const b = 1;\n  <i>{b}</i>;\n};\n"),
+        (
+            "a callback child",
+            "function A() @{\n  <B>\n    {() => {\n      <i />;\n    }}\n  </B>;\n}\n",
+        ),
+        (
+            "a render attribute",
+            "function A() @{\n  <B\n    c={() => {\n      <i />;\n    }}\n  />;\n}\n",
+        ),
+        ("a plain function", "function a() {\n  <p />;\n  return null;\n}\n"),
+        ("an if without braces", "function A() {\n  if (a)\n    <p />;\n  return null;\n}\n"),
+        ("the top level", "<p>x</p>;\n"),
+        ("before a comment on its line", "function A() @{\n  <p />; // c\n}\n"),
+        ("before a comment on the next line", "function A() @{\n  <p />;\n  /* c */\n}\n"),
+        ("before a control", "function a() {\n  <p />;\n  @if (b) {\n    <i />;\n  }\n}\n"),
+        ("before an object or a block", "function a() {\n  <p />;\n  {\n    b();\n  }\n}\n"),
+        ("on one line", "function A() @{ <p />; }\n"),
+        ("a CRLF file", "function A() @{\r\n  <p />;\r\n  <style>.a{}</style>;\r\n}\r\n"),
+        ("a CR file", "function A() @{\r  <p />;\r  <style>.a{}</style>;\r}\r"),
+    ] {
+        // Every `>` these sources put a `;` behind ends an element that stands on its own.
+        let expected = source.replace(">;", ">");
+        assert_ne!(expected, source, "{place} holds no semicolon to drop");
+        // Without Oxfmt in between, the header of a `@catch` keeps a second space.
+        let lift = |source: &str| lift_verbatim(source).replace("@catch  (", "@catch (");
+        let lifted = lift(source);
+        assert_eq!(lifted, expected, "{place}");
+        // What the author would now write comes back as it is.
+        assert_eq!(lift(&lifted), lifted, "{place}, a second time");
+    }
+}
+
+#[test]
+fn a_semicolon_that_is_not_an_elements_own_stays() {
+    for (why, source) in [
+        ("a variable", "const a = <p />;\n"),
+        ("a variable on its own line", "const a =\n  <p />;\n"),
+        ("a return", "function A() {\n  return <p />;\n}\n"),
+        ("an arrow function", "const a = () => <p />;\n"),
+        ("a condition", "const a = b ? <i /> : <p />;\n"),
+        ("an export", "export default <p />;\n"),
+        ("a class field", "class A {\n  b = <p />;\n}\n"),
+        ("an assignment", "function A() {\n  a = <p />;\n}\n"),
+        ("text", "function A() @{\n  <p>\n    <b />;\n    a &gt;; b\n  </p>\n}\n"),
+        ("a string", "function A() @{\n  const a = \"<p />;\";\n  <p />\n}\n"),
+        ("a template", "function A() @{\n  const a = `\n<p />;\n`;\n  <p />\n}\n"),
+        ("a comment", "function A() @{\n  // <p />;\n  /*\n  <p />;\n  */\n  <p />\n}\n"),
+        ("a call on the next line", "function a() {\n  <p />;\n  (b as C).d();\n}\n"),
+        ("an array on the next line", "function a() {\n  <p />;\n  [b].forEach(c);\n}\n"),
+        ("a template on the next line", "function a() {\n  <p />;\n  `b`.trim();\n}\n"),
+        ("a regex on the next line", "function a() {\n  <p />;\n  /b/.test(c);\n}\n"),
+        ("a sign on the next line", "function a() {\n  <p />;\n  ++b;\n}\n"),
+        ("a call after a comment", "function a() {\n  <p />;\n  // c\n  (b as C).d();\n}\n"),
+        ("a statement on the same line", "function a() {\n  <p />; b();\n}\n"),
+        ("code told to stay as it is", "function A() @{\n  // oxfmt-ignore\n  <p  />;\n}\n"),
+    ] {
+        assert_eq!(lift_verbatim(source), source, "{why}");
+    }
+}

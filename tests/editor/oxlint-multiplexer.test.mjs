@@ -779,7 +779,7 @@ test("a folder with no package.json above it still formats .tsui through the ins
     assert.ok(Array.isArray(edits) && edits.length > 0, `${JSON.stringify(edits)}\n${client.stderr}`);
     assert.equal(
       applyTextEdits(source, edits),
-      "export function Hello() @{\n  <p>Hello</p>;\n}\n",
+      "export function Hello() @{\n  <p>Hello</p>\n}\n",
     );
     assert.match(client.stderr, /has no package\.json at or above it, so discovery used the project/u);
     assert.doesNotMatch(client.stderr, /continuing with canonical Oxlint only/u);

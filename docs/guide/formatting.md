@@ -25,11 +25,11 @@ type Item = { id: string; label: string };
 export function Rows({ items }: { items: Item[] }) @{
   <ul>
     @for (item of items; index i; key item.id) {
-      <li data-index={i}>{item.label}</li>;
+      <li data-index={i}>{item.label}</li>
     } @empty {
-      <li>Empty</li>;
+      <li>Empty</li>
     }
-  </ul>;
+  </ul>
 }
 ```
 
@@ -37,6 +37,11 @@ Both files are committed fixtures, and the test suite formats the first one and
 compares it against the second on every run, so this is real output rather than
 a hand-written example. You can read them in
 [tests/fixtures/control](https://github.com/compiled-run/oxc/tree/main/tests/fixtures/control).
+
+An element that stands on its own gets no `;`, whatever `semi` says. A `;` that
+ends another statement, such as `const a = <b />;`, follows `semi` as usual. One
+case keeps it: when the next line starts with a character such as `(` or `[`,
+the two lines would otherwise be read as one.
 
 ## How a format run works
 

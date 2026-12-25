@@ -630,7 +630,7 @@ mod tests {
         let clean = directory.join("Clean.tsui");
         let dirty = directory.join("Dirty.tsui");
         let broken = directory.join("Broken.tsui");
-        fs::write(&clean, "export function Clean() @{\n  <p>a</p>;\n}\n").expect("clean");
+        fs::write(&clean, "export function Clean() @{\n  <p>a</p>\n}\n").expect("clean");
         fs::write(&dirty, "export function Dirty( ) @{\n     let x   = 1;\n}\n").expect("dirty");
         fs::write(&broken, "export function Broken() @{\n  <main>\n}\n").expect("broken");
 

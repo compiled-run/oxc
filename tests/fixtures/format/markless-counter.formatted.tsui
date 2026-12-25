@@ -6,5 +6,5 @@ export function Counter() @{
   <main>
     <h1>Markless iOS Proof</h1>
     <button onClick={() => count++}>Count {count}</button>
-  </main>;
+  </main>
 }
