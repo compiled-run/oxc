@@ -1,0 +1,16 @@
+direction: down
+
+tsui: Authored .tsui
+scan: Shared structural scan
+projection: Type-semantic projection
+ordinary: Authored TS and TSX
+config: Per-file config resolution
+batch: In-memory virtual source batch
+tsgolint: One documented tsgolint v2 process
+mapping: Path-aware labels and fixes
+spans: Authored TSUI spans
+
+tsui -> scan -> projection -> batch
+ordinary -> batch
+config -> batch
+batch -> tsgolint -> mapping -> spans

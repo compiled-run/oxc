@@ -10,7 +10,7 @@
     "tsui",
     "vite"
   ],
-  "homepage": "https://github.com/compiled-run/oxc",
+  "homepage": "https://oxc.markless.dev",
   "bugs": {
     "url": "https://github.com/compiled-run/oxc/issues"
   },
@@ -62,16 +62,35 @@
     "test:packaging:compat": "node --test tests/packaging/toolchain-compat.test.mjs",
     "test:parser-addon": "node --test tests/parser-api/addon-load.test.mjs",
     "licenses:generate": "pnpm run licenses:rust:generate",
-    "licenses:check": "pnpm run licenses:rust:check"
+    "licenses:check": "pnpm run licenses:rust:check",
+    "docs:build": "node docs/build.mjs",
+    "docs:wasm": "node scripts/build-docs-wasm.ts",
+    "docs:wasm:fetch": "node scripts/fetch-docs-wasm.ts",
+    "docs:transcripts": "node docs/generate-transcripts.mjs",
+    "docs:serve": "node docs/serve.mjs",
+    "docs:verify": "node docs/verify.mjs",
+    "docs:check": "node scripts/check-docs-fresh.ts",
+    "test:site:static": "node tests/site/verify-static.mjs",
+    "test:site:wasm": "pnpm run docs:wasm && node tests/site/verify-static.mjs --require-wasm",
+    "test:site": "pnpm run test:site:unit && pnpm run test:site:static",
+    "test:site:unit": "node --test tests/site/benchmark-sections.test.mjs tests/site/benchmark-chart-parity.test.mjs tests/site/launch-build.test.mjs tests/site/fragment-links.test.mjs tests/site/documented-version-pin.test.mjs tests/site/platform-support-matrix.test.mjs tests/site/stale-pin-fallback.test.mjs"
   },
   "devDependencies": {
     "@emnapi/core": "1.11.2",
     "@emnapi/runtime": "1.11.2",
     "@napi-rs/cli": "^3.7.3",
+    "@napi-rs/wasm-runtime": "^1.1.6",
+    "@terrastruct/d2": "^0.1.33",
     "@types/node": "24.12.0",
+    "axe-core": "^4.12.1",
     "bumpp": "^10.3.1",
+    "echarts": "6.1.0",
+    "marked": "^18.0.6",
+    "minisearch": "^7.2.0",
     "oxlint-tsgolint": "7.0.2009",
+    "playwright-core": "^1.61.1",
     "rolldown": "1.1.5",
+    "shiki": "^4.3.1",
     "tinyglobby": "0.2.17",
     "tsdown": "0.22.14",
     "typescript": "^6.0.3"

@@ -1,0 +1,24 @@
+direction: down
+
+buffer: Your unsaved .tsui buffer
+framework: Framework extension keeps the language
+official: Official OXC VS Code extension
+mux: oxc-tsui LSP multiplexer
+server: oxc-tsui-lsp native server
+canonical: Canonical Oxlint for JS and TS
+oxc: Native OXC lint and format for TSUI
+tsgo: Opt-in TypeScript-Go process
+diagnostics: Squiggles on your authored bytes
+edits: Validated formatting and quick fixes
+
+framework -> buffer
+buffer -> official
+official -> mux
+mux -> canonical
+mux -> server
+server -> oxc
+canonical -> diagnostics
+oxc -> diagnostics
+oxc -> edits
+server -> tsgo
+tsgo -> diagnostics
