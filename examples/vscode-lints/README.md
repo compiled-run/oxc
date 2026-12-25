@@ -26,13 +26,7 @@ synchronization and pull diagnostics. The draft Oxlint is what parses `.tsui`
 (through the `parseForESLint` adapter) and runs the `tsui-demo/no-tsui-if`
 rule.
 
-The OXC-for-TSUI companion is not installed in the retained custom-plugin
-editor test. It remains optional for the five native diagnostics, TSUI
-formatting, and the validated `no-var` quick fix. To see those additional
-features from the repository root, run **TSUI: lint demo** with F5.
-
 This checkout points the launcher at
 `target/oxlint-custom-parser/cli.js`, a local build of the upstream
 custom-parser draft. Released Oxlint does not accept this parser configuration
-yet. The Markless extension remains recommended for TSUI syntax highlighting
-and language features.
+yet.

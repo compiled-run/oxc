@@ -55,7 +55,7 @@ function declaredVersion(manifestPath, localRequire) {
 * project owns that file and writes it against whatever Oxlint the project
 * installed. So a project whose Oxlint is newer than the pin has its own config
 * rejected over rules that do exist, which the pin has simply never heard of
-* (compiled-run/oxc#105). Bumping the pin does not fix that: it re-breaks on the
+* (old report 105). Bumping the pin does not fix that: it re-breaks on the
 * next Oxlint release that adds a rule.
 *
 * Preferring the project's own Oxlint whenever it is at least as new as the pin

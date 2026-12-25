@@ -199,32 +199,6 @@ async function candidateWorkspaceRoots(root) {
   );
 }
 
-/**
- * TSUI editor support that this package deliberately does not own. `.tsui` as a
- * *language* belongs to the TSUI toolchain, so `setup` detects and reports these
- * and changes none of them.
- */
-const TSUI_TYPESCRIPT_PLUGIN = "@tsrx/typescript-plugin";
-const TSUI_FRAMEWORK_BINDINGS = Object.freeze([
-  "@tsrx/react",
-  "@tsrx/vue",
-  "@tsrx/solid",
-  "@tsrx/preact",
-  "@tsrx/ripple",
-  "octane",
-]);
-/**
- * `@tsrx/typescript-plugin` declares `peerDependencies.typescript: ^5.9.3`, and
- * `vp create` scaffolds TypeScript 6, so a stock Vite+ project sits outside the
- * plugin's supported range. That is a fact from the plugin's own manifest.
- *
- * What that mismatch actually causes is NOT asserted here. A stock scaffold with
- * TypeScript 6.0.3 was measured answering `hover: const legacy: number` three
- * times out of three, so this is reported as an unsupported combination rather
- * than as a known failure. Nothing here changes the version.
- */
-const TYPESCRIPT_REQUIREMENT = ">=5.9 <6";
-
 async function exists(path) {
   try {
     await access(path);
@@ -356,16 +330,6 @@ function stripJsonc(text) {
   return output;
 }
 
-function parseJsoncValue(text) {
-  const stripped = stripJsonc(text);
-  if (stripped === null) return null;
-  try {
-    return JSON.parse(stripped);
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Every top-level entry of the document's object, with byte offsets. Returns
  * `null` for anything that is not a single top-level object, which is the shape
@@ -437,21 +401,6 @@ function readTopLevelObject(text) {
   return object && object.endToken === tokens.length - 1 ? object : null;
 }
 
-// The `compilerOptions` object inside a tsconfig, located the same way, so
-// `plugins` can be inserted into it without disturbing anything else in the
-// file. Returns null unless the document is one object and `compilerOptions`
-// is an object literal inside it, which is the only shape worth editing.
-function readCompilerOptions(text) {
-  const tokens = tokenizeJsonc(text);
-  if (!tokens || tokens.length === 0) return null;
-  const root = readObjectAt(tokens, 0);
-  if (!root || root.endToken !== tokens.length - 1) return null;
-  const entry = root.entries.find((candidate) => candidate.key === "compilerOptions");
-  if (!entry) return null;
-  const object = readObjectAt(tokens, entry.valueStartToken);
-  return object && object.endToken === entry.valueEndToken ? object : null;
-}
-
 function stringEntryValue(entry) {
   if (entry.valueTokens.length !== 1 || entry.valueTokens[0].kind !== "string") return null;
   try {
@@ -473,9 +422,6 @@ function insertTopLevelEntry(text, structure, key, value) {
   return insertObjectEntry(text, structure, key, JSON.stringify(value));
 }
 
-// `rawValue` is already-rendered JSON rather than a value to stringify, because
-// the tsconfig entry is written the way the documentation prints it rather than
-// the way `JSON.stringify` would compact it.
 function insertObjectEntry(text, structure, key, rawValue) {
   const indent = detectIndent(text, structure);
   const literal = `${JSON.stringify(key)}: ${rawValue}`;
@@ -798,7 +744,7 @@ async function replaceOwnedFacade(status, providerVersion, modules) {
  * that is correctly wired - which is the exact failure this text match exists
  * to prevent.
  */
-const PROVIDER_LAUNCHER_TEXT = /(?:@tsui[\\/]oxc|oxc-tsui)[\\/]bin[\\/]oxlint/u;
+const PROVIDER_LAUNCHER_TEXT = /(?:@markless[\\/]oxc|oxc-tsui)[\\/]bin[\\/]oxlint/u;
 
 /** Nothing a package manager writes into `.bin` is anywhere near this big. */
 const LAUNCHER_TEXT_LIMIT = 64 * 1024;
@@ -1517,228 +1463,6 @@ async function revertEditorSlot(modules, slot) {
   await rm(join(modules, ...EDITOR_RECEIPT), { force: true });
 }
 
-// --- What this package deliberately does not own -----------------------------
-
-async function resolveDependencyManifest(fromRequire, modules, name) {
-  try {
-    return await readJson(fromRequire.resolve(`${name}/package.json`));
-  } catch {
-    // Not every package exports `./package.json`, and a package can be present
-    // without being importable from the project root.
-  }
-  const direct = join(modules, ...name.split("/"), "package.json");
-  return (await exists(direct)) ? readJson(direct).catch(() => null) : null;
-}
-
-async function nearestTsconfig(projectRoot) {
-  let directory = projectRoot;
-  for (;;) {
-    const candidate = join(directory, "tsconfig.json");
-    if (await exists(candidate)) return candidate;
-    const parent = dirname(directory);
-    if (parent === directory) return null;
-    directory = parent;
-  }
-}
-
-function declaresTsuiPlugin(tsconfig) {
-  const plugins = tsconfig?.compilerOptions?.plugins;
-  return (
-    Array.isArray(plugins) &&
-    plugins.some((plugin) => plugin?.name === TSUI_TYPESCRIPT_PLUGIN)
-  );
-}
-
-/**
- * A solution-style tsconfig owns no files: it is `{ "files": [], "references": [...] }`,
- * the shape `vp create` scaffolds. Naming it in the advice below is worse than useless,
- * because a plugin declared there is inert. Measured on a stock Vite+ React app with
- * TypeScript 5.9.3: the plugin in the solution root answers `hover: any`, the same
- * plugin in the referenced project that owns `src` answers `hover: const legacy: number`.
- * So point at the project that actually contains the source.
- */
-function isSolutionStyle(tsconfig) {
-  const files = tsconfig?.files;
-  const references = tsconfig?.references;
-  return (
-    Array.isArray(references) &&
-    references.length > 0 &&
-    Array.isArray(files) &&
-    files.length === 0 &&
-    tsconfig?.include === undefined
-  );
-}
-
-/** The referenced project a solution-style root delegates source files to. */
-async function referencedSourceProject(tsconfigPath, tsconfig) {
-  const references = Array.isArray(tsconfig?.references) ? tsconfig.references : [];
-  const directory = dirname(tsconfigPath);
-  for (const reference of references) {
-    const target = typeof reference?.path === "string" ? reference.path : null;
-    if (target === null) continue;
-    const candidate = target.endsWith(".json") ? join(directory, target) : join(directory, target, "tsconfig.json");
-    const text = await readFile(candidate, "utf8").catch(() => null);
-    if (text === null) continue;
-    const parsed = parseJsoncValue(text);
-    // The one that includes source, not the one describing build tooling.
-    const include = parsed?.include;
-    if (Array.isArray(include) && include.some((entry) => typeof entry === "string" && entry.includes("src"))) {
-      return { path: candidate, declaresPlugin: declaresTsuiPlugin(parsed) };
-    }
-  }
-  return null;
-}
-
-// `setup --write-tsconfig` is the one thing that edits a tsconfig, and it is
-// opt-in for that reason: without the flag this package still never touches the
-// file, it only reports the gap. The entry is written to match what the
-// documentation prints, so a reader who ran the flag and a reader who typed it
-// by hand end up with the same line.
-const TSCONFIG_PLUGIN_LITERAL = `[{ "name": ${JSON.stringify(TSUI_TYPESCRIPT_PLUGIN)} }]`;
-
-async function writeTsconfigPlugin(tsconfigPath) {
-  const text = await readFile(tsconfigPath, "utf8").catch(() => null);
-  if (text === null) {
-    throw new Error(`refusing to edit ${tsconfigPath}: it could not be read`);
-  }
-  const options = readCompilerOptions(text);
-  if (!options) {
-    throw new Error(
-      `refusing to edit ${tsconfigPath}: its "compilerOptions" object could not be located, so add "plugins": ${TSCONFIG_PLUGIN_LITERAL} yourself`,
-    );
-  }
-  const existing = options.entries.find((entry) => entry.key === "plugins");
-  if (existing) {
-    // An existing list is somebody else's, and TypeScript takes several
-    // plugins, so the right edit is an append. Appending inside an array by
-    // text surgery is a good way to quietly corrupt a config, so this refuses
-    // and says what to add instead, the same way a taken package slot does.
-    const already = text
-      .slice(existing.valueStart, existing.valueEnd)
-      .includes(TSUI_TYPESCRIPT_PLUGIN);
-    if (already) return "present";
-    throw new Error(
-      `refusing to edit ${tsconfigPath}: "compilerOptions.plugins" already exists, so add { "name": ${JSON.stringify(TSUI_TYPESCRIPT_PLUGIN)} } to it yourself`,
-    );
-  }
-  await writeFile(
-    tsconfigPath,
-    insertObjectEntry(text, options, "plugins", TSCONFIG_PLUGIN_LITERAL),
-  );
-  return "written";
-}
-
-function typescriptSupported(version) {
-  const [major, minor] = String(version ?? "")
-    .split(".")
-    .map((part) => Number.parseInt(part, 10));
-  if (!Number.isInteger(major) || !Number.isInteger(minor)) return false;
-  return major === 5 && minor >= 9;
-}
-
-/**
- * Read-only. `.tsui` as a language belongs to the TSUI toolchain, and `setup`
- * must not silently configure another project's tooling. It still has to say
- * what is missing, because a green bridge plus a dead editor otherwise gives a
- * user no way to tell which half is broken.
- */
-async function inspectLanguageSupport(projectRoot, modules) {
-  const fromProject = createRequire(join(projectRoot, "package.json"));
-  const pluginManifest = await resolveDependencyManifest(
-    fromProject,
-    modules,
-    TSUI_TYPESCRIPT_PLUGIN,
-  );
-  const bindings = await Promise.all(
-    TSUI_FRAMEWORK_BINDINGS.map(async (name) => ({
-      name,
-      manifest: await resolveDependencyManifest(fromProject, modules, name),
-    })),
-  );
-  const binding = bindings.find((candidate) => candidate.manifest !== null) ?? null;
-  const tsconfigPath = await nearestTsconfig(projectRoot);
-  const tsconfigText = tsconfigPath ? await readFile(tsconfigPath, "utf8").catch(() => null) : null;
-  const tsconfig = tsconfigText === null ? null : parseJsoncValue(tsconfigText);
-  const typescriptManifest = await resolveDependencyManifest(fromProject, modules, "typescript");
-  const typescriptVersion = typescriptManifest?.version ?? null;
-  const supported = typescriptSupported(typescriptVersion);
-
-  const report: any = {
-    typescriptPlugin: {
-      package: TSUI_TYPESCRIPT_PLUGIN,
-      present: pluginManifest !== null,
-      version: pluginManifest?.version ?? null,
-    },
-    frameworkBinding: {
-      candidates: [...TSUI_FRAMEWORK_BINDINGS],
-      present: binding !== null,
-      name: binding?.name ?? null,
-      version: binding?.manifest?.version ?? null,
-    },
-    tsconfig: {
-      path: tsconfigPath,
-      readable: tsconfig !== null,
-      declaresPlugin: tsconfig !== null && declaresTsuiPlugin(tsconfig),
-      solutionStyle: tsconfig !== null && isSolutionStyle(tsconfig),
-      delegate: null,
-    },
-    typescript: {
-      requirement: TYPESCRIPT_REQUIREMENT,
-      present: typescriptVersion !== null,
-      version: typescriptVersion,
-      supported,
-    },
-    notes: [],
-  };
-
-  if (!report.typescriptPlugin.present) {
-    report.notes.push(
-      `install ${TSUI_TYPESCRIPT_PLUGIN} yourself: it is what gives an editor TSUI language support, and oxc-tsui never installs it`,
-    );
-  }
-  if (!report.frameworkBinding.present) {
-    report.notes.push(
-      `install a TSUI framework binding yourself (one of ${TSUI_FRAMEWORK_BINDINGS.join(", ")}); oxc-tsui does not choose one for you`,
-    );
-  }
-  if (!report.tsconfig.path) {
-    report.notes.push(
-      `no tsconfig.json was found at or above ${projectRoot}; add one declaring "plugins": [{ "name": "${TSUI_TYPESCRIPT_PLUGIN}" }]`,
-    );
-  } else if (!report.tsconfig.readable) {
-    report.notes.push(
-      `${report.tsconfig.path} could not be read as JSON, so its "plugins" list was not checked; oxc-tsui never edits it`,
-    );
-  } else if (report.tsconfig.solutionStyle) {
-    const delegate = await referencedSourceProject(report.tsconfig.path, tsconfig);
-    report.tsconfig.delegate = delegate?.path ?? null;
-    if (delegate === null) {
-      report.notes.push(
-        `${report.tsconfig.path} is solution-style ("files": [], "references": [...]), so a plugin declared there is inert. Add "plugins": [{ "name": "${TSUI_TYPESCRIPT_PLUGIN}" }] to whichever referenced project includes your source; setup --write-tsconfig cannot pick one for you here`,
-      );
-    } else if (!delegate.declaresPlugin) {
-      report.notes.push(
-        `add "plugins": [{ "name": "${TSUI_TYPESCRIPT_PLUGIN}" }] under compilerOptions in ${delegate.path}, or rerun setup with --write-tsconfig to have it added for you. Not ${report.tsconfig.path}: that one is solution-style ("files": [], "references": [...]) and a plugin declared there is inert`,
-      );
-    }
-  } else if (!report.tsconfig.declaresPlugin) {
-    report.notes.push(
-      `add "plugins": [{ "name": "${TSUI_TYPESCRIPT_PLUGIN}" }] under compilerOptions in ${report.tsconfig.path}, or rerun setup with --write-tsconfig to have it added for you`,
-    );
-  }
-  if (!report.typescript.present) {
-    report.notes.push(
-      `typescript is not resolvable from ${projectRoot}; ${TSUI_TYPESCRIPT_PLUGIN} needs typescript ${TYPESCRIPT_REQUIREMENT}`,
-    );
-  } else if (!supported) {
-    report.notes.push(
-      `typescript ${typescriptVersion} is outside ${TSUI_TYPESCRIPT_PLUGIN}'s declared peer range (${TYPESCRIPT_REQUIREMENT}). It may still work; if the editor misbehaves, pinning typescript into that range is the first thing to try. oxc-tsui never changes your typescript version`,
-    );
-  }
-  report.ok = report.notes.length === 0;
-  return report;
-}
-
 export async function compatibilityStatus(options: any = {}) {
   const projectRoot = await findProjectRoot(options.projectRoot);
   const provider = await installedProvider(projectRoot);
@@ -1763,7 +1487,6 @@ export async function compatibilityStatus(options: any = {}) {
       ...(collision ? { collision, occupant } : {}),
     })),
     editorSlot: await inspectEditorSlot(projectRoot, provider.root, modules, options),
-    languageSupport: await inspectLanguageSupport(projectRoot, modules),
   };
 }
 
@@ -1787,34 +1510,6 @@ export async function setupCompatibility(options: any = {}) {
   if (!(await exists(modules))) {
     throw new Error(`node_modules is missing under ${status.projectRoot}; install dependencies first`);
   }
-  // Before the slots, so a refusal here aborts without having half-bridged
-  // `node_modules`. A solution-style root owns no files, so the plugin has to
-  // land in the referenced project that includes your source instead.
-  let tsconfigWrite = null;
-  if (options.writeTsconfig) {
-    const { path: rootPath, solutionStyle, delegate } = status.languageSupport.tsconfig;
-    if (!rootPath) {
-      throw new Error(
-        `no tsconfig.json was found at or above ${status.projectRoot}, so there is nothing to write`,
-      );
-    }
-    if (solutionStyle && !delegate) {
-      throw new Error(
-        `refusing to edit ${rootPath}: it is solution-style ("files": [], "references": [...]), so a plugin declared there is inert, and no referenced project including your source was found`,
-      );
-    }
-    const target = delegate ?? rootPath;
-    tsconfigWrite = {
-      path: target,
-      state: options.dryRun ? "preview" : await writeTsconfigPlugin(target),
-    };
-  }
-  // The status was read before the write, so its prerequisite notes still say
-  // the entry is missing. Re-reading is what stops the report telling you to
-  // add by hand the line it just added for you.
-  const languageSupport = tsconfigWrite && tsconfigWrite.state === "written"
-    ? await inspectLanguageSupport(status.projectRoot, modules)
-    : status.languageSupport;
   const changed = status.slots
     .filter((slot) => ["missing", "replaceable", "stale"].includes(slot.state))
     .map((slot) => slot.name);
@@ -1889,8 +1584,6 @@ export async function setupCompatibility(options: any = {}) {
       !options.dryRun && changed.includes(slot.name) ? { ...slot, state: "active" } : slot,
     ),
     editorSlot,
-    languageSupport,
-    ...(tsconfigWrite ? { tsconfigWrite } : {}),
     changed,
     unchanged: [
       ...status.slots
@@ -2116,10 +1809,6 @@ export function formatCompatibilityReport(result) {
   const editor = result.editorSlot;
   const rows = result.slots.map((slot) => [slot.name, slot.state, slot.state]);
   if (editor) rows.push([editor.name, `${editor.state} (editor)`, editor.state]);
-  if (result.tsconfigWrite) {
-    const { path, state } = result.tsconfigWrite;
-    rows.push([basename(path), `${state} (tsconfig)`, state === "preview" ? "stale" : "active"]);
-  }
   const nameWidth = Math.max(...rows.map(([name]) => name.length));
   lines.push("");
   for (const [name, label, state] of rows) {
@@ -2159,26 +1848,5 @@ export function formatCompatibilityReport(result) {
     }
   }
 
-  const support = result.languageSupport;
-  if (support && !support.ok) {
-    lines.push("");
-    lines.push(
-      ...wrapReportText(
-        "TSUI language support in the editor belongs to the TSUI toolchain, not to this package. Nothing below was installed, changed, or configured:",
-        "",
-        "",
-        width,
-      ).map((line) => paint(line, "dim", color)),
-    );
-    // A blank line between the notes, not just around the block. Four of these
-    // run together as one paragraph otherwise, and each one is a separate thing
-    // the reader has to go and do.
-    for (const note of support.notes) {
-      lines.push("");
-      const [first, ...rest] = wrapReportText(note, "", "    ", width);
-      lines.push(`  ${paint("!", "yellow", color)} ${first}`);
-      lines.push(...rest);
-    }
-  }
   return `${lines.join("\n")}\n`;
 }

@@ -12,7 +12,7 @@ const VALUE_INDEX_MASK = 1073741823;
 const UNUSED_RANGE = 4294967295;
 const COMMON_KEY_FLAG = 2147483648;
 const COMMON_KEY_INDEX_MASK = 2147483647;
-const TSUI_CORE_COMPAT_DEFAULTS_STRIPPED = Symbol.for("@oxc-tsrx/parser/tsui-core-compat-defaults-stripped");
+const TSUI_CORE_COMPAT_DEFAULTS_STRIPPED = Symbol.for("@markless/oxc/parser/tsui-core-compat-defaults-stripped");
 const COMMON_KEYS = Object.freeze([
 	"body",
 	"end",

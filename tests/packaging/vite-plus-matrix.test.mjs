@@ -286,7 +286,6 @@ async function exerciseLane(lane, artifacts, environment) {
       private: true,
       type: "module",
       dependencies: {
-        "@tsrx/vite-plugin-react": "0.0.72",
         "@markless/oxc": "0.26.0",
         react: "19.2.7",
         "react-dom": "19.2.7",
@@ -352,17 +351,26 @@ async function exerciseLane(lane, artifacts, environment) {
     assert.equal((await realpath(nativeRoot)).startsWith(consumerRoot), true);
     assert.deepEqual(
       Object.keys(packageJson.dependencies).filter((name) =>
-        name.includes("tsui") || ["oxlint", "oxfmt", "oxc-parser"].includes(name),
+        name.startsWith("@markless/") || ["oxlint", "oxfmt", "oxc-parser"].includes(name),
       ),
-      ["@tsrx/vite-plugin-react", "@markless/oxc"],
+      ["@markless/oxc"],
     );
 
     await writeFile(
       join(consumer, "vite.config.mjs"),
-      `import { tsuiReact } from "@tsrx/vite-plugin-react";
+      `// Stands in for a framework's TSUI plugin: this package compiles nothing.
+const stubTsuiTransform = {
+  name: "stub-tsui-transform",
+  enforce: "pre",
+  transform(code, id) {
+    if (!id.split("?", 1)[0].endsWith(".tsui")) return null;
+    const label = code.match(/const label = ("[^"]*")/)[1];
+    return { code: "export function App() { return " + label + "; }", map: null };
+  },
+};
 
 export default {
-  plugins: [tsuiReact()],
+  plugins: [stubTsuiTransform],
   lint: { rules: { "no-var": "error" } },
   fmt: { singleQuote: true, semi: true },
 };
@@ -380,7 +388,7 @@ export default {
     );
     await writeFile(
       join(consumer, "src/main.jsx"),
-      'import { createRoot } from "react-dom/client"; import { App } from "./App.tsui"; createRoot(document.querySelector("#root")).render(<App />);\n',
+      'import { createElement } from "react"; import { createRoot } from "react-dom/client"; import { App } from "./App.tsui"; createRoot(document.querySelector("#root")).render(createElement(App));\n',
     );
     await writeFile(
       join(consumer, "src/App.tsui"),

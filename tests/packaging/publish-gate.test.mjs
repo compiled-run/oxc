@@ -211,7 +211,7 @@ test("the gate rejects the package 0.1.0 actually published, which promised no a
     result.stdout,
     /the files array does not list "parser\.node", so npm would leave it out of the tarball/u,
   );
-  assert.match(result.stdout, /declares no parser addon; every @tsui\/oxc\/parser import on/u);
+  assert.match(result.stdout, /declares no parser addon; every @markless\/oxc\/parser import on/u);
   assert.match(result.stdout, /oxcTsui\.schemaVersion is 1, expected 2/u);
   assert.match(result.stdout, /gate: FAIL/u);
 });
@@ -260,7 +260,7 @@ test("the gate rejects an artifact set that is missing a platform package", asyn
     "--require-full-matrix",
   ]);
   assert.equal(result.status, 1, result.stdout);
-  assert.match(result.stdout, /the artifact set is missing @tsui\/oxc@3\.2\.1/u);
-  const others = [...new Set([...result.stdout.matchAll(/missing (@tsui\/oxc-[\w-]+)@/gu)].map((match) => match[1]))];
+  assert.match(result.stdout, /the artifact set is missing @markless\/oxc@3\.2\.1/u);
+  const others = [...new Set([...result.stdout.matchAll(/missing (@markless\/oxc-[\w-]+)@/gu)].map((match) => match[1]))];
   assert.equal(others.length, 7, `expected the seven other platform packages to be named, got ${others.join(", ")}`);
 });

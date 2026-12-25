@@ -272,7 +272,7 @@ test("current native release stages a complete, checksummed, npm-installable pla
   const packaged = JSON.parse(stdout);
   assert.equal(packaged.version, "0.26.0");
   assert.equal(packaged.target, hostTarget());
-  assert.match(packaged.packageName, /^@tsui\/oxc-/);
+  assert.match(packaged.packageName, /^@markless\/oxc-/);
   assert.equal(resolve(packaged.tarball).startsWith(resolve(artifacts)), true);
 
   const consumer = await mkdtemp(join(tmpdir(), "oxc-tsui-native-consumer-"));

@@ -6,17 +6,7 @@ import { join, relative, resolve } from "node:path";
 import test from "node:test";
 
 const root = resolve(import.meta.dirname, "../..");
-const packageRoot = join(root, "packages/tsui-core-compat");
 const toolchainPackageRoot = join(root, "packages/toolchain");
-const expectedInventory = [
-  "facade.js",
-  "index.d.ts",
-  "index.js",
-  "style.js",
-  "types/estree.d.ts",
-  "types/index.d.ts",
-];
-const declarationFiles = ["index.d.ts", "types/index.d.ts", "types/estree.d.ts"];
 const toolchainDeclarationFiles = [
   "canonical-command.d.ts",
   "compat.d.ts",
@@ -48,72 +38,6 @@ async function inventory(directory) {
 }
 
 test(
-  "committed core-compat dist is an exact, read-only rebuild",
-  {
-    skip: supportsTsdown(process.version)
-      ? false
-      : `visible skip: tsdown 0.22.14 requires Node ^22.18.0 || >=24.11.0; running ${process.version}`,
-  },
-  async (context) => {
-    const fixture = await mkdtemp(join(tmpdir(), "oxc-tsui-core-compat-build-"));
-    const fixturePackage = join(fixture, "tsui-core-compat");
-    context.after(() => rm(fixture, { recursive: true, force: true }));
-
-    await cp(packageRoot, fixturePackage, {
-      recursive: true,
-      filter: (source) => !/[\\/](?:dist|node_modules)(?:[\\/]|$)/u.test(source),
-    });
-    await symlink(
-      join(root, "node_modules"),
-      join(fixturePackage, "node_modules"),
-      process.platform === "win32" ? "junction" : "dir",
-    );
-
-    const committedBefore = new Map(
-      await Promise.all(
-        expectedInventory.map(async (file) => [
-          file,
-          await readFile(join(packageRoot, "dist", file)),
-        ]),
-      ),
-    );
-    const build = spawnSync(
-      process.execPath,
-      [
-        join(root, "node_modules/tsdown/dist/run.mjs"),
-        "--config",
-        join(fixturePackage, "tsdown.config.ts"),
-      ],
-      { cwd: fixturePackage, encoding: "utf8" },
-    );
-    assert.equal(build.status, 0, build.stderr || build.stdout);
-
-    assert.deepEqual(await inventory(join(packageRoot, "dist")), expectedInventory);
-    assert.deepEqual(await inventory(join(fixturePackage, "dist")), expectedInventory);
-    for (const file of expectedInventory) {
-      assert.deepEqual(
-        await readFile(join(fixturePackage, "dist", file)),
-        committedBefore.get(file),
-        `packages/tsui-core-compat/dist/${file} is stale; run pnpm run build:packages`,
-      );
-      assert.deepEqual(
-        await readFile(join(packageRoot, "dist", file)),
-        committedBefore.get(file),
-        `freshness check rewrote packages/tsui-core-compat/dist/${file}`,
-      );
-    }
-
-    for (const file of declarationFiles) {
-      assert.deepEqual(
-        await readFile(join(packageRoot, "dist", file)),
-        await readFile(join(packageRoot, "src", file)),
-        `dist/${file} must be a byte-identical copy of src/${file}`,
-      );
-    }
-  },
-);
-
-test(
   "committed toolchain dist is an exact, complete, read-only rebuild",
   {
     skip: supportsTsdown(process.version)
@@ -129,11 +53,6 @@ test(
       recursive: true,
       filter: (source) => !/[\\/](?:dist|node_modules)(?:[\\/]|$)/u.test(source),
     });
-    await cp(
-      join(packageRoot, "dist"),
-      join(fixture, "tsui-core-compat", "dist"),
-      { recursive: true },
-    );
     await symlink(
       join(root, "node_modules"),
       join(fixturePackage, "node_modules"),
@@ -150,12 +69,6 @@ test(
     const toolchainExpectedInventory = [
       ...authoredRuntime,
       ...toolchainDeclarationFiles,
-      "tsui-core-compat/facade.js",
-      "tsui-core-compat/index.d.ts",
-      "tsui-core-compat/index.js",
-      "tsui-core-compat/style.js",
-      "tsui-core-compat/types/estree.d.ts",
-      "tsui-core-compat/types/index.d.ts",
     ].sort();
     const committedBefore = new Map(
       await Promise.all(
@@ -182,12 +95,7 @@ test(
     assert.deepEqual(rebuiltInventory, toolchainExpectedInventory);
     assert.deepEqual(
       committedInventory.filter((file) => file.endsWith(".js")),
-      [
-        ...authoredRuntime,
-        "tsui-core-compat/facade.js",
-        "tsui-core-compat/index.js",
-        "tsui-core-compat/style.js",
-      ].sort(),
+      authoredRuntime,
       "every authored toolchain runtime must have exactly one emitted JavaScript file",
     );
     for (const file of toolchainExpectedInventory) {

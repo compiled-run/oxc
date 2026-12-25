@@ -187,7 +187,7 @@ async function describeLinterShim(consumer, providerReal) {
   const source = info.isFile() && !info.isSymbolicLink()
     ? await readFile(shim, "utf8").catch(() => "")
     : "";
-  if (/@tsui[\\/]oxc[\\/]bin[\\/]oxlint/u.test(source)) {
+  if (/@markless[\\/]oxc[\\/]bin[\\/]oxlint/u.test(source)) {
     return { present: true, ours: true, detail: "text shim naming @markless/oxc" };
   }
   return { present: true, ours: false, detail: target ?? "text shim naming another package" };

@@ -75,7 +75,6 @@ function run(executable, args, options = {}) {
  * No retry on the Windows `0xC0000409` fast-fail. It used to retry, but that
  * exit came from libuv in Node 24.15.0 (nodejs/node#62561), and the pinned Node
  * no longer has the bug. If it comes back it should fail here, not be absorbed.
- * See docs/releasing/platform-management-followups.md section 5.
  */
 async function mustRun(executable, args, options = {}) {
   const result = await run(executable, args, options);
@@ -150,7 +149,7 @@ async function discoverFrom(consumer) {
 // The editor host's decision module, exercised against the very same installed
 // consumer: package presence alone must be enough to produce editor clients.
 const providerClient = await requireCts(
-  join(root, "packages/vscode/src/provider-client.cts"),
+  join(root, "tests/helpers/provider-client.cts"),
 );
 
 const ORDINARY_DOCUMENTS = ["src/app.ts", "src/app.tsx", "src/app.js", "tsconfig.json"];
@@ -596,7 +595,7 @@ test("the providers report is a read-only audit that fails loudly", async (conte
   const fixture = async (name, dependencies, packages) => {
     const directory = join(temporary, name);
     await writePackage(directory, { name, private: true, type: "module", dependencies });
-    await mkdir(join(directory, "node_modules/@tsui"), { recursive: true });
+    await mkdir(join(directory, "node_modules/@markless"), { recursive: true });
     // A junction is the Windows form that needs no elevated privilege; a plain
     // directory symlink there requires Developer Mode or an admin token, which
     // would make this fixture fail for a reason that is not about discovery.
@@ -629,9 +628,9 @@ test("the providers report is a read-only audit that fails loudly", async (conte
 
     const text = await run(process.execPath, [cli, "providers", "--project", project]);
     assert.equal(text.status, 0, text.stderr);
-    assert.match(text.stdout, /@tsui\/oxc@0\.26\.0 \(provider tsui, protocol 1\)/u);
+    assert.match(text.stdout, /@markless\/oxc@0\.26\.0 \(provider tsui, protocol 1\)/u);
     assert.match(text.stdout, /language tsui: \.tsui/u);
-    assert.match(text.stdout, /routed extensions: \.tsui -> @tsui\/oxc/u);
+    assert.match(text.stdout, /routed extensions: \.tsui -> @markless\/oxc/u);
   });
 
   await context.test("two providers claiming one extension fail loudly", async () => {
@@ -652,7 +651,7 @@ test("the providers report is a read-only audit that fails loudly", async (conte
 
     const text = await run(process.execPath, [cli, "providers", "--project", project]);
     assert.equal(text.status, 1);
-    assert.match(text.stdout, /error: packages @tsui\/oxc and rival-language-provider/u);
+    assert.match(text.stdout, /error: packages @markless\/oxc and rival-language-provider/u);
   });
 
   await context.test("claiming a core extension fails loudly", async () => {

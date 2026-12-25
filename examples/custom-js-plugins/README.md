@@ -1,12 +1,7 @@
 # Custom JavaScript plugins: the runnable copy
 
-This directory holds the two projects that
-[Custom JavaScript plugins](../../docs/integrations/custom-js-plugins.md)
-walks you through: the plain one here at the top level, and the `vp create`
-walkthrough in `vite-plus/`. Every code fence on that page which says "Save this
-as `<name>`" is compared to the file of the same name in whichever of the two it
-belongs to, byte for byte, by `tests/plugins/custom-js-plugins-doc.test.mjs`. If
-the two ever disagree, that test fails.
+This directory holds two small projects: the plain one here at the top level, and
+one shaped like a `vp create` React app in `vite-plus/`.
 
 ## The sample project
 
@@ -32,8 +27,7 @@ hands each file's legal-TSX projection to the published Oxlint binary, runs your
 plugin over that, and maps every diagnostic back to the bytes you wrote. It
 costs one extra parse per `.tsui` file and says so on stderr each time.
 `require-keyed-map` looks for a `.map()` call, and `src/TaskList.tsui` has an
-`@for` block, so the rule runs there and finds nothing; the docs page adds a
-`src/TaskFeed.tsui` that does have one.
+`@for` block, so the rule runs there and finds nothing.
 
 Set `settings.oxcTsui.jsPluginsOnTsui` to `false` and the `.tsui` half refuses
 out loud with exit 2 instead, rather than dropping your rule quietly.
@@ -42,15 +36,11 @@ The same config also runs the same plugin in an editor. Open one of these files
 with the official OXC extension and your rule is a squiggle beside the built-in
 ones, at the positions `oxlint` reports. Your rule sees `context.filename` as
 the mirror path there too, and the language server logs the extra parse once per
-session. [Editor integration](../../docs/integrations/editor.md#your-own-javascript-rules-in-the-editor)
-covers that half.
+session.
 
 ## `vite-plus/`: the fresh-scaffold walkthrough
 
-`vite-plus/` is the second sample project on that page, the one its
-[walkthrough](../../docs/integrations/custom-js-plugins.md#the-whole-path-on-a-fresh-vite-project)
-builds from a `vp create` React scaffold. It is the same Oxlint route as above,
-in the shape a real Vite+ app has.
+It is the same Oxlint route as above, in the shape a real Vite+ app has.
 
 | File | What it is |
 | --- | --- |
@@ -60,20 +50,8 @@ in the shape a real Vite+ app has.
 | `src/Panel.tsx` | An ordinary React component with the same problem on line 2, column 19. |
 | `vite.config.ts` | The scaffold's config after the one edit `vp lint` needs: the plugin added to `lint.jsPlugins` and `lint.rules`. `lint.options` stays exactly as the scaffold wrote it. |
 
-`tests/plugins/custom-js-plugins-doc.test.mjs` runs the first four of these:
-one `oxlint` over `src/` reporting both files at those positions, the same rule
-at the same position from the language server, and the exit-2 refusal you get if
-the scaffold's `lint.options` type-aware default survives. `vite.config.ts` is
-checked for byte equality with the page but not executed, because running it
-needs Vite+ installed.
-
-Two facts that walkthrough settles by measurement rather than by memory:
-
-- **No `overrides` block is needed.** One top-level `jsPlugins` declaration
-  serves a mixed batch of `.tsui` and `.tsx` correctly.
-- **The `plugins` entry goes in `tsconfig.app.json`, not the root.** A `vp create`
-  scaffold's root tsconfig is solution-style and owns no files, so a plugin
-  declared there is inert.
+No `overrides` block is needed: one top-level `jsPlugins` declaration serves a
+mixed batch of `.tsui` and `.tsx`.
 
 ## ESLint: for a rule that must visit authored TSUI nodes
 
@@ -89,10 +67,8 @@ TSUI nodes. `demo-lint-plugin.mjs` is the plugin that visits them, and
 `eslint.config.mjs` wires the two together.
 
 The files here import the parser as `../../packages/toolchain/dist/parser.js`
-so the repository's own tests can load them without an install. The docs page
-tells readers to use the public `@markless/oxc/parser` subpath instead; both resolve
-to the same module, and both the transcript generator and the docs test make
-exactly that one substitution before running.
+so the repository's own tests can load them without an install. In your own
+project, import `@markless/oxc/parser` instead; both are the same module.
 
 The parser API does not expose tokens yet, so this is deliberately an AST-only
 prototype. Rules using `SourceCode` token methods need a real authored token
@@ -110,13 +86,13 @@ process. `vite-demo-lint.mjs` is the consumer.
 
 ```js
 import { defineConfig } from "vite";
-import { tsuiReact } from "@tsrx/vite-plugin-react";
+import { yourTsuiPlugin } from "./your-tsui-plugin.mjs";
 import { withTsuiParser } from "./tsui-parser-service.mjs";
 import { tsuiDemoLint } from "./vite-demo-lint.mjs";
 
 export default defineConfig({
   plugins: [
-    withTsuiParser(tsuiReact(), (parser) => tsuiDemoLint(parser)),
+    withTsuiParser(yourTsuiPlugin(), (parser) => tsuiDemoLint(parser)),
   ],
 });
 ```

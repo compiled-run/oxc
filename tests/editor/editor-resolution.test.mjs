@@ -279,9 +279,9 @@ test("Yarn PnP resolves through the loader, from an ancestor, and only when trus
     "/store/oxlint-npm-1.59.0/package.json": OXLINT_MANIFEST,
     "/store/oxlint-npm-1.59.0/dist/index.js": "",
     "/store/oxlint-npm-1.59.0/bin/oxlint": EXECUTABLE,
-    "/store/@tsui-oxc-npm-0.1.5/package.json": OUR_MANIFEST,
-    "/store/@tsui-oxc-npm-0.1.5/dist/index.js": "",
-    "/store/@tsui-oxc-npm-0.1.5/bin/oxlint": EXECUTABLE,
+    "/store/@markless-oxc-npm-0.1.5/package.json": OUR_MANIFEST,
+    "/store/@markless-oxc-npm-0.1.5/dist/index.js": "",
+    "/store/@markless-oxc-npm-0.1.5/bin/oxlint": EXECUTABLE,
   });
   const issuers = [];
   const pnp = {
@@ -304,10 +304,10 @@ test("Yarn PnP resolves through the loader, from an ancestor, and only when trus
 
   const ours = await resolve({
     workspaceFolders: ["/pnp"],
-    pnp: { "/pnp/.pnp.cjs": { resolveRequest: () => "/store/@tsui-oxc-npm-0.1.5/dist/index.js" } },
+    pnp: { "/pnp/.pnp.cjs": { resolveRequest: () => "/store/@markless-oxc-npm-0.1.5/dist/index.js" } },
     stat,
   });
-  assert.equal(ours.path, "/store/@tsui-oxc-npm-0.1.5/bin/oxlint");
+  assert.equal(ours.path, "/store/@markless-oxc-npm-0.1.5/bin/oxlint");
   assert.equal(ours.tsuiAware, true);
 
   // `ie()` is guarded by workspace trust, so an untrusted window loses PnP as
@@ -350,20 +350,20 @@ test("the first workspace folder's .bin shadows every folder after it", async ()
 test("on Windows the value setup writes resolves and still cannot be spawned", async () => {
   const stat = createFixtureStat({
     "C:\\w\\package.json": CONSUMER_MANIFEST,
-    "C:\\w\\node_modules\\@tsui\\oxc\\package.json": OUR_MANIFEST,
-    "C:\\w\\node_modules\\@tsui\\oxc\\bin\\oxlint": EXECUTABLE,
-    "C:\\w\\node_modules\\@tsui\\oxc\\bin\\oxlint.exe": EXECUTABLE,
+    "C:\\w\\node_modules\\@markless\\oxc\\package.json": OUR_MANIFEST,
+    "C:\\w\\node_modules\\@markless\\oxc\\bin\\oxlint": EXECUTABLE,
+    "C:\\w\\node_modules\\@markless\\oxc\\bin\\oxlint.exe": EXECUTABLE,
   });
 
   const written = await resolve({
     platform: "win32",
     workspaceFolders: ["C:\\w"],
-    configured: "node_modules\\@tsui\\oxc\\bin\\oxlint",
+    configured: "node_modules\\@markless\\oxc\\bin\\oxlint",
     stat,
   });
-  assert.equal(written.path, "C:\\w\\node_modules\\@tsui\\oxc\\bin\\oxlint");
+  assert.equal(written.path, "C:\\w\\node_modules\\@markless\\oxc\\bin\\oxlint");
   assert.equal(written.tsuiAware, true);
-  // It ends in `@tsui\oxc\bin\oxlint`, not `oxlint\bin\oxlint`, so it is not
+  // It ends in `@markless\oxc\bin\oxlint`, not `oxlint\bin\oxlint`, so it is not
   // classified as a Node script, and a `native` loader on Windows is spawned
   // with `shell: true`, which is `cmd.exe`, which cannot execute an
   // extensionless file. Resolution succeeds and the language server never
@@ -374,7 +374,7 @@ test("on Windows the value setup writes resolves and still cannot be spawned", a
   const explicit = await resolve({
     platform: "win32",
     workspaceFolders: ["C:\\w"],
-    configured: "node_modules\\@tsui\\oxc\\bin\\oxlint.exe",
+    configured: "node_modules\\@markless\\oxc\\bin\\oxlint.exe",
     stat,
   });
   assert.equal(explicit.spawnable, true);

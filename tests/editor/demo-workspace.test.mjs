@@ -13,12 +13,10 @@ const server = resolve(
 );
 
 test("the committed VS Code demo publishes all intentional authored diagnostics", async () => {
-  const [source, config, settings, launch, tasks] = await Promise.all([
+  const [source, config, settings] = await Promise.all([
     readFile(sourcePath, "utf8"),
     readFile(join(workspace, ".oxlintrc.native.json"), "utf8").then(JSON.parse),
     readFile(join(workspace, ".vscode/settings.json"), "utf8").then(JSON.parse),
-    readFile(join(root, ".vscode/launch.json"), "utf8").then(JSON.parse),
-    readFile(join(root, ".vscode/tasks.json"), "utf8").then(JSON.parse),
   ]);
 
   assert.deepEqual(Object.keys(config.rules).sort(), [
@@ -36,8 +34,6 @@ test("the committed VS Code demo publishes all intentional authored diagnostics"
   assert.equal(settings["oxc.configPath"], "oxlint-custom-parser.json");
   assert.equal(settings["oxc.requireConfig"], false);
   assert.equal(settings["oxc.enable.oxlint"], true);
-  assert.ok(launch.configurations.some((item) => item.name === "TSUI: lint demo"));
-  assert.ok(tasks.tasks.some((item) => item.label === "build TSUI lint demo"));
 
   const uri = pathToFileUri(sourcePath);
   const rootUri = pathToFileUri(workspace);

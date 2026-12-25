@@ -59,11 +59,11 @@ function virtualHost({ project, packages, ancestors = {} }) {
     files.set(manifestPath, JSON.stringify(entry.manifest));
     const issuer =
       entry.issuer === undefined ? join(project, "package.json") : virtualPath(entry.issuer);
-    modules.set(`${issuer}tsrx${name}/package.json`, manifestPath);
+    modules.set(`${issuer}\0${name}/package.json`, manifestPath);
     for (const [subpath, target] of Object.entries(entry.exports ?? {})) {
       const file = join(location, target);
       files.set(file, "");
-      modules.set(`${issuer}tsrx${subpath === "." ? name : `${name}/${subpath}`}`, file);
+      modules.set(`${issuer}\0${subpath === "." ? name : `${name}/${subpath}`}`, file);
     }
   }
 
@@ -72,7 +72,7 @@ function virtualHost({ project, packages, ancestors = {} }) {
     reads,
     resolve(request, issuer) {
       resolutions.push({ request, issuer });
-      const resolved = modules.get(`${issuer}tsrx${request}`);
+      const resolved = modules.get(`${issuer}\0${request}`);
       if (resolved === undefined) {
         throw new Error(`cannot resolve ${request} from ${issuer}`);
       }

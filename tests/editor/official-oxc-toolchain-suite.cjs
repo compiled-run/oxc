@@ -688,7 +688,7 @@ function assertLinterShimIsNotOurs(root) {
   );
   if (info.isFile() && !info.isSymbolicLink()) {
     assert.equal(
-      /@tsui[\\/]oxc[\\/]bin[\\/]oxlint/u.test(readFileSync(shim, "utf8")),
+      /@markless[\\/]oxc[\\/]bin[\\/]oxlint/u.test(readFileSync(shim, "utf8")),
       false,
       "node_modules/.bin/oxlint is a text shim naming this package, so auto-detection would have found us anyway",
     );

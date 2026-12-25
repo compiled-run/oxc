@@ -31,6 +31,20 @@ async function makeViteProject() {
   return realpath(project);
 }
 
+// Stands in for a framework's TSUI plugin: this package compiles nothing.
+function stubTsuiTransform() {
+  return {
+    name: "stub-tsui-transform",
+    enforce: "pre",
+    transform(code, id) {
+      if (!id.split("?", 1)[0].endsWith(".tsui")) return null;
+      const label = /const label = ("[^"]*")/u.exec(code)?.[1];
+      assert.ok(label, "the transform must receive the authored source");
+      return { code: `export function App() { return ${label}; }`, map: null };
+    },
+  };
+}
+
 async function outputFiles(directory) {
   const files = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -85,11 +99,8 @@ test("the ESLint parser adapter exposes authored TSUI nodes to a custom JavaScri
   );
 });
 
-test("the Vite parser service composes before the existing TSUI React transform", async () => {
-  const [{ build }, { tsuiReact }] = await Promise.all([
-    import("vite"),
-    import("@tsrx/vite-plugin-react"),
-  ]);
+test("the Vite parser service composes before the transform that turns TSUI into JavaScript", async () => {
+  const { build } = await import("vite");
   const project = await makeViteProject();
   const parsed = [];
   const findings = [];
@@ -102,7 +113,7 @@ test("the Vite parser service composes before the existing TSUI React transform"
       logLevel: "silent",
       plugins: [
         withTsuiParser(
-          tsuiReact(),
+          stubTsuiTransform(),
           (parser) =>
             tsuiDemoLint(parser, {
               onFinding(finding) {

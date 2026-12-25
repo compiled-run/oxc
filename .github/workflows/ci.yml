@@ -70,7 +70,6 @@ jobs:
           cargo fmt --all -- --check
           pnpm run licenses:check
           node --test tests/packaging/boundary.test.mjs
-          pnpm run test:release
 
       - name: Lint and test the Rust workspace
         shell: bash
@@ -98,9 +97,6 @@ jobs:
           # tarballs, so it is the only lane that would have caught 0.1.0
           # shipping every native package without parser.node.
           pnpm run test:parser-api
-          # The the reference parser drop-in contract Markless consumes: the compat
-          # facade over the parser addon built above, and its type surface.
-          pnpm run test:markless-dropin
 
   product-floor:
     name: Product floor / Node ${{ matrix.node }} / Rust 1.96.0
@@ -187,9 +183,7 @@ jobs:
     #
     # It also builds the native executables and the parser addon, so it is the
     # one job that can execute them without paying for a second build. Until
-    # that execution existed, every non-Linux claim in this repository rested on
-    # release-candidate.yml, which only fires on workflow_dispatch: real
-    # coverage at release time and none on the change that broke it.
+    # that execution existed, nothing outside Linux was run on a change.
     #
     # macos-latest is an arm64 image, so this is where darwin-arm64 stops being
     # a claim backed by the machine the code was written on. Every step below is
@@ -220,8 +214,7 @@ jobs:
       # Windows TCP code passes an uninitialized OSVERSIONINFOW to
       # RtlGetVersion. That overruns the stack in uv__tcp_keepalive and the /GS
       # cookie check kills the process with 0xC0000409 and no stderr, no WER
-      # record and no Node report: the "external" Windows fast-fail recorded in
-      # docs/releasing/platform-management-followups.md section 5. Fixed by
+      # record and no Node report. Fixed by
       # libuv aabb7651de (nodejs/node#62561, nodejs/node#63620), first shipped
       # in Node 24.16.0. Runner image 20261030 raised the rate from ~1 run in 9
       # to ~1 in 3 without changing the cause.
@@ -282,8 +275,7 @@ jobs:
           pnpm run build:parser-native
 
       - name: Run a real lint, format, and language-server session on this host
-        # Mirrors the smoke release-candidate.yml runs on all eight targets, on
-        # a lane that fires on push and pull request. The three overrides point
+        # The three overrides point
         # at the one multi-call executable built above; the JavaScript launchers
         # add the `fmt` and `lsp` subcommands themselves. Nothing here is a
         # packaging assertion: these suites spawn the binary and read what it
@@ -311,18 +303,12 @@ jobs:
             pnpm run test:parser-addon
           pnpm run test:parser-api
 
-      - name: Prove this host could publish what it just built
-        # The pre-publish gate, run on the artifacts this lane can produce. It
-        # packs this host's own platform package from the binaries and the addon
-        # built above, packs the public package, asserts that every path each
-        # manifest promises is really inside its tarball, installs both into a
-        # project outside the workspace, lints and parses through the installed
-        # package, and rehearses `npm publish --dry-run`.
-        #
-        # publish.yml runs the same gate across all nine release tarballs. This
-        # step is what makes it fail on the pull request that broke packaging
-        # rather than on release day, and it is the only place the gate runs on
-        # win32-x64-msvc and darwin-arm64 at all.
+      - name: Install the packed packages in an empty folder and use them
+        # Packs this host's own platform package and the public package, checks
+        # that every path each manifest promises is inside its tarball, installs
+        # both into an empty project outside the workspace, and lints, parses and
+        # formats a `.tsui` file there. Nothing is published: `npm publish` runs
+        # with `--dry-run` only.
         run: node scripts/check-publish-artifacts.ts --pack-host
 
       - name: Exercise a plain install against released hosts

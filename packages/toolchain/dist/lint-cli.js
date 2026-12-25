@@ -184,7 +184,7 @@ function parseJson(result, label, hint = "") {
 * A configuration this command could not parse is the one failure whose cause
 * is absent from the output: the rule really is unknown to the binary that read
 * it. Name that binary and where it came from, instead of leaving the user to
-* read about JSON composition they never asked about (compiled-run/oxc#105).
+* read about JSON composition they never asked about (old report 105).
 */
 function configRejectionHint(result, selected) {
 	if (!`${result.stdout}${result.stderr}`.includes("Failed to parse oxlint configuration file")) return "";

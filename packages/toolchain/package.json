@@ -93,17 +93,6 @@
       "import": "./dist/compat.js",
       "default": "./dist/compat.js"
     },
-    "./tsui-core-compat": {
-      "types": "./dist/tsui-core-compat/index.d.ts",
-      "import": "./dist/tsui-core-compat/index.js",
-      "default": "./dist/tsui-core-compat/index.js"
-    },
-    "./tsui-core-compat/types": {
-      "types": "./dist/tsui-core-compat/types/index.d.ts"
-    },
-    "./tsui-core-compat/types/estree": {
-      "types": "./dist/tsui-core-compat/types/estree.d.ts"
-    },
     "./provider-resolve": {
       "types": "./dist/provider-resolve.d.ts",
       "import": "./dist/provider-resolve.js",

@@ -32,29 +32,6 @@ async function rustSources(directory) {
   return files;
 }
 
-test("KEEP RAW is a pinned, fail-closed CSS shipping decision", async () => {
-  const decision = JSON.parse(
-    await readFile(join(root, "docs/architecture/css-boundary.json"), "utf8"),
-  );
-  assert.equal(decision.decision, "KEEP_RAW");
-  assert.equal(decision.oxcRevision, revision);
-  assert.deepEqual(decision.shippingContract, {
-    payloadFidelity: "byte-exact",
-    embeddedParser: null,
-    embeddedFormatter: null,
-    embeddedParseCount: 0,
-    embeddedFormatNanoseconds: 0,
-    subprocess: false,
-    cargoPatch: false,
-  });
-  assert.equal(decision.upstreamBlocker.formatterCrate, "oxc_formatter_css@0.67.0");
-  assert.equal(decision.upstreamBlocker.formatterCratePublished, false);
-  assert.equal(decision.upstreamBlocker.parserDependency, "oxc-css-parser@0.0.15");
-  assert.match(decision.upstreamBlocker.allocatorConflict, /registry oxc_allocator/u);
-  assert.match(decision.upstreamBlocker.requiredUpstreamPatch, /oxc_allocator.*path/u);
-  assert.equal(decision.requalifyOnlyWhen.length, 3);
-});
-
 test("the product graph has no CSS crate, Cargo patch, or CSS subprocess path", async () => {
   const manifests = [join(root, "Cargo.toml")];
   for (const entry of await readdir(join(root, "crates"), { withFileTypes: true })) {

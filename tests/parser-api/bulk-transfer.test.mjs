@@ -13,7 +13,6 @@ import {
   parseTrustedTsuiProgram,
   parseTsuiProgram,
 } from "../../packages/toolchain/dist/tsui-transfer.js";
-import { createTsuiCoreCompat } from "../../packages/tsui-core-compat/dist/facade.js";
 import { scriptNode } from "../helpers/script-node.mjs";
 import { removeAddonFixture } from "./addon-fixture.mjs";
 
@@ -78,7 +77,7 @@ test("TSUI crosses Node-API as one versioned Program payload", async () => {
 
     const eagerOptions = Object.defineProperty(
       { lang: "tsui", sourceType: "module", astType: "js", preserveParens: false },
-      Symbol.for("@oxc-tsrx/parser/tsui-core-compat-eager"),
+      Symbol.for("@markless/oxc/parser/tsui-core-compat-eager"),
       { value: true },
     );
     const eagerProgram = parser.parseSync("Bulk.tsui", source, eagerOptions);
@@ -87,26 +86,9 @@ test("TSUI crosses Node-API as one versioned Program payload", async () => {
     assert.equal(Object.hasOwn(eagerProgram, "hashbang"), false);
     assert.equal(Object.hasOwn(eagerProgram.body[0].declarations[0].id, "decorators"), false);
     assert.equal(
-      eagerProgram[Symbol.for("@oxc-tsrx/parser/tsui-core-compat-defaults-stripped")],
+      eagerProgram[Symbol.for("@markless/oxc/parser/tsui-core-compat-defaults-stripped")],
       true,
     );
-
-    const paritySource = String.raw`
-      "use strict";
-      declare class Base<T> {}
-      class Box<T> extends Base<T> { value?: T }
-      function identity<T>(value: T): T { return value; }
-      const result: string = identity<string>("value");
-      const pending = import("./dependency");
-      function View() @{ <main>{result}</main> }
-    `;
-    const facade = createTsuiCoreCompat(parser);
-    const eagerCompatibilityProgram = facade.parseModule(paritySource, "Parity.tsui");
-    const comments = [];
-    const lazyCompatibilityProgram = facade.parseModule(paritySource, "Parity.tsui", {
-      comments,
-    });
-    assert.deepStrictEqual(lazyCompatibilityProgram, eagerCompatibilityProgram);
   } finally {
     if (previous === undefined) delete process.env.OXC_TSUI_PARSER_ADDON;
     else process.env.OXC_TSUI_PARSER_ADDON = previous;
@@ -231,7 +213,7 @@ test("trusted compatibility transfer omits reference-parser defaults before trav
   const compatible = parseTrustedTsuiProgram(payload, true);
   assert.deepEqual(compatible, { type: "Program" });
   assert.equal(
-    compatible[Symbol.for("@oxc-tsrx/parser/tsui-core-compat-defaults-stripped")],
+    compatible[Symbol.for("@markless/oxc/parser/tsui-core-compat-defaults-stripped")],
     true,
   );
 
@@ -275,7 +257,7 @@ test("trusted compatibility transfer omits reference-parser defaults before trav
     body: [{ type: "Identifier" }],
   });
   assert.equal(
-    reorderedCompatible[Symbol.for("@oxc-tsrx/parser/tsui-core-compat-defaults-stripped")],
+    reorderedCompatible[Symbol.for("@markless/oxc/parser/tsui-core-compat-defaults-stripped")],
     true,
   );
 });

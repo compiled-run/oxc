@@ -20,8 +20,7 @@ corpus identity.
 These process-boundary budgets supplement, rather than replace, the much tighter
 native hot-path budgets in `benchmarks/native-lint` and
 `benchmarks/native-format`. Vite runtime build/HMR compilation remains entirely
-framework-owned and is exercised by `tests/vite/framework-chain.test.mjs`; OXC
-for TSUI does not add a transform or parser to that path.
+framework-owned; OXC for TSUI does not add a transform or parser to that path.
 
 Aggregate-selected representative report:
 `results-1789846886123.json`. The ordinary `oxfmt` median is 35.61 ms

@@ -115,7 +115,7 @@ async function makeProject(config, extra = {}) {
     await mkdir(join(target, ".."), { recursive: true });
     await writeFile(target, contents);
   }
-  await mkdir(join(project, "node_modules/@tsui"), { recursive: true });
+  await mkdir(join(project, "node_modules/@markless"), { recursive: true });
   await symlink(toolchain, join(project, "node_modules/@markless/oxc"), "dir");
   return project;
 }

@@ -60,21 +60,5 @@ export default defineConfig({
       ],
       flatten: false,
     },
-    {
-      from: [
-        "../tsui-core-compat/dist/facade.js",
-        "../tsui-core-compat/dist/index.d.ts",
-        "../tsui-core-compat/dist/index.js",
-        "../tsui-core-compat/dist/style.js",
-      ],
-      to: "dist/tsui-core-compat",
-    },
-    {
-      from: [
-        "../tsui-core-compat/dist/types/estree.d.ts",
-        "../tsui-core-compat/dist/types/index.d.ts",
-      ],
-      to: "dist/tsui-core-compat/types",
-    },
   ],
 });

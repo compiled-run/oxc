@@ -5,7 +5,7 @@ function usage() {
 
 Usage:
   oxc-tsui providers [--project <directory>] [--json]
-  oxc-tsui setup [--project <directory>] [--dry-run] [--write-tsconfig]
+  oxc-tsui setup [--project <directory>] [--dry-run]
                  [--workspace-root <directory>] [--json]
   oxc-tsui status [--project <directory>] [--json]
   oxc-tsui remove [--project <directory>] [--dry-run] [--json]
@@ -30,8 +30,8 @@ node_modules/.bin/oxlint belongs to another tool, the official OXC extension
 finds that tool and serves no .tsui diagnostics, so setup merges the single key
 "oxc.path.oxlint" into your .vscode/settings.json. Everything else in that file
 is preserved, an existing "oxc.path.oxlint" is reported rather than overwritten,
-and remove takes back only that key. It never edits package.json, and it never
-edits tsconfig.json unless you ask.
+and remove takes back only that key. It never edits package.json or
+tsconfig.json.
 
 VS Code reads .vscode/settings.json only from the folder you open as the
 workspace root, never from a subfolder of it, and setup writes at your project
@@ -44,17 +44,6 @@ rather than quietly writing a key nothing reads.
 and it is never implied. The value is written relative to the folder you name.
 Note that a multi-root window resolves a relative "oxc.path.oxlint" against its
 first folder, not against the folder holding the settings file.
-
-setup also reports the TSUI editor prerequisites it deliberately does not own:
-@tsrx/typescript-plugin, a framework binding, the tsconfig.json plugins entry,
-and a TypeScript version the plugin supports. It installs none of them.
-
---write-tsconfig is the one exception, and it is opt-in for that reason. It adds
-"plugins": [{ "name": "@tsrx/typescript-plugin" }] under compilerOptions in the
-tsconfig that owns your source, keeping every comment and every other byte in
-the file. A solution-style root is skipped in favour of the referenced project
-that includes your source, and an existing "plugins" list is reported rather
-than appended to. Without the flag, setup only tells you the entry is missing.
 `;
 }
 
@@ -82,8 +71,6 @@ function parseArguments(argv) {
       options.projectRoot = argument.slice("--project=".length);
     } else if (argument === "--dry-run") {
       options.dryRun = true;
-    } else if (argument === "--write-tsconfig") {
-      options.writeTsconfig = true;
     } else if (argument === "--workspace-root") {
       options.workspaceRoot = rest[++index];
       if (!options.workspaceRoot) throw new Error("--workspace-root requires a directory");

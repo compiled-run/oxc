@@ -70,7 +70,7 @@ test("the public export map is backed by this package's own implementation", asy
   // package. Nothing here may re-acquire one: a user should never have to know
   // any name but `@markless/oxc`.
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
-  const wrappers = ["@oxc-tsrx/parser", "@oxc-tsrx/runtime", "oxlint-tsui", "oxfmt-tsui"];
+  const wrappers = ["oxlint-tsui", "oxfmt-tsui"];
   for (const field of ["dependencies", "optionalDependencies", "peerDependencies"]) {
     for (const wrapper of wrappers) {
       assert.equal(manifest[field]?.[wrapper], undefined, `${field}.${wrapper}`);
@@ -200,31 +200,6 @@ test("a capability executor reports a child killed by a signal as exit 2", {
   ]);
   assert.equal(result.signal, "SIGTERM");
   assert.equal(result.status, 2);
-});
-
-test("the capability calling convention is documented where an adopting host will look", async () => {
-  // The published README is the registry landing page, so the protocol lives on
-  // the docs site instead. The package README links to this page.
-  const page = await readFile(
-    join(packageRoot, "../../docs/architecture/provider-protocol.md"),
-    "utf8",
-  );
-  const readme = await readFile(join(packageRoot, "README.md"), "utf8");
-  assert.match(readme, /architecture\/provider-protocol/u, "the README must link the protocol page");
-  const start = page.indexOf("### Capability calling convention");
-  assert.notEqual(start, -1, "the page must document the calling convention");
-  const end = page.indexOf("\n### ", start + 1);
-  const section = end === -1 ? page.slice(start) : page.slice(start, end);
-  for (const required of [
-    "#### argv",
-    "#### Output",
-    "#### Exit codes",
-    "oxc-tsui-lint",
-    // The honest scope label. Nothing calls lint or format through discovery.
-    "no host calls `lint` or `format` through discovery",
-  ]) {
-    assert.ok(section.includes(required), `the convention must document ${required}`);
-  }
 });
 
 /**
@@ -482,8 +457,6 @@ test("an isolated consumer resolves every public export and bin from the package
     // have turned this package's internals into a second public surface: the
     // export map is still the whole of what a consumer can reach.
     for (const implementation of [
-      "@oxc-tsrx/parser",
-      "@oxc-tsrx/runtime",
       "oxlint-tsui",
       "oxfmt-tsui",
       "@markless/oxc/dist/runtime.js",
@@ -915,7 +888,7 @@ test("the editor slot merges into the user's settings and gives back only its ow
     await writeFile(merged.settings, authored);
     await setupCompatibility({ projectRoot: merged.project });
     const written = await readFile(merged.settings, "utf8");
-    assert.match(written, /"oxc\.path\.oxlint": "node_modules\/@tsui\/oxc\/bin\/oxlint"/u);
+    assert.match(written, /"oxc\.path\.oxlint": "node_modules\/@markless\/oxc\/bin\/oxlint"/u);
     for (const preserved of [
       "// Formatting for TSUI files, contributed by the framework extension.",
       "/* team-wide */",
@@ -1661,195 +1634,6 @@ test("status refuses to call a key active when the extension would refuse the va
     await rm(join(windows.modules, "@markless/oxc", "bin", "oxlint"), { force: true });
     const gone = await compatibilityStatus({ projectRoot: windows.project, platform: "linux" });
     assert.equal(gone.editorSlot.state, "stale");
-  } finally {
-    await rm(temporary, { recursive: true, force: true });
-  }
-});
-
-// `setup` reports the missing tsconfig entry and refuses to write it. That is
-// still true without `--write-tsconfig`, and the flag is the single opt-in that
-// changes it. A tsconfig is the user's file and a scaffold's carries comments,
-// so the edit is held to the same standard as the settings file: splice one
-// entry in by byte offset, leave every other byte alone, and refuse rather than
-// guess whenever the shape is not the one this knows how to edit.
-test("setup writes the tsconfig plugin entry only when asked, and never guesses", async () => {
-  const { setupCompatibility } = await import(pathToFileURL(join(packageRoot, "dist/compat.js")));
-  const temporary = await temporaryDirectory("oxc-tsui-write-tsconfig-");
-  const authored = [
-    "{",
-    "  // Scaffolds ship comments, and JSON.parse refuses them.",
-    '  "compilerOptions": {',
-    '    "target": "es2023",',
-    "    /* kept verbatim */",
-    '    "strict": true',
-    "  },",
-    '  "include": ["src"]',
-    "}",
-    "",
-  ].join("\n");
-  const fixture = async (name, text) => {
-    const created = await providerFixture(temporary, name, { ownsLinterShim: true });
-    const tsconfig = join(created.project, "tsconfig.json");
-    await writeFile(tsconfig, text);
-    return { ...created, tsconfig };
-  };
-  try {
-    // Without the flag nothing is touched, and the report still says so.
-    const untouched = await fixture("untouched", authored);
-    const reported = await setupCompatibility({ projectRoot: untouched.project });
-    assert.equal(reported.tsconfigWrite, undefined);
-    assert.equal(await readFile(untouched.tsconfig, "utf8"), authored);
-    assert.ok(
-      reported.languageSupport.notes.some((note) => note.includes("--write-tsconfig")),
-      "the report should name the flag that would do it for you",
-    );
-
-    // With it, the entry lands under compilerOptions and every comment lives.
-    const written = await fixture("written", authored);
-    const result = await setupCompatibility({
-      projectRoot: written.project,
-      writeTsconfig: true,
-    });
-    assert.equal(result.tsconfigWrite.state, "written");
-    assert.equal(result.tsconfigWrite.path, written.tsconfig);
-    const after = await readFile(written.tsconfig, "utf8");
-    assert.match(after, /"plugins": \[\{ "name": "@tsui\/typescript-plugin" \}\]/u);
-    for (const preserved of [
-      "// Scaffolds ship comments, and JSON.parse refuses them.",
-      "/* kept verbatim */",
-      '"strict": true',
-      '"include": ["src"]',
-    ]) {
-      assert.ok(after.includes(preserved), preserved);
-    }
-    // It parses, and it declares exactly one plugin.
-    const parsed = JSON.parse(after.replaceAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ""));
-    assert.deepEqual(parsed.compilerOptions.plugins, [{ name: "@tsrx/typescript-plugin" }]);
-    assert.equal(parsed.compilerOptions.strict, true);
-
-    // Twice is a no-op rather than a second entry.
-    const again = await setupCompatibility({
-      projectRoot: written.project,
-      writeTsconfig: true,
-    });
-    assert.equal(again.tsconfigWrite.state, "present");
-    assert.equal(await readFile(written.tsconfig, "utf8"), after);
-
-    // A dry run reports the file it would edit and writes nothing.
-    const preview = await fixture("preview", authored);
-    const previewed = await setupCompatibility({
-      projectRoot: preview.project,
-      writeTsconfig: true,
-      dryRun: true,
-    });
-    assert.equal(previewed.tsconfigWrite.state, "preview");
-    assert.equal(await readFile(preview.tsconfig, "utf8"), authored);
-
-    // Somebody else's plugins list is not appended to blind. It refuses and
-    // says what to add, the way a taken package slot does.
-    const taken = await fixture(
-      "taken",
-      '{\n  "compilerOptions": {\n    "plugins": [{ "name": "typescript-styled-plugin" }]\n  }\n}\n',
-    );
-    await assert.rejects(
-      setupCompatibility({ projectRoot: taken.project, writeTsconfig: true }),
-      /"compilerOptions\.plugins" already exists/u,
-    );
-    assert.ok((await readFile(taken.tsconfig, "utf8")).includes("typescript-styled-plugin"));
-
-    // A shape it cannot edit is refused rather than rewritten.
-    const opaque = await fixture("opaque", '{\n  "include": ["src"]\n}\n');
-    await assert.rejects(
-      setupCompatibility({ projectRoot: opaque.project, writeTsconfig: true }),
-      /"compilerOptions" object could not be located/u,
-    );
-  } finally {
-    await rm(temporary, { recursive: true, force: true });
-  }
-});
-
-test("setup reports the TSUI editor prerequisites it deliberately does not own", async () => {
-  const { setupCompatibility } = await import(pathToFileURL(join(packageRoot, "dist/compat.js")));
-  const temporary = await temporaryDirectory("oxc-tsui-editor-support-");
-  try {
-    // `.tsui` as a language belongs to the TSUI toolchain, so none of this is
-    // installed, edited, or configured here. It is still detected, because a
-    // green bridge plus a dead editor otherwise leaves a user no way to tell
-    // which half is missing.
-    const bare = await providerFixture(temporary, "bare", { ownsLinterShim: false });
-    const missing = await setupCompatibility({ projectRoot: bare.project });
-    const support = missing.languageSupport;
-    assert.equal(support.ok, false);
-    assert.equal(support.typescriptPlugin.present, false);
-    assert.equal(support.frameworkBinding.present, false);
-    assert.equal(support.tsconfig.path, null);
-    assert.equal(support.typescript.requirement, ">=5.9 <6");
-    assert.equal(support.notes.length, 4, support.notes.join("\n"));
-    for (const expected of [
-      /@tsui\/typescript-plugin/u,
-      /@tsui\/react.*octane/u,
-      /tsconfig\.json/u,
-      /typescript/u,
-    ]) {
-      assert.ok(support.notes.some((note) => expected.test(note)), String(expected));
-    }
-
-    // `vp create` scaffolds TypeScript 6 while the plugin declares ^5.9.3, so a
-    // stock project sits outside the supported range. A stock scaffold on 6.0.3
-    // was measured answering correctly three times out of three, so the note
-    // must report an unsupported combination and must NOT claim a failure.
-    // Everything else present, that one line is still reported, and the version
-    // on disk is not changed.
-    const scaffolded = await providerFixture(temporary, "scaffolded", {
-      ownsLinterShim: false,
-    });
-    await writePackage(
-      join(scaffolded.modules, "@tsui", "typescript-plugin"),
-      { name: "@tsrx/typescript-plugin", version: "0.4.0" },
-      {},
-    );
-    await writePackage(join(scaffolded.modules, "@tsui", "react"), {
-      name: "@tsrx/react",
-      version: "0.9.0",
-    }, {});
-    await writePackage(join(scaffolded.modules, "typescript"), {
-      name: "typescript",
-      version: "6.0.3",
-    }, {});
-    const tsconfig = join(scaffolded.project, "tsconfig.json");
-    const authoredTsconfig = [
-      "{",
-      '  "compilerOptions": {',
-      "    // the TSUI language service",
-      '    "plugins": [{ "name": "@tsrx/typescript-plugin" }],',
-      "  }",
-      "}",
-      "",
-    ].join("\n");
-    await writeFile(tsconfig, authoredTsconfig);
-    const trapped = await setupCompatibility({ projectRoot: scaffolded.project });
-    assert.equal(trapped.languageSupport.typescriptPlugin.present, true);
-    assert.equal(trapped.languageSupport.frameworkBinding.name, "@tsrx/react");
-    assert.equal(trapped.languageSupport.tsconfig.declaresPlugin, true);
-    assert.equal(trapped.languageSupport.typescript.version, "6.0.3");
-    assert.equal(trapped.languageSupport.typescript.supported, false);
-    assert.equal(trapped.languageSupport.notes.length, 1);
-    const [typescriptNote] = trapped.languageSupport.notes;
-    assert.match(typescriptNote, /outside .*declared peer range/u);
-    assert.match(typescriptNote, /6\.0\.3/u);
-    assert.match(typescriptNote, /may still work/u);
-    // The wording must not assert a failure this project has not reproduced.
-    assert.doesNotMatch(typescriptNote, /hangs|broken|fails/iu);
-    assert.equal(await readFile(tsconfig, "utf8"), authoredTsconfig);
-
-    // The supported version, and the report goes quiet.
-    await writeFile(
-      join(scaffolded.modules, "typescript", "package.json"),
-      `${JSON.stringify({ name: "typescript", version: "5.9.3" }, null, 2)}\n`,
-    );
-    const ready = await setupCompatibility({ projectRoot: scaffolded.project });
-    assert.deepEqual(ready.languageSupport.notes, []);
-    assert.equal(ready.languageSupport.ok, true);
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }

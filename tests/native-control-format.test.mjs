@@ -99,7 +99,7 @@ test('rejects malformed dynamic tags and styles without returning partial output
   }
 });
 
-test('formats a dynamic tag expression @tsrx/core only reports', async () => {
+test('formats a dynamic tag expression the reference parser only reports', async () => {
   // Core reports `<{tag()}>` as TSUI2014 without failing the parse, and its
   // formatters still format the file; lint is where the report shows.
   const result = await run(['--stdin-filepath=reported.tsui'], 'function View() @{ <{tag()} /> }');

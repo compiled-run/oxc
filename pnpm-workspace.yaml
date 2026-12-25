@@ -7,9 +7,8 @@ packages:
   - tests
 
 # npm workspaces always symlink a local package over a registry one. pnpm 10
-# flipped that default to false, which would make `@markless/oxc` in
-# packages/vscode and packages/tsui-core-compat resolve from the registry
-# instead of from packages/toolchain. Keeping it true preserves npm's behaviour
+# flipped that default to false, which would make `@markless/oxc`
+# resolve from the registry instead of from packages/toolchain. Keeping it true preserves npm's behaviour
 # without putting `workspace:` specifiers in manifests that `npm pack` and
 # `npm publish` still read verbatim.
 linkWorkspacePackages: true
@@ -24,13 +23,8 @@ linkWorkspacePackages: true
 # placeholder said, and it says it in a root development file rather than in the
 # published manifest, which keeps `packages/toolchain/package.json` exactly as a
 # consumer receives it.
-#
-# Both the new `@markless/oxc-*` names and the pre-migration `@oxc-tsrx/native-*`
-# ones are listed while the two coexist: the old names are still referenced by
-# published packages and by test fixtures pinned to a released version.
 ignoredOptionalDependencies:
   - '@markless/oxc-*'
-  - '@oxc-tsrx/native-*'
 
 # The one hoist this repository needs, and only this one.
 #
@@ -52,16 +46,6 @@ ignoredOptionalDependencies:
 # under tests/ would otherwise find `tests/node_modules/.bin/tsgolint` first.
 publicHoistPattern:
   - '@oxlint-tsgolint/*'
-
-# CI has always installed with `--ignore-scripts`, so nothing here has ever
-# depended on these two postinstalls. `@vscode/vsce-sign` downloads a signing
-# binary used only by `vsce publish`, and `keytar` builds a native credential
-# store used only for `vsce login`. VSIX files are packaged by
-# scripts/package-vscode.ts and nothing is signed or published from a developer
-# machine. Listing them keeps installs quiet and makes the decision reviewable.
-ignoredBuiltDependencies:
-  - '@vscode/vsce-sign'
-  - keytar
 
 # Windows only, harmless elsewhere. pnpm's virtual store nests a directory per
 # package as `node_modules/.pnpm/<name>@<version>_<peer hashes>/node_modules/...`,

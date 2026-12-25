@@ -61,7 +61,7 @@ const ROUTE_TYPESCRIPT_REACT = 4;
 const ROUTE_TYPESCRIPT_DEFINITION = 5;
 const ROUTE_TSUI = 6;
 const ROUTE_TSUI_CORE_COMPAT = 7;
-const TSUI_CORE_COMPAT_EAGER = Symbol.for("@oxc-tsrx/parser/tsui-core-compat-eager");
+const TSUI_CORE_COMPAT_EAGER = Symbol.for("@markless/oxc/parser/tsui-core-compat-eager");
 const ASCII_SOURCE = /^[\x00-\x7f]+$/u;
 
 const ROUTES = Object.freeze({
@@ -608,7 +608,7 @@ function parseOrdinaryProgram(programJson) {
   return program;
 }
 
-const RESULT_STATE = Symbol("@oxc-tsrx/parser result state");
+const RESULT_STATE = Symbol("@markless/oxc/parser result state");
 const PROGRAM_READY = 1;
 const MODULE_READY = 2;
 const COMMENTS_READY = 4;

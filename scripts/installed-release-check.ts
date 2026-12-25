@@ -129,7 +129,8 @@ async function sha256(path) {
 
 /**
  * Install `specs` into a fresh project outside the workspace, then lint with the
- * installed linter and parse with the installed addon.
+ * installed linter, parse with the installed addon and format with the installed
+ * formatter.
  */
 export async function installAndExerciseRelease({
   specs,
@@ -338,6 +339,28 @@ export async function installAndExerciseRelease({
       );
     }
     log(`  parser   ${parsed.program} with a BigInt literal, and a real diagnostic: ${parsed.diagnostic}`);
+
+    // Last, because it rewrites the file the linter was asked about.
+    const oxfmt = binCommand(project, "oxfmt");
+    const formatFile = async (mode) =>
+      run(oxfmt, [mode, "View.tsui"], { cwd: project, env: environment });
+    const before = await formatFile("--check");
+    const written = await formatFile("--write");
+    const after = await formatFile("--check");
+    const formatted = await readFile(join(project, "View.tsui"), "utf8");
+    if (
+      before.status !== 1 ||
+      written.status !== 0 ||
+      after.status !== 0 ||
+      !formatted.includes("function View() @{")
+    ) {
+      throw new ReleaseCheckError(
+        `the installed formatter did not format View.tsui (check ${before.status}, write ${written.status}, ` +
+          `check again ${after.status}):\n${written.stderr || before.stderr || after.stderr}\n${formatted}`,
+        { project },
+      );
+    }
+    log("  format   View.tsui rewritten, and a second check finds nothing to change");
 
     keep = false;
     return {

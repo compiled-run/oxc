@@ -154,7 +154,7 @@ test("native LSP activates TSUI formatting, live diagnostics, edits, and safe ac
 // editor tooling underlines both as errors. The editor here must too: at core's
 // spans, with core's codes, while the file's own rules still report and the file
 // still formats.
-test("native LSP underlines what @tsrx/core reports without failing the file", async () => {
+test("native LSP underlines what the reference parser reports without failing the file", async () => {
   const path = join(workspace, "CoreReports.tsui");
   const reportsUri = pathToFileUri(path);
   const source =

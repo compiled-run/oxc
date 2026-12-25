@@ -13,7 +13,7 @@ const UNUSED_RANGE = 0xffffffff;
 const COMMON_KEY_FLAG = 0x80000000;
 const COMMON_KEY_INDEX_MASK = 0x7fffffff;
 const TSUI_CORE_COMPAT_DEFAULTS_STRIPPED = Symbol.for(
-  "@oxc-tsrx/parser/tsui-core-compat-defaults-stripped",
+  "@markless/oxc/parser/tsui-core-compat-defaults-stripped",
 );
 const COMMON_KEYS = Object.freeze([
   "body",

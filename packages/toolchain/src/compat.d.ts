@@ -73,47 +73,10 @@ export interface OxcTsuiEditorSlot {
   };
 }
 
-/**
- * TSUI editor support that this package deliberately does not own. Every field
- * is read-only reporting: nothing here is installed, edited, or configured.
- */
-export interface OxcTsuiLanguageSupport {
-  readonly typescriptPlugin: {
-    readonly package: "@tsrx/typescript-plugin";
-    readonly present: boolean;
-    readonly version: string | null;
-  };
-  readonly frameworkBinding: {
-    readonly candidates: readonly string[];
-    readonly present: boolean;
-    readonly name: string | null;
-    readonly version: string | null;
-  };
-  readonly tsconfig: {
-    readonly path: string | null;
-    readonly readable: boolean;
-    readonly declaresPlugin: boolean;
-  };
-  readonly typescript: {
-    readonly requirement: ">=5.9 <6";
-    readonly present: boolean;
-    readonly version: string | null;
-    readonly supported: boolean;
-  };
-  readonly notes: readonly string[];
-  readonly ok: boolean;
-}
-
 export interface OxcTsuiCompatibilityOptions {
   readonly projectRoot?: string;
   readonly userAgent?: string;
   readonly dryRun?: boolean;
-  /**
-   * Opt in to `setup` adding the `@tsrx/typescript-plugin` entry under
-   * `compilerOptions` in the tsconfig that owns your source. Without it,
-   * `setup` reports the missing entry and edits no tsconfig at all.
-   */
-  readonly writeTsconfig?: boolean;
 }
 
 export interface OxcTsuiCompatibilityStatus {
@@ -123,19 +86,10 @@ export interface OxcTsuiCompatibilityStatus {
   readonly selectedFrom: "dependencies" | "devDependencies" | "optionalDependencies";
   readonly slots: readonly OxcTsuiCompatibilitySlot[];
   readonly editorSlot: OxcTsuiEditorSlot;
-  readonly languageSupport: OxcTsuiLanguageSupport;
-}
-
-export interface OxcTsuiTsconfigWrite {
-  readonly path: string;
-  /** `written` on a fresh entry, `present` when it already named the plugin. */
-  readonly state: "written" | "present" | "preview";
 }
 
 export interface OxcTsuiSetupResult extends OxcTsuiCompatibilityStatus {
   readonly action: "preview" | "setup";
-  /** Present only when `writeTsconfig` was requested. */
-  readonly tsconfigWrite?: OxcTsuiTsconfigWrite;
   readonly changed: readonly string[];
   readonly unchanged: readonly string[];
 }

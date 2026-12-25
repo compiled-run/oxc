@@ -55,7 +55,7 @@ const root = resolve(import.meta.dirname, "../..");
 const toolchainRoot = join(root, "packages/toolchain");
 const repositoryResolver = join(toolchainRoot, "dist/provider-resolve.js");
 const providerClientArtifact = await transpileCts(
-  join(root, "packages/vscode/src/provider-client.cts"),
+  join(root, "tests/helpers/provider-client.cts"),
 );
 test.after(() => providerClientArtifact.dispose());
 const providerClient = providerClientArtifact.modulePath;
@@ -109,7 +109,7 @@ const DOCUMENTS = [...ORDINARY_DOCUMENTS, ...PROVIDER_DOCUMENTS];
  * The host, run out of process so that every lane is measured the same way and
  * so the Plug'n'Play lane can be given a real PnP runtime with `--require`.
  *
- * It is deliberately the shipped editor decision module (`provider-client.cts`)
+ * It is deliberately an editor decision module (`tests/helpers/provider-client.cts`)
  * driving the shipped resolver: `loadFolderResolver` picks up a folder's
  * `.pnp.cjs` when there is one and hands its `resolveRequest` straight to
  * discovery, which is the whole reason the protocol is package-manager neutral.
@@ -827,7 +827,7 @@ test(
         assert.equal(result.report.plugAndPlay, true, "the host ran under a PnP runtime");
         assert.match(
           result.report.providers[0].root,
-          /\.yarn[/\\]cache[/\\][^/\\]+\.zip[/\\]node_modules[/\\]@tsui[/\\]oxc$/u,
+          /\.yarn[/\\]cache[/\\][^/\\]+\.zip[/\\]node_modules[/\\]@markless[/\\]oxc$/u,
           "the provider is only reachable through the PnP map",
         );
       },
@@ -866,7 +866,7 @@ test(
         // location of the provider inside the zip cache.
         assert.match(
           report.installedResolver,
-          /\.zip[/\\]node_modules[/\\]@tsui[/\\]oxc[/\\]dist[/\\]provider-resolve\.js$/u,
+          /\.zip[/\\]node_modules[/\\]@markless[/\\]oxc[/\\]dist[/\\]provider-resolve\.js$/u,
         );
         // Reading it is not. An unpatched `fs` cannot see inside the archive:
         // POSIX reports ENOTDIR for a path that walks through a regular file,
@@ -894,7 +894,7 @@ test(
           (entry.packages ?? []).includes("@markless/oxc"),
         );
         assert.equal(named.length > 0, true, "the diagnostic must name the package");
-        assert.match(named[0].manifest, /\.zip[/\\]node_modules[/\\]@tsui[/\\]oxc[/\\]package\.json$/u);
+        assert.match(named[0].manifest, /\.zip[/\\]node_modules[/\\]@markless[/\\]oxc[/\\]package\.json$/u);
         assert.match(named[0].message, /oxc-tsui/u);
         assert.match(named[0].message, UNREADABLE_ARCHIVE_MESSAGE);
 

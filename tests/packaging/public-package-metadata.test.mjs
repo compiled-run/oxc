@@ -7,9 +7,7 @@ const root = resolve(import.meta.dirname, "../..");
 
 /**
  * The published surface is `@markless/oxc` plus the eight platform packages a user
- * never names. `@oxc-tsrx/parser`, `@oxc-tsrx/runtime`, `oxlint-tsui`, and
- * `oxfmt-tsui` were first-party wrappers around this same code, so they are
- * gone rather than published: everything they exported is reachable at
+ * never names. There are no wrapper packages around it: everything is at
  * `@markless/oxc/parser`, `@markless/oxc/lint`, and `@markless/oxc/format`, and the `oxlint`
  * and `oxfmt` command names are declared by this package's own `bin`.
  */
@@ -19,7 +17,7 @@ test("no first-party wrapper package stands between the user and the toolchain",
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
-  assert.deepEqual(directories, ["native", "toolchain", "tsui-core-compat", "vscode"]);
+  assert.deepEqual(directories, ["native", "toolchain"]);
 
   for (const removed of ["parser", "runtime", "oxlint", "oxfmt"]) {
     assert.equal(
@@ -29,19 +27,6 @@ test("no first-party wrapper package stands between the user and the toolchain",
     );
   }
 
-  const launch = JSON.parse(
-    await readFile(join(root, "docs/releasing/v0.1.0-launch.json"), "utf8"),
-  );
-  assert.equal(launch.npm.publishOrder.length, 9);
-  for (const wrapper of ["@oxc-tsrx/parser", "@oxc-tsrx/runtime", "oxlint-tsui", "oxfmt-tsui"]) {
-    assert.equal(launch.npm.publishOrder.includes(wrapper), false, wrapper);
-  }
-  // The pre-rename names of the packages that ARE published are equally gone:
-  // the unscoped host name, and the whole `@oxc-tsrx/` scope.
-  assert.equal(launch.npm.publishOrder.includes("oxc-tsui"), false, "oxc-tsui");
-  for (const name of launch.npm.publishOrder) {
-    assert.equal(name.startsWith("@oxc-tsrx/"), false, name);
-  }
 });
 
 test("@markless/oxc is the complete public toolchain boundary", async () => {
@@ -87,9 +72,6 @@ test("@markless/oxc is the complete public toolchain boundary", async () => {
     "./lint/plugins-dev",
     "./format",
     "./compat",
-    "./tsui-core-compat",
-    "./tsui-core-compat/types",
-    "./tsui-core-compat/types/estree",
     "./provider-resolve",
     "./package.json",
   ]);

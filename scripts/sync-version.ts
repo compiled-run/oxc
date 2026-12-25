@@ -83,7 +83,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
  * A slot declares which spelling it expects and is rewritten in that same
  * spelling, so an escaped assertion stays escaped and keeps matching after a
  * cut. Before this existed, `tests/packaging/provider-discovery.test.mjs`
- * asserted `@tsui\/oxc@0\.1\.4` and no slot could see it.
+ * asserted `@markless\/oxc@0\.1\.4` and no slot could see it.
  */
 const SPELLINGS: any = {
   plain: {
@@ -139,14 +139,14 @@ const DEP = () => slot(String.raw`"@markless/oxc":\s*"<V>"`);
 const DEP_SINGLE_QUOTED = () => slot(String.raw`'@markless/oxc':\s*'<V>'`);
 
 /**
- * `@tsui\/oxc@1\.0\.0` — the npm-style spec the CLI prints, asserted inside a
+ * `@markless\/oxc@1\.0\.0` — the npm-style spec the CLI prints, asserted inside a
  * regex literal, so every dot arrives escaped and the scope separator usually
  * does too. Rewritten in the same spelling. The `\\?` before the slash accepts
  * both spellings, because a `/` only has to be escaped inside a regex literal
  * and the same spec also shows up in plain strings.
  */
 const CLI_SPEC_IN_REGEX = () =>
-  slot(String.raw`@tsui\\?/oxc@<V>`, SPELLINGS.regexEscaped);
+  slot(String.raw`@markless\\?/oxc@<V>`, SPELLINGS.regexEscaped);
 
 /** `assert.equal(manifest.dependencies["@markless/oxc"], "1.0.0")` */
 const ASSERT_DEP = () => slot(String.raw`dependencies\["@markless/oxc"\],\s*"<V>"`);
@@ -226,14 +226,6 @@ const jsonTargets: any[] = [
     ],
   },
   {
-    file: "packages/tsui-core-compat/package.json",
-    paths: [["version"], ["dependencies", "@markless/oxc"]],
-  },
-  {
-    file: "packages/vscode/package.json",
-    paths: [["version"], ["dependencies", "@markless/oxc"]],
-  },
-  {
     // Written by scripts/build-parser-native.ts, but only this one field moves
     // on a version bump: the addon binary itself is not version stamped, so its
     // `bytes` and `sha256` stay put and a one-field rewrite is safe. The addon
@@ -263,26 +255,8 @@ const textTargets: any[] = [
   { file: "Cargo.toml", slots: [[CARGO_WORKSPACE_VERSION, 1]] },
   { file: "packages/toolchain/src/parser.ts", slots: [[PACKAGE_VERSION_CONST, 1]] },
   { file: "packages/toolchain/dist/parser.js", slots: [[PACKAGE_VERSION_CONST, 1]] },
-  {
-    file: "docs/generate-transcripts.mjs",
-    slots: [[DEP_SINGLE_QUOTED, 1]],
-    // The comment above the fixture records which published release the two
-    // captured demos were checked against by hand. That check happened at that
-    // version and stays true after this one ships.
-    historical: ["0.1.4"],
-  },
-
   { file: "tests/editor/official-oxc-toolchain-run.mjs", slots: [[DEP, 4]] },
   { file: "tests/editor/oxlint-multiplexer.test.mjs", slots: [[DEP, 3]] },
-  { file: "tests/editor/package.test.mjs", slots: [[ASSERT_DEP, 1]] },
-  { file: "tests/editor/vscode-run.mjs", slots: [[DEP, 1]] },
-  {
-    file: "tests/markless-dropin/facade.test.mjs",
-    slots: [
-      [ASSERT_VERSION, 1],
-      [ASSERT_DEP, 1],
-    ],
-  },
   { file: "tests/packaging/clean-install.test.mjs", slots: [[DEP, 1]] },
   {
     file: "tests/packaging/native-package.test.mjs",
@@ -332,14 +306,7 @@ const textTargets: any[] = [
     ],
   },
   { file: "tests/packaging/vite-plus-matrix.test.mjs", slots: [[DEP, 1]] },
-  { file: "tests/packaging/vscode-artifact.test.mjs", slots: [[ASSERT_VERSION, 1]] },
-  { file: "tests/plugins/custom-js-plugins-doc.test.mjs", slots: [[DEP, 1]] },
   { file: "tests/vite/physical-consumer.mjs", slots: [[DEP, 1]] },
-  // Docs and README install commands say `@markless/oxc@latest` (owner decision,
-  // 2026-08-14) and are no longer declared here. The trade this accepts is
-  // pnpm's release-age hold: for about a day after a publish, `@latest`
-  // resolves the previous release. tests/site/documented-version-pin.test.mjs
-  // enforces the dist-tag form so stale pins cannot creep back in.
 ];
 
 // ---------------------------------------------------------------------------
@@ -424,12 +391,11 @@ function findVersions(text) {
 
 /**
  * Names whose version is this repository's version: the toolchain itself, the
- * eight platform packages and the core-compat facade that share its scope, the
- * VS Code extension (still spelled `oxc-tsui-vscode`, because a Marketplace
- * identity cannot be renamed), and the `oxlint` compatibility facade.
+ * eight platform packages that share its scope, and the `oxlint` compatibility
+ * facade.
  */
 const OUR_PACKAGE =
-  /^(?:@tsui\/oxc(?:-[A-Za-z0-9._-]+)?|oxc-tsui-vscode|oxlint)$/;
+  /^(?:@markless\/oxc(?:-[A-Za-z0-9._-]+)?|oxlint)$/;
 
 /** A key like `version`, `packageVersion`, `providerVersion`, `PACKAGE_VERSION`. */
 const VERSION_FIELD = /version$/i;

@@ -4,13 +4,11 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
 import { resolveNpmInvocation } from "../helpers/npm-invocation.mjs";
-import { resolveVsceInvocation } from "../../scripts/vsce-invocation.ts";
 import { temporaryDirectory } from "./temporary-directory.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const adapterManifestPath = join(root, "crates/oxc_adapter/Cargo.toml");
 const adapterSourcePath = join(root, "crates/oxc_adapter/src/lib.rs");
-const editorIntegrationPath = join(root, "docs/integrations/editor.md");
 const canonicalRepository = "https://github.com/oxc-project/oxc";
 const expectedAdapterDependencies = [
   "oxc_allocator",
@@ -166,14 +164,13 @@ async function walkDirectories(directory, visit) {
 }
 
 test("canonical OXC crates resolve through one exact adapter revision", async () => {
-  const [adapterManifest, adapterSource, lock, runtime, nativePackager, vscodePackager] =
+  const [adapterManifest, adapterSource, lock, runtime, nativePackager] =
     await Promise.all([
       readFile(adapterManifestPath, "utf8"),
       readFile(adapterSourcePath, "utf8"),
       readFile(join(root, "Cargo.lock"), "utf8"),
       readFile(join(root, "packages/toolchain/dist/runtime.js"), "utf8"),
       readFile(join(root, "scripts/package-native.ts"), "utf8"),
-      readFile(join(root, "scripts/package-vscode.ts"), "utf8"),
     ]);
 
   const dependencies = dependencyTables(adapterManifest);
@@ -242,7 +239,6 @@ test("canonical OXC crates resolve through one exact adapter revision", async ()
   const distributionPins = [
     ["runtime", runtime.match(/const OXC_REVISION\s*=\s*"([0-9a-f]{40})"/)?.[1]],
     ["native packager", nativePackager.match(/const revision\s*=\s*"([0-9a-f]{40})"/)?.[1]],
-    ["VS Code packager", vscodePackager.match(/const revision\s*=\s*"([0-9a-f]{40})"/)?.[1]],
   ];
   for (const [label, pin] of distributionPins) {
     assert.equal(pin, revision, `${label} metadata must identify the exact adapter revision`);
@@ -350,60 +346,6 @@ test("the workspace has no Cargo patch, vendor tree, checkout, or copied OXC cra
       `${relative(root, path)} copies canonical OXC crate ${packageName}`,
     );
   }
-});
-
-test("VSCE runs its manifest-declared JavaScript entry through Node on Windows", async () => {
-  const directory = await temporaryDirectory("oxc-tsui-vsce-invocation-");
-  const packageRoot = join(directory, "node_modules/@vscode/vsce");
-  const consumer = join(directory, "package-vscode.mjs");
-  const declaredEntry = join(packageRoot, "commands/vsce.js");
-  const windowsNode = String.raw`C:\Program Files\nodejs\node.exe`;
-
-  try {
-    await Promise.all([
-      mkdir(join(packageRoot, "commands"), { recursive: true }),
-      mkdir(join(directory, "node_modules/.bin"), { recursive: true }),
-    ]);
-    await Promise.all([
-      writeFile(consumer, "export {};\n"),
-      writeFile(declaredEntry, "#!/usr/bin/env node\n"),
-      writeFile(join(directory, "node_modules/.bin/vsce.cmd"), "@echo private shim\r\n"),
-      writeFile(
-        join(packageRoot, "package.json"),
-        `${JSON.stringify({
-          name: "@vscode/vsce",
-          version: "1.0.0-test",
-          bin: { vsce: "./commands/vsce.js" },
-        })}\n`,
-      ),
-    ]);
-
-    const invocation = resolveVsceInvocation(["package", "--target", "win32-x64"], {
-      fromUrl: pathToFileURL(consumer).href,
-      nodeExecutable: windowsNode,
-    });
-
-    assert.equal(invocation.executable, windowsNode);
-    assert.deepEqual(invocation.args, [
-      await realpath(resolve(declaredEntry)),
-      "package",
-      "--target",
-      "win32-x64",
-    ]);
-    assert.doesNotMatch(invocation.args[0], /[\\/]\.bin[\\/]|\.cmd$/iu);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
-
-test("repository VSCE invocation resolves the installed public package manifest", () => {
-  const invocation = resolveVsceInvocation(["--version"]);
-
-  assert.equal(invocation.executable, process.execPath);
-  assert.equal(invocation.args.length, 2);
-  assert.match(invocation.args[0], /node_modules[\\/]@vscode[\\/]vsce[\\/]vsce$/u);
-  assert.equal(invocation.args[1], "--version");
-  assert.doesNotMatch(invocation.args[0], /[\\/]\.bin[\\/]|\.cmd$/iu);
 });
 
 test("npm rejects every exact dotfile basename before shebang inspection", async () => {
@@ -691,126 +633,4 @@ test("repository npm invocation matches npm's public manifest-declared bin", asy
   assert.equal(invocation.args[0], expected.entry);
   assert.equal(invocation.args[1], "--version");
   assert.doesNotMatch(invocation.args[0], /[\\/]\.bin[\\/]|\.(?:bat|cmd|com|exe|ps1)$/iu);
-});
-
-test("the editor guide records why no released OXC tool exposes a runtime language hook", async () => {
-  // Prose reflows on every edit, so phrase assertions run against collapsed
-  // whitespace: a line break must never be the reason a fact "disappears".
-  const flatten = (text) => text.replace(/\s+/gu, " ");
-  const editor = flatten(await readFile(editorIntegrationPath, "utf8"));
-
-  // The page may say this in its own words. What must survive is that the
-  // extension picks its documents from a fixed internal list rather than from
-  // an API a provider could call, and that the one open upstream discussion
-  // about a general hook is named as unmerged rather than as a plan.
-  assert.match(editor, /hard-codes its document selectors|fixed\s+internal list/i);
-  assert.match(editor, /exposes no public API|rather than from a public API/i);
-  assert.match(editor, /github\.com\/oxc-project\/oxc\/discussions\/21936/);
-  assert.match(editor, /unmerged/i);
-});
-
-// The project ships as the official OXC integration for TSUI. That stance used
-// to be asserted against the maintainer transplant guide, which has been
-// retired along with the rest of the upstreaming story; it now has to hold on
-// the two surfaces that actually publish it, the README and the site footer
-// every built page carries.
-test("the official-integration stance holds on the surfaces that publish it", async () => {
-  const flatten = (text) => text.replace(/\s+/gu, " ");
-  const [readme, siteConfig, core, editor] = (
-    await Promise.all([
-      readFile(join(root, "README.md"), "utf8"),
-      readFile(join(root, "docs/site.config.mjs"), "utf8"),
-      readFile(join(root, "docs/architecture/rust-oxc-core.md"), "utf8"),
-      readFile(editorIntegrationPath, "utf8"),
-    ])
-  ).map(flatten);
-
-  const stanceSurfaces = [
-    ["README.md", readme],
-    ["docs/site.config.mjs", siteConfig],
-  ];
-  for (const [name, source] of stanceSurfaces) {
-    // The stance is required, its exact phrasing is not.
-    assert.match(source, /official OXC integration for TSUI/i, name);
-    // The retired non-affiliation disclaimer must not come back with a reflow.
-    assert.doesNotMatch(source, /not affiliated with/i, name);
-  }
-  // And the TSUI project is the one maintaining it.
-  assert.match(readme, /official OXC integration[^.]*maintained by the TSUI project/i);
-  // The footer is the one line every published page carries.
-  assert.match(siteConfig, /disclaimer:\s*'The official OXC integration for TSUI\.'/);
-
-  // The transplant guide is retired. No published surface links it back, and
-  // no page is left promising a submission to OXC.
-  for (const [name, source] of [...stanceSurfaces, ["rust-oxc-core.md", core], ["editor.md", editor]]) {
-    assert.doesNotMatch(source, /upstreaming-to-oxc/i, name);
-    assert.doesNotMatch(source, /upstream(?:ing)? (?:TSUI )?to OXC/i, name);
-  }
-});
-
-// The docs Rust tools sit outside the product workspace, so each keeps its own
-// Cargo.lock. Those locks record a resolved version for every path dependency
-// they pull out of crates/, which means a workspace version bump leaves them
-// stale. build-docs-wasm.ts refuses to let a build rewrite its lock, so a
-// stale lock does not produce a wrong artifact, it fails the docs site build
-// outright. That is the correct behaviour and a terrible way to find out: it
-// costs a four-minute cargo build to learn a version string is one digit off.
-// Check it here in milliseconds instead.
-test("the out-of-workspace docs locks record the current workspace version", async () => {
-  const workspaceManifest = await readFile(join(root, "Cargo.toml"), "utf8");
-  const workspaceVersion = workspaceManifest.match(
-    /^\[workspace\.package\][^[]*?^version\s*=\s*"([^"]+)"/ms,
-  )?.[1];
-  assert.match(
-    workspaceVersion ?? "",
-    /^\d+\.\d+\.\d+$/,
-    "the workspace must declare one shared crate version",
-  );
-
-  const localCrates = new Set(
-    (await readdir(join(root, "crates"), { withFileTypes: true }))
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name),
-  );
-
-  const workspacePackages = new Map(
-    lockPackages(await readFile(join(root, "Cargo.lock"), "utf8"))
-      .filter((entry) => entry.source === undefined)
-      .map((entry) => [entry.name, entry]),
-  );
-
-  const toolLocks = ["docs/tools/demo-wasm", "docs/tools/projection-dump"];
-  for (const tool of toolLocks) {
-    const lock = await readFile(join(root, tool, "Cargo.lock"), "utf8");
-    const pathEntries = lockPackages(lock).filter(
-      // A path dependency is the one kind of package a lock records with no
-      // source at all; registry and git packages always carry one.
-      (entry) => entry.source === undefined && localCrates.has(entry.name),
-    );
-    assert.ok(
-      pathEntries.length > 0,
-      `${tool}/Cargo.lock must resolve at least one crate from this repository`,
-    );
-    for (const entry of pathEntries) {
-      assert.equal(
-        entry.block.match(/^version\s*=\s*"([^"]+)"/m)?.[1],
-        workspaceVersion,
-        `${tool}/Cargo.lock pins ${entry.name} at a stale version; relock it after a version bump`,
-      );
-      // A dependency added to a workspace crate leaves the tool lock stale in the
-      // same way, and `--locked` fails the docs build on it just the same. Only
-      // required dependencies are compared: an optional one is in the tool's
-      // lock only when the tool enables the feature that pulls it in.
-      const recorded = new Set(lockDependencyNames(entry.block));
-      const required = await requiredDependencyNames(join(root, "crates", entry.name));
-      const missing = lockDependencyNames(workspacePackages.get(entry.name)?.block ?? "").filter(
-        (name) => required.has(name) && !recorded.has(name),
-      );
-      assert.deepEqual(
-        missing,
-        [],
-        `${tool}/Cargo.lock is missing dependencies of ${entry.name}; relock it with cargo metadata --manifest-path ${tool}/Cargo.toml`,
-      );
-    }
-  }
 });
