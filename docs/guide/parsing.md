@@ -113,7 +113,7 @@ Three things there are worth copying:
 - `filter` is applied in Rust before your handler runs, which is cheaper than an
   early `return` in JavaScript;
 - it returns `null`, because reading the tree is all it does. Compiling `.tsui`
-  belongs to your framework's plugin, which this one runs alongside;
+  belongs to Markless, which this one runs alongside;
 - it collects nodes during the walk and reports afterwards, because `walk`
   rebinds `this`, so `this.warn` is not available inside `enter`.
 

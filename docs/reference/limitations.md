@@ -11,8 +11,8 @@ skipped file or a wrong-but-plausible result.
 ## This package does not compile `.tsui`
 
 `@markless/oxc` lints, formats, parses, and powers your editor. Turning `.tsui` into
-something a browser runs is a separate job, and it belongs to your framework.
-Without a framework that compiles it, your bundler reads `.tsui` as ordinary
+something a browser runs is a separate job, and it belongs to
+[Markless](https://markless.dev). Without it, your bundler reads `.tsui` as ordinary
 TypeScript and fails on the first `@{`, and installing `@markless/oxc` will not
 fix that. The public API is not a substitute either: `@markless/oxc/parser` gives
 you an AST and `@markless/oxc/format` gives you formatted TSUI, and neither is

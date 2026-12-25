@@ -10,8 +10,8 @@ Everything ships in one package, `@markless/oxc`. It gives you the `oxlint` and
 API, a language server, and support for your own
 [custom JavaScript lint plugins](/integrations/custom-js-plugins).
 
-It does not compile anything. Building and running `.tsui` is your framework's
-job: this package never touches your build or dev server.
+It does not compile anything. Building and running `.tsui` is
+[Markless](https://markless.dev)'s job: this package never touches your build or dev server.
 
 ## Install
 
@@ -105,7 +105,9 @@ One catch: it does not start on a `.tsui` file. Open any JavaScript, TypeScript,
 or JSON file once, and `.tsui` works for the rest of the session.
 
 Syntax highlighting and type checking are a different job, which this package
-does not do.
+does not do. A separate extension will provide them:
+
+<!-- extension:tsui -->
 
 See [the editor page](/integrations/editor#what-a-plain-install-actually-covers)
 for what a plain install covers.

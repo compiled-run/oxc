@@ -29,7 +29,9 @@ Two things to know before you start:
   [Which one](#in-a-vite-project-setup-writes-oxcpathoxlint).
 
 Syntax highlighting and IntelliSense for `.tsui` are a different job, which this
-package does not do.
+package does not do. A separate extension will provide them:
+
+<!-- extension:tsui -->
 
 ## Setup
 

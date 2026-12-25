@@ -5,8 +5,8 @@ description: From an empty folder to a .tsui file caught by a lint rule you wrot
 
 # Walkthrough (Vite+)
 
-Your framework builds and runs your app, so `vp build` and `vp dev` use that,
-not this package. `@markless/oxc` does the other job, checking your code rather than
+Markless builds and runs `.tsui`, so `vp build` and `vp dev` use that, not this
+package. `@markless/oxc` does the other job, checking your code rather than
 running it, so `vp lint`, `vp fmt`, and `vp check --fix` read `.tsui` instead of
 skipping past it.
 
@@ -30,7 +30,7 @@ export PATH="$PWD/node_modules/.bin:$PATH"
 Keep the `export`. `vp create` calls `vp` again by bare name, so without it you
 get a scaffolded app and no `node_modules`.
 
-## 2. Example React app
+## 2. Make a project to lint
 
 ```sh
 vp create vite --no-git --no-agent --no-editor --no-interactive --approve-builds \
@@ -38,8 +38,8 @@ vp create vite --no-git --no-agent --no-editor --no-interactive --approve-builds
 cd my-app
 ```
 
-What you get is an ordinary React and TypeScript app that knows nothing about
-`.tsui` yet.
+The template only gives you a TypeScript project with Vite+ set up. It knows
+nothing about `.tsui` yet.
 
 ## 3. Add the linter
 
@@ -57,7 +57,7 @@ Two packages:
   this package, and it is what teaches `oxlint` and `oxfmt` to read `.tsui` at
   all.
 - **[`oxlint-tsgolint`](https://github.com/oxc-project/tsgolint "brand:oxc")** is
-  the type-aware lint engine a `vp create` React project turns on. `@markless/oxc`
+  the type-aware lint engine a `vp create` project turns on. `@markless/oxc`
   speaks one protocol version, and [a mismatch](#when-something-goes-wrong)
   stops `.tsui` linting.
 One command, not two: step 4 writes inside `node_modules`, and anything
@@ -133,7 +133,11 @@ formatting, and quick fixes:
 One catch: it does not start on a `.tsui` file. Open any JavaScript, TypeScript,
 or JSON file once, and `.tsui` works for the rest of the session.
 
-Syntax highlighting and types are a different job, which `@markless/oxc` does not do.
+Syntax highlighting and types are a different job, which `@markless/oxc` does not
+do. A separate extension will provide them:
+
+<!-- extension:tsui -->
+
 [The editor page](/integrations/editor) covers the extension in full.
 
 The `setup` report back in step 4 says `unnecessary (editor)` because this

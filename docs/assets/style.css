@@ -604,7 +604,7 @@ html.dark .code-block {
    prose link rules would add has to come back off, and the call to action is an
    outline chip: a filled brand pill puts white on light lavender in dark mode,
    which does not pass contrast. */
-.doc a.ext-card,
+.doc .ext-card,
 .doc a.ext-card:hover {
   display: flex;
   align-items: center;

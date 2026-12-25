@@ -75,7 +75,7 @@ by subcommand. See [Getting Started](/guide/getting-started) to install it and t
 
 ## What it deliberately is not
 
-- **Not a compiler.** Your framework compiles `.tsui` and owns CSS, source maps,
+- **Not a compiler.** Markless compiles `.tsui` and owns CSS, source maps,
   and HMR. Nothing here touches your build or dev
   server. See [Try it with Vite+](/guide/getting-started#try-it-with-vite).
 - **Not a CSS formatter.** Anything inside a raw `<style>` block is left alone,

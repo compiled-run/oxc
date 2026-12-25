@@ -1821,6 +1821,7 @@ const BRAND_ICONS = {
 // Both are referenced as files rather than inlined, because two inlined SVGs
 // carrying a `<linearGradient id>` collide the moment they share a page.
 const BRAND_IMAGES = {
+  tsui: 'brands/tsui.svg',
   'oxc-tsui': 'logo.svg',
 }
 
@@ -1833,16 +1834,30 @@ const EXTENSIONS = {
     name: 'Oxc',
     id: 'oxc.oxc-vscode',
     summary: 'Oxlint and Oxfmt editor integration. This is the one that serves .tsui.',
-    icon: 'oxc.webp',
+    icon: 'extensions/oxc.webp',
+  },
+  tsui: {
+    name: 'TSUI',
+    id: 'compiled.tsui',
+    summary: 'Syntax highlighting and types for .tsui. It is not in the Marketplace yet.',
+    icon: 'brands/tsui.svg',
+    unpublished: true,
   },
 }
 
 function extensionCardHtml(key) {
   const extension = EXTENSIONS[key]
+  const body = `<img src="${withBase(`/assets/${extension.icon}`)}" alt="" width="44" height="44" loading="lazy">
+  <span class="ext-card-body"><span class="ext-card-name">${escapeHtml(extension.name)}</span><span class="ext-card-summary">${escapeHtml(extension.summary)}</span><code class="ext-card-id">${escapeHtml(extension.id)}</code></span>`
+  if (extension.unpublished) {
+    return `<div class="ext-card">
+  ${body}
+  <span class="ext-card-cta">Not out yet</span>
+</div>\n`
+  }
   const href = `https://marketplace.visualstudio.com/items?itemName=${extension.id}`
   return `<a class="ext-card" href="${href}" target="_blank" rel="noreferrer">
-  <img src="${withBase(`/assets/extensions/${extension.icon}`)}" alt="" width="44" height="44" loading="lazy">
-  <span class="ext-card-body"><span class="ext-card-name">${escapeHtml(extension.name)}</span><span class="ext-card-summary">${escapeHtml(extension.summary)}</span><code class="ext-card-id">${escapeHtml(extension.id)}</code></span>
+  ${body}
   <span class="ext-card-cta">Install<span class="visually-hidden"> (opens in new tab)</span></span>
 </a>\n`
 }
@@ -2141,6 +2156,7 @@ async function renderHomePage({ description }) {
     <h1 class="hero-name">${hero.name}</h1>
     <p class="hero-text">${hero.text}</p>
     <p class="hero-tagline">${hero.tagline}</p>
+    <p class="hero-tagline">TSUI is what you write <a href="https://markless.dev">Markless</a> in.</p>
     <div class="hero-actions">
       ${hero.actions
         .map(
