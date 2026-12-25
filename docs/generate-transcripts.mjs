@@ -45,8 +45,13 @@ const eslintBin = path.join(
   'eslint.js',
 )
 
+// What a reader's terminal would show: on GitHub the tools switch to its own
+// annotation format and turn colors on.
+const { CI, GITHUB_ACTIONS, FORCE_COLOR, COLORTERM, ...readerEnv } = process.env
+
 const baseEnv = {
-  ...process.env,
+  ...readerEnv,
+  NO_COLOR: '1',
   OXC_TSUI_LINT_BIN: lintBin,
   OXC_TSUI_FORMAT_BIN: formatBin,
   ...(tsgolintBin ? { OXLINT_TSGOLINT_PATH: tsgolintBin } : {}),

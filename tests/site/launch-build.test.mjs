@@ -192,14 +192,14 @@ test("static launch build has a scoped base, crawl metadata, and no internal des
   const escapedBase = trimmedBase.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 
   assert.match(home, new RegExp(`href="${escapedBase}/guide/getting-started"`, "u"));
-  assert.match(home, /href="https:\/\/github\.com\/tsui-org\/oxc"/u);
+  assert.match(home, /href="https:\/\/github\.com\/compiled-run\/oxc"/u);
   assert.doesNotMatch(home, /npmjs\.com\/package\/(?:oxlint-tsui|oxfmt-tsui)/u);
   assert.match(home, new RegExp(`href="${escapedBase}/assets/`, "u"));
   assert.match(home, new RegExp(`src="${escapedBase}/assets/`, "u"));
-  // No double-applied base prefix anywhere.
-  assert.equal(new RegExp(`(?:href|src)="${escapedBase}${escapedBase}/`, "u").test(home), false);
 
   if (trimmedBase) {
+    // No double-applied base prefix anywhere.
+    assert.equal(new RegExp(`(?:href|src)="${escapedBase}${escapedBase}/`, "u").test(home), false);
     // The domain root carries the landing page pointing at the docs.
     const landing = await readFile(join(outDir, "index.html"), "utf8");
     const landingHref = trimmedBase;

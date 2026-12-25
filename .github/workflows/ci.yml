@@ -491,4 +491,4 @@ jobs:
           retention-days: 14
 
       - name: Check the committed recordings are what the binary prints
-        run: git diff --exit-code docs/terminal-transcripts.json
+        run: node docs/check-transcripts.mjs

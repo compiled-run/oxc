@@ -265,6 +265,10 @@ a:hover {
   background: var(--c-bg);
   color: var(--c-text-3);
 }
+/* Drawn, not written: the button is named "Search documentation" (axe label-content-name-mismatch). */
+.search-key::before {
+  content: attr(data-key);
+}
 
 .theme-toggle .icon-moon,
 html.dark .theme-toggle .icon-sun {
@@ -1674,6 +1678,11 @@ html.dark .hero-name {
   font-size: clamp(16px, 2vw, 19px);
   line-height: 1.6;
   color: var(--c-text-2);
+}
+.hero-tagline a {
+  color: var(--c-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .hero-actions {
   display: flex;
