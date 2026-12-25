@@ -30,3 +30,6 @@
 # Lockfiles are generated. Keep them out of diffs and merge conflicts.
 pnpm-lock.yaml  -diff linguist-generated
 Cargo.lock      -diff linguist-generated
+
+# GitHub does not know TSUI yet: colour it as TSX.
+*.tsui   linguist-language=TSX
