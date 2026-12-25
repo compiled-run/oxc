@@ -12,6 +12,8 @@ This package gives you three tools for `.tsui` files, built on [OXC](https://oxc
 
 The package is not on npm yet. When it is, installing it will download one ready-built program for your computer, one of eight for macOS, Linux and Windows. You will need Node.js 20.19 or newer (in the 20 line) or 22.12 or newer.
 
+The guide and the playground are for [oxc.markless.dev](https://oxc.markless.dev), which is not online yet.
+
 ## Use
 
 Save this as `src/Cart.tsui`. `var total` and `debugger` are there to give the linter something to report.

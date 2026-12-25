@@ -1,6 +1,6 @@
 # website-oxc
 
-The root of the site for https://oxc.tsui.dev. The pages and the generator are in
+The root of the site for https://oxc.markless.dev. The pages and the generator are in
 [`../docs`](../docs); this folder holds only the build command and the headers.
 
 ```sh

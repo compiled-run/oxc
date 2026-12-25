@@ -1,7 +1,7 @@
 // Put the playground's WebAssembly demo engine in place for a build that cannot
 // compile it.
 //
-// https://oxc.tsui.dev is a Vercel project rooted at website-oxc/, built by
+// https://oxc.markless.dev is a Vercel project rooted at website-oxc/, built by
 // Vercel's own git integration on Vercel's image. That image has no cargo and no
 // wasm32-wasip1-threads target, so `pnpm run docs:wasm` can never run there. The
 // engine is instead built and *proved* once, on GitHub Actions, and published to
@@ -36,7 +36,7 @@
 // crates/tsui_* or docs/tools/demo-wasm, because the workflow's pin-refresh
 // push is rejected by branch protection and lands late or not at all. Refusing
 // on that mismatch turned an ordinary merge into a silent outage:
-// oxc.tsui.dev fell back to mode:"static" with nothing red anywhere. So a
+// oxc.markless.dev fell back to mode:"static" with nothing red anywhere. So a
 // mismatch now prints a loud warning and installs the pinned engine anyway.
 // The bytes are still exactly the bytes CI proved; they are merely older than
 // the checkout, which is strictly better than no engine at all. The known cost

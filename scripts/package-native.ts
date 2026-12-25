@@ -412,7 +412,7 @@ try {
       url: "git+https://github.com/compiled-run/oxc.git",
       directory: "packages/native",
     },
-    homepage: "https://github.com/compiled-run/oxc#readme",
+    homepage: "https://oxc.markless.dev",
     bugs: { url: "https://github.com/compiled-run/oxc/issues" },
     keywords: ["oxc", "oxlint", "oxfmt", "tsui", "native"],
     files: [

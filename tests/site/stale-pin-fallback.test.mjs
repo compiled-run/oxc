@@ -1,5 +1,5 @@
 // scripts/fetch-docs-wasm.ts installs the demo engine for the one build that
-// cannot compile it (oxc.tsui.dev, built on Vercel's image with no cargo). This
+// cannot compile it (oxc.markless.dev, built on Vercel's image with no cargo). This
 // file pins the single decision that build gets wrong most expensively: what to
 // do when website-oxc/wasm-pin.json describes an engine older than the checkout.
 //

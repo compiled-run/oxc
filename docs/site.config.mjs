@@ -1,8 +1,8 @@
 // Site configuration for the static docs generator (docs/build.mjs).
 
-// The site is meant for https://oxc.tsui.dev, at the root. SITE_ORIGIN and
+// The site is meant for https://oxc.markless.dev, at the root. SITE_ORIGIN and
 // SITE_BASE build it for another address.
-const DEFAULT_ORIGIN = 'https://oxc.tsui.dev'
+const DEFAULT_ORIGIN = 'https://oxc.markless.dev'
 const DEFAULT_BASE = '/'
 
 // Trailing slashes are stripped so `${origin}${base}` never doubles up.
