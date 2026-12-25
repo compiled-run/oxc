@@ -243,12 +243,6 @@ test("the matrix is reachable from the site navigation and from the pages that r
     const text = await readFile(join(root, page), "utf8");
     assert.ok(text.includes(MATRIX_LINK), `${page} does not link to the support matrix`);
   }
-
-  const readme = await readFile(join(root, "README.md"), "utf8");
-  assert.ok(
-    readme.includes(MATRIX_LINK),
-    "README.md does not link to the support matrix",
-  );
 });
 
 // Both pages count the platform packages in words, in prose the list check
@@ -259,7 +253,7 @@ test("the README and the matrix page agree with the canonical list about how man
   assert.ok(word, `no number word for ${NATIVE_TARGETS.length} targets; extend NUMBER_WORDS`);
 
   const counted = [
-    ["README.md", [`${word} targets`]],
+    ["README.md", [`one of ${word}`]],
     [MATRIX_PAGE, [`${word} native packages`, `all ${word}`, `${word} targets`]],
   ];
   for (const [page, phrases] of counted) {

@@ -1566,6 +1566,12 @@ html.dark .gs-terminal-line-error {
 /* #css-pages-end */
 /* #css-pages: doc */
 /* ---------- pager ---------- */
+.content > .footer-disclaimer {
+  max-width: 720px;
+  margin: 24px auto 0;
+  font-size: 13px;
+  color: var(--c-text-3);
+}
 .pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
