@@ -1,13 +1,13 @@
 {
   "jsPlugins": ["./demo-plugin.mjs"],
   "rules": {
-    "tsrx-js-demo/no-banned-identifier": "warn"
+    "tsui-js-demo/no-banned-identifier": "warn"
   },
   "overrides": [
     {
-      "files": ["**/*.tsrx"],
+      "files": ["**/*.tsui"],
       "rules": {
-        "tsrx-js-demo/no-banned-identifier": "error"
+        "tsui-js-demo/no-banned-identifier": "error"
       }
     }
   ]

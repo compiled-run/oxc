@@ -26,7 +26,7 @@ import { requireCts } from "../helpers/require-cts.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const toolchainRoot = join(root, "packages/toolchain");
-const cli = join(toolchainRoot, "bin/oxc-tsrx");
+const cli = join(toolchainRoot, "bin/oxc-tsui");
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 
@@ -132,7 +132,7 @@ function cleanEnvironment(temporary, registry) {
   };
   delete environment.NODE_PATH;
   for (const key of Object.keys(environment)) {
-    if (key.startsWith("OXC_TSRX_") || key.startsWith("OXLINT_TSGOLINT")) {
+    if (key.startsWith("OXC_TSUI_") || key.startsWith("OXLINT_TSGOLINT")) {
       delete environment[key];
     }
   }
@@ -142,7 +142,7 @@ function cleanEnvironment(temporary, registry) {
 /** Discovery always runs through the copy of the resolver the consumer installed. */
 async function discoverFrom(consumer) {
   const module = await import(
-    pathToFileURL(join(consumer, "node_modules/@tsrx/oxc/dist/provider-resolve.js")).href
+    pathToFileURL(join(consumer, "node_modules/@markless/oxc/dist/provider-resolve.js")).href
   );
   return module.discoverProviders({ root: await realpath(consumer) });
 }
@@ -157,7 +157,7 @@ const ORDINARY_DOCUMENTS = ["src/app.ts", "src/app.tsx", "src/app.js", "tsconfig
 
 async function editorStateFor(consumer) {
   const module = await import(
-    pathToFileURL(join(consumer, "node_modules/@tsrx/oxc/dist/provider-resolve.js")).href
+    pathToFileURL(join(consumer, "node_modules/@markless/oxc/dist/provider-resolve.js")).href
   );
   return providerClient.discoverWorkspaceFolder(await realpath(consumer), {
     discover: module.discoverProviders,
@@ -172,16 +172,16 @@ async function editorStateFor(consumer) {
 async function assertEditorClients(consumer) {
   const appRoot = await realpath(consumer);
   const state = await editorStateFor(consumer);
-  assert.deepEqual(state.extensions, [".tsrx"]);
-  assert.deepEqual(state.selector, [{ scheme: "file", pattern: "**/*.tsrx" }]);
+  assert.deepEqual(state.extensions, [".tsui"]);
+  assert.deepEqual(state.selector, [{ scheme: "file", pattern: "**/*.tsui" }]);
   assert.equal(state.failure, null);
   assert.equal(state.clients.length, 1);
 
   const [client] = state.clients;
-  const executable = join(appRoot, "node_modules/@tsrx/oxc/bin/oxc-tsrx-lsp");
-  assert.equal(client.id, "tsrx");
-  assert.equal(client.package, "@tsrx/oxc");
-  assert.deepEqual(client.extensions, [".tsrx"]);
+  const executable = join(appRoot, "node_modules/@markless/oxc/bin/oxc-tsui-lsp");
+  assert.equal(client.id, "tsui");
+  assert.equal(client.package, "@markless/oxc");
+  assert.deepEqual(client.extensions, [".tsui"]);
   assert.equal(client.executable, executable);
   assert.equal(client.command, process.execPath);
   assert.deepEqual(client.args, [executable, "--stdio"]);
@@ -191,7 +191,7 @@ async function assertEditorClients(consumer) {
   }
 
   assert.equal(
-    providerClient.clientForDocument(state, join(appRoot, "src/View.tsrx")),
+    providerClient.clientForDocument(state, join(appRoot, "src/View.tsui")),
     client,
   );
   const ordinary = ORDINARY_DOCUMENTS.map((path) => ({
@@ -214,10 +214,10 @@ async function assertEditorClients(consumer) {
     providerClient
       .plannedClientStarts([state], [
         ...ordinary,
-        { folder: appRoot, path: join(appRoot, "src/View.tsrx") },
+        { folder: appRoot, path: join(appRoot, "src/View.tsui") },
       ])
       .map(({ client: started }) => started.id),
-    ["tsrx"],
+    ["tsui"],
   );
   return { selector: state.selector, clients: state.clients };
 }
@@ -269,7 +269,7 @@ test(
   "a plain install is the only step a consumer takes to register a language provider",
   { timeout: 420_000 },
   async (context) => {
-    const temporary = await temporaryDirectory("oxc-tsrx-provider-");
+    const temporary = await temporaryDirectory("oxc-tsui-provider-");
     const artifacts = join(temporary, "artifacts");
     const sources = join(temporary, "sources");
     const cache = join(temporary, "pack-cache");
@@ -283,7 +283,7 @@ test(
     // The published toolchain tarball, plus dependency stubs so the fixture
     // needs no network and executes no native artifact.
     //
-    // The eight `@tsrx/oxc-*` optional dependencies are stubbed for the
+    // The eight `@markless/oxc-*` optional dependencies are stubbed for the
     // same reason the third-party packages are, and the reason is easy to miss:
     // without them `npm` falls through to the public registry, which only ever
     // has *already published* versions. That worked by accident while the
@@ -300,7 +300,7 @@ test(
         writePackage(
           join(sources, `native-${target.packageSuffix}`),
           {
-            name: `@tsrx/oxc-${target.packageSuffix}`,
+            name: `@markless/oxc-${target.packageSuffix}`,
             version: toolchainVersion,
             os: [target.os],
             cpu: [target.cpu],
@@ -377,7 +377,7 @@ test(
     };
 
     await context.test("npm: one declared dependency and no activation step", async () => {
-      const app = await consumer("npm-consumer", { "@tsrx/oxc": "0.26.0" });
+      const app = await consumer("npm-consumer", { "@markless/oxc": "0.26.0" });
       await mustRun(
         npm,
         ["install", "--ignore-scripts", "--no-audit", "--no-fund", `--registry=${registry.url}`],
@@ -388,29 +388,29 @@ test(
 
       const index = await discoverFrom(app);
       const appRoot = await realpath(app);
-      assert.deepEqual(Object.keys(index.extensions), [".tsrx"]);
+      assert.deepEqual(Object.keys(index.extensions), [".tsui"]);
       assert.deepEqual(
         index.providers.map(({ name, id, protocol }) => ({ name, id, protocol })),
-        [{ name: "@tsrx/oxc", id: "tsrx", protocol: 1 }],
+        [{ name: "@markless/oxc", id: "tsui", protocol: 1 }],
       );
       assert.deepEqual(
         index.diagnostics.filter((entry) => entry.severity === "error"),
         [],
       );
 
-      const capabilities = index.extensions[".tsrx"].capabilities;
+      const capabilities = index.extensions[".tsui"].capabilities;
       assert.deepEqual(Object.keys(capabilities).sort(), ["format", "lint", "lsp", "parse"]);
       for (const [capability, expected] of [
-        ["lint", join("node_modules/@tsrx/oxc/bin/oxc-tsrx-lint")],
-        ["format", join("node_modules/@tsrx/oxc/bin/oxc-tsrx-fmt")],
-        ["lsp", join("node_modules/@tsrx/oxc/bin/oxc-tsrx-lsp")],
-        ["parse", join("node_modules/@tsrx/oxc/dist/parser.js")],
+        ["lint", join("node_modules/@markless/oxc/bin/oxc-tsui-lint")],
+        ["format", join("node_modules/@markless/oxc/bin/oxc-tsui-fmt")],
+        ["lsp", join("node_modules/@markless/oxc/bin/oxc-tsui-lsp")],
+        ["parse", join("node_modules/@markless/oxc/dist/parser.js")],
       ]) {
         const target = capabilities[capability];
         assert.equal(relative(appRoot, target.path), expected, capability);
         assert.equal(await exists(target.path), true);
       }
-      assert.equal(capabilities.parse.specifier, "@tsrx/oxc/parser");
+      assert.equal(capabilities.parse.specifier, "@markless/oxc/parser");
       assert.equal(
         Object.values(capabilities).some(({ path }) =>
           path.split(/[/\\]/u).includes(".bin"),
@@ -421,7 +421,7 @@ test(
 
       // Nothing in the installed provider tree is loaded to build the index.
       const manifest = JSON.parse(
-        await readFile(join(app, "node_modules/@tsrx/oxc/package.json"), "utf8"),
+        await readFile(join(app, "node_modules/@markless/oxc/package.json"), "utf8"),
       );
       assert.equal(manifest.oxc.provider.protocol, 1);
       assert.equal(manifest.scripts, undefined);
@@ -433,7 +433,7 @@ test(
       for (const [capability, target] of Object.entries(installedLanguage.capabilities)) {
         if (typeof target.bin !== "string") continue;
         assert.equal(
-          ["oxlint", "oxfmt", "oxc-tsrx"].includes(target.bin),
+          ["oxlint", "oxfmt", "oxc-tsui"].includes(target.bin),
           false,
           `${capability} must not target a general host entry point`,
         );
@@ -456,7 +456,7 @@ test(
         { cwd: app, env: environment },
       );
       assert.equal(
-        await exists(join(app, "node_modules/@tsrx/oxc/dist/provider-resolve.js")),
+        await exists(join(app, "node_modules/@markless/oxc/dist/provider-resolve.js")),
         true,
         "the frozen reinstall must restore the provider metadata and resolver",
       );
@@ -474,7 +474,7 @@ test(
         subtest.skip("pnpm is not installed");
         return;
       }
-      const app = await consumer("pnpm-consumer", { "@tsrx/oxc": "0.26.0" });
+      const app = await consumer("pnpm-consumer", { "@markless/oxc": "0.26.0" });
       await mustRun(
         pnpm,
         ["install", "--ignore-scripts", `--registry=${registry.url}`],
@@ -485,15 +485,15 @@ test(
 
       const index = await discoverFrom(app);
       const appRoot = await realpath(app);
-      assert.deepEqual(Object.keys(index.extensions), [".tsrx"]);
-      assert.equal(index.extensions[".tsrx"].package, "@tsrx/oxc");
+      assert.deepEqual(Object.keys(index.extensions), [".tsui"]);
+      assert.equal(index.extensions[".tsui"].package, "@markless/oxc");
       assert.equal(
-        isInside(appRoot, index.extensions[".tsrx"].providerRoot),
+        isInside(appRoot, index.extensions[".tsui"].providerRoot),
         true,
         "the provider must resolve inside the consumer, through pnpm's store links",
       );
       assert.equal(
-        index.extensions[".tsrx"].providerRoot.split(/[/\\]/u).includes(".pnpm"),
+        index.extensions[".tsui"].providerRoot.split(/[/\\]/u).includes(".pnpm"),
         true,
         "pnpm keeps the provider in its isolated store, reachable only as a direct link",
       );
@@ -513,7 +513,7 @@ test(
       async () => {
         const app = await consumer("mixed-consumer", {
           "demo-language-provider": "1.0.0",
-          "@tsrx/oxc": "0.26.0",
+          "@markless/oxc": "0.26.0",
         });
         await mustRun(
           npm,
@@ -522,10 +522,10 @@ test(
         );
 
         const index = await discoverFrom(app);
-        assert.deepEqual(Object.keys(index.extensions).sort(), [".demo", ".tsrx"]);
+        assert.deepEqual(Object.keys(index.extensions).sort(), [".demo", ".tsui"]);
         assert.deepEqual(
           index.providers.map(({ name }) => name).sort(),
-          ["@tsrx/oxc", "demo-language-provider"],
+          ["@markless/oxc", "demo-language-provider"],
         );
         assert.equal(index.extensions[".demo"].package, "demo-language-provider");
         assert.deepEqual(
@@ -537,14 +537,14 @@ test(
         // widens it; only the provider that declares a language server gets a
         // client, and the two never share one.
         const editor = await editorStateFor(app);
-        assert.deepEqual(editor.extensions, [".demo", ".tsrx"]);
+        assert.deepEqual(editor.extensions, [".demo", ".tsui"]);
         assert.deepEqual(editor.selector, [
           { scheme: "file", pattern: "**/*.demo" },
-          { scheme: "file", pattern: "**/*.tsrx" },
+          { scheme: "file", pattern: "**/*.tsui" },
         ]);
         assert.deepEqual(
           editor.clients.map(({ id }) => id),
-          ["tsrx"],
+          ["tsui"],
           "a provider that declares no language server contributes no client",
         );
         assert.equal(
@@ -590,19 +590,19 @@ test(
 );
 
 test("the providers report is a read-only audit that fails loudly", async (context) => {
-  const temporary = await temporaryDirectory("oxc-tsrx-provider-report-");
+  const temporary = await temporaryDirectory("oxc-tsui-provider-report-");
   context.after(() => rm(temporary, { recursive: true, force: true }));
 
   const fixture = async (name, dependencies, packages) => {
     const directory = join(temporary, name);
     await writePackage(directory, { name, private: true, type: "module", dependencies });
-    await mkdir(join(directory, "node_modules/@tsrx"), { recursive: true });
+    await mkdir(join(directory, "node_modules/@tsui"), { recursive: true });
     // A junction is the Windows form that needs no elevated privilege; a plain
     // directory symlink there requires Developer Mode or an admin token, which
     // would make this fixture fail for a reason that is not about discovery.
     await symlink(
       toolchainRoot,
-      join(directory, "node_modules/@tsrx/oxc"),
+      join(directory, "node_modules/@markless/oxc"),
       process.platform === "win32" ? "junction" : "dir",
     );
     for (const [packageName, manifest] of Object.entries(packages)) {
@@ -614,31 +614,31 @@ test("the providers report is a read-only audit that fails loudly", async (conte
   };
 
   await context.test("a clean project reports every declared capability", async () => {
-    const project = await fixture("solo", { "@tsrx/oxc": "0.26.0" }, {});
+    const project = await fixture("solo", { "@markless/oxc": "0.26.0" }, {});
     const before = await snapshot(project);
     const result = await run(process.execPath, [cli, "providers", "--json", "--project", project]);
     assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(result.stdout);
     assert.equal(report.ok, true);
-    assert.deepEqual(Object.keys(report.extensions), [".tsrx"]);
+    assert.deepEqual(Object.keys(report.extensions), [".tsui"]);
     assert.deepEqual(
       report.providers.map(({ name, id }) => ({ name, id })),
-      [{ name: "@tsrx/oxc", id: "tsrx" }],
+      [{ name: "@markless/oxc", id: "tsui" }],
     );
     assert.deepEqual(await snapshot(project), before, "the report must write nothing");
 
     const text = await run(process.execPath, [cli, "providers", "--project", project]);
     assert.equal(text.status, 0, text.stderr);
-    assert.match(text.stdout, /@tsrx\/oxc@0\.26\.0 \(provider tsrx, protocol 1\)/u);
-    assert.match(text.stdout, /language tsrx: \.tsrx/u);
-    assert.match(text.stdout, /routed extensions: \.tsrx -> @tsrx\/oxc/u);
+    assert.match(text.stdout, /@tsui\/oxc@0\.26\.0 \(provider tsui, protocol 1\)/u);
+    assert.match(text.stdout, /language tsui: \.tsui/u);
+    assert.match(text.stdout, /routed extensions: \.tsui -> @tsui\/oxc/u);
   });
 
   await context.test("two providers claiming one extension fail loudly", async () => {
     const project = await fixture(
       "conflict",
-      { "@tsrx/oxc": "0.26.0", "rival-language-provider": "1.0.0" },
-      { "rival-language-provider": providerStub("rival-language-provider", "rival", ".tsrx") },
+      { "@markless/oxc": "0.26.0", "rival-language-provider": "1.0.0" },
+      { "rival-language-provider": providerStub("rival-language-provider", "rival", ".tsui") },
     );
     const result = await run(process.execPath, [cli, "providers", "--json", "--project", project]);
     assert.equal(result.status, 1);
@@ -646,13 +646,13 @@ test("the providers report is a read-only audit that fails loudly", async (conte
     assert.equal(report.ok, false);
     const [failure] = report.diagnostics.filter((entry) => entry.severity === "error");
     assert.equal(failure.code, "extension-conflict");
-    assert.deepEqual(failure.packages, ["@tsrx/oxc", "rival-language-provider"]);
-    assert.equal(failure.extension, ".tsrx");
-    assert.equal(report.extensions[".tsrx"], undefined, "a conflict never picks a winner");
+    assert.deepEqual(failure.packages, ["@markless/oxc", "rival-language-provider"]);
+    assert.equal(failure.extension, ".tsui");
+    assert.equal(report.extensions[".tsui"], undefined, "a conflict never picks a winner");
 
     const text = await run(process.execPath, [cli, "providers", "--project", project]);
     assert.equal(text.status, 1);
-    assert.match(text.stdout, /error: packages @tsrx\/oxc and rival-language-provider/u);
+    assert.match(text.stdout, /error: packages @tsui\/oxc and rival-language-provider/u);
   });
 
   await context.test("claiming a core extension fails loudly", async () => {

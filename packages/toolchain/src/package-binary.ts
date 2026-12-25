@@ -74,7 +74,7 @@ function declaredVersion(manifestPath, localRequire) {
  * project owns that file and writes it against whatever Oxlint the project
  * installed. So a project whose Oxlint is newer than the pin has its own config
  * rejected over rules that do exist, which the pin has simply never heard of
- * (tsrx-org/oxc#105). Bumping the pin does not fix that: it re-breaks on the
+ * (old report 105). Bumping the pin does not fix that: it re-breaks on the
  * next Oxlint release that adds a rule.
  *
  * Preferring the project's own Oxlint whenever it is at least as new as the pin
@@ -84,7 +84,7 @@ function declaredVersion(manifestPath, localRequire) {
  *
  * This is deliberately not the question `decideCanonicalCommand` answers. That
  * one decides who owns the *command name*, where a merely transitive Oxlint must
- * not take the name away from an explicit `oxc-tsrx` install. Which binary
+ * not take the name away from an explicit `oxc-tsui` install. Which binary
  * parses the project's config is separate: a transitively installed Oxlint is
  * still the version that project's config was written against.
  */
@@ -118,12 +118,12 @@ export function selectCanonicalOxlint(fromUrl, cwd = process.cwd()) {
   // The pinned package resolves under this one, so its own manifest must never
   // be mistaken for a separate project install.
   if (projectManifestPath === pinnedManifestPath) return pinned;
-  // `oxc-tsrx setup` can write a compatibility facade into the `oxlint` slot.
+  // `oxc-tsui setup` can write a compatibility facade into the `oxlint` slot.
   // That facade carries this package's version and re-enters this launcher, so
   // selecting it would recurse without bound. It is identified the same way
   // `decideCanonicalCommand` identifies it, by its own manifest metadata,
   // because its path is its own and a path comparison never sees it.
-  if (projectRequire(projectManifestPath).oxcTsrxCompatibility?.provider === "oxc-tsrx") {
+  if (projectRequire(projectManifestPath).oxcTsuiCompatibility?.provider === "oxc-tsui") {
     return pinned;
   }
   if (projectVersion === null || compareVersions(projectVersion, pinnedVersion) < 0) return pinned;

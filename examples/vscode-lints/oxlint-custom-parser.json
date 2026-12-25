@@ -8,14 +8,14 @@
   },
   "overrides": [
     {
-      "files": ["**/*.tsrx"],
+      "files": ["**/*.tsui"],
       "languageOptions": {
-        "parser": "../custom-js-plugins/tsrx-eslint-parser.mjs"
+        "parser": "../custom-js-plugins/tsui-eslint-parser.mjs"
       },
       "jsPlugins": ["../custom-js-plugins/demo-lint-plugin.mjs"],
       "rules": {
-        "tsrx-demo/no-tsrx-if": "warn",
-        "tsrx-demo/require-keyed-for": "warn"
+        "tsui-demo/no-tsui-if": "warn",
+        "tsui-demo/require-keyed-for": "warn"
       }
     }
   ]

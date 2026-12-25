@@ -9,11 +9,11 @@ import { resolveTsgolintExecutable } from "../helpers/tsgolint-path.mjs";
 
 // Type-aware lint driven through the installed Vite+, which needs a Node release Vite+ supports.
 const root = resolve(import.meta.dirname, "../..");
-const binary = resolve(process.env.OXLINT_BIN ?? join(root, "target/release/oxc-tsrx"));
+const binary = resolve(process.env.OXLINT_BIN ?? join(root, "target/release/oxc-tsui"));
 const tsgolint = resolveTsgolintExecutable(root);
 if (!tsgolint) throw new Error("tsgolint is not installed for this host: run pnpm install");
 const singleRoot = join(root, "tests/fixtures/type-aware/single");
-const singleSource = join(singleRoot, "View.tsrx");
+const singleSource = join(singleRoot, "View.tsui");
 
 function run(cwd, args, env, executable) {
   return new Promise((resolvePromise, reject) => {
@@ -42,17 +42,17 @@ function parseJson(result) {
   return JSON.parse(result.stdout.slice(start));
 }
 
-test("the @tsrx/oxc lint bridge enables type awareness from resolved Vite+ config", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsrx-type-vite-plus-"));
-  const source = join(cwd, "View.tsrx");
+test("the @markless/oxc lint bridge enables type awareness from resolved Vite+ config", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsui-type-vite-plus-"));
+  const source = join(cwd, "View.tsui");
   const modules = join(cwd, "node_modules");
   await mkdir(modules, { recursive: true });
-  // installPhysicalToolPackages records `@tsrx/oxc` in the consumer's manifest,
+  // installPhysicalToolPackages records `@markless/oxc` in the consumer's manifest,
   // so the consumer needs one. Every other caller copies a fixture that already
   // has it; this one builds its project by hand.
   await writeFile(
     join(cwd, "package.json"),
-    `${JSON.stringify({ name: "oxc-tsrx-type-aware-consumer", private: true, type: "module" }, null, 2)}\n`,
+    `${JSON.stringify({ name: "oxc-tsui-type-aware-consumer", private: true, type: "module" }, null, 2)}\n`,
   );
   await installPhysicalToolPackages(modules, "vite-plus-current");
   await copyFile(singleSource, source);
@@ -63,7 +63,7 @@ test("the @tsrx/oxc lint bridge enables type awareness from resolved Vite+ confi
     ["--format=json", source],
     {
       ...process.env,
-      OXC_TSRX_LINT_BIN: binary,
+      OXC_TSUI_LINT_BIN: binary,
       OXLINT_TSGOLINT_PATH: tsgolint,
       NODE_PATH: [modules, join(root, "node_modules")].join(delimiter),
       VP_COMMAND: "lint",
@@ -75,8 +75,8 @@ test("the @tsrx/oxc lint bridge enables type awareness from resolved Vite+ confi
   assert.equal(result.code, 1, result.stderr || result.stdout);
   const output = parseJson(result);
   assert.ok(output.diagnostics.some((item) => item.rule === "no-floating-promises"));
-  assert.equal(output.oxcTsrx.typeAware, true);
-  assert.equal(output.oxcTsrx.typeAwareProcesses, 1);
+  assert.equal(output.oxcTsui.typeAware, true);
+  assert.equal(output.oxcTsui.typeAwareProcesses, 1);
 });
 
 // The shape a `vp create` scaffold really has: Vite+ writes
@@ -84,19 +84,19 @@ test("the @tsrx/oxc lint bridge enables type awareness from resolved Vite+ confi
 // for its own Oxlint plugin into the same `lint` block, so a stock project asks
 // for both lanes at once. Both lanes then ask the native binary for something:
 // the type-aware lane lints, and the JavaScript plugin lane asks for each
-// `.tsrx` file's TSX projection. The projection request used to be refused for
+// `.tsui` file's TSX projection. The projection request used to be refused for
 // carrying a type-aware config without the `--type-aware` opt-in, even though it
 // starts no rule and prints no diagnostic, and that refusal took the whole batch
 // down: a stock scaffold reported nothing at all on any run that contained a
-// `.tsrx` file.
-test("a stock scaffold's type-aware and jsPlugins lanes both report on .tsrx", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsrx-type-stock-scaffold-"));
-  const source = join(cwd, "View.tsrx");
+// `.tsui` file.
+test("a stock scaffold's type-aware and jsPlugins lanes both report on .tsui", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsui-type-stock-scaffold-"));
+  const source = join(cwd, "View.tsui");
   const modules = join(cwd, "node_modules");
   await mkdir(modules, { recursive: true });
   await writeFile(
     join(cwd, "package.json"),
-    `${JSON.stringify({ name: "oxc-tsrx-stock-scaffold-consumer", private: true, type: "module" }, null, 2)}\n`,
+    `${JSON.stringify({ name: "oxc-tsui-stock-scaffold-consumer", private: true, type: "module" }, null, 2)}\n`,
   );
   await installPhysicalToolPackages(modules, "vite-plus-current");
   await copyFile(singleSource, source);
@@ -156,7 +156,7 @@ export default {
     ["--format=json", source],
     {
       ...process.env,
-      OXC_TSRX_LINT_BIN: binary,
+      OXC_TSUI_LINT_BIN: binary,
       OXLINT_TSGOLINT_PATH: tsgolint,
       NODE_PATH: [modules, join(root, "node_modules")].join(delimiter),
       VP_COMMAND: "lint",
@@ -167,8 +167,8 @@ export default {
 
   assert.equal(result.code, 1, result.stderr || result.stdout);
   const output = parseJson(result);
-  assert.equal(output.oxcTsrx.typeAware, true);
-  assert.equal(output.oxcTsrx.typeAwareProcesses, 1);
+  assert.equal(output.oxcTsui.typeAware, true);
+  assert.equal(output.oxcTsui.typeAwareProcesses, 1);
   const typeAware = output.diagnostics.filter((item) => item.rule === "no-floating-promises");
   assert.equal(typeAware.length, 1, result.stdout);
   assert.equal(typeAware[0].filename, source);
@@ -177,6 +177,6 @@ export default {
   );
   assert.equal(plugin.length, 1, result.stdout);
   assert.equal(plugin[0].filename, source);
-  assert.equal(output.oxcTsrx.jsPluginProjection.files, 1, result.stdout);
-  assert.equal(output.oxcTsrx.jsPluginProjection.unmapped, 0, result.stdout);
+  assert.equal(output.oxcTsui.jsPluginProjection.files, 1, result.stdout);
+  assert.equal(output.oxcTsui.jsPluginProjection.unmapped, 0, result.stdout);
 });

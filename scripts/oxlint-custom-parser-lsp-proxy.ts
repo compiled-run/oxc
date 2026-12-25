@@ -4,17 +4,17 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-const registrationId = "$oxc-tsrx/register-tsrx-documents";
+const registrationId = "$oxc-tsui/register-tsui-documents";
 const root = resolve(import.meta.dirname, "..");
 const upstream = resolve(
-  process.env.OXC_TSRX_CUSTOM_OXLINT_BIN ??
+  process.env.OXC_TSUI_CUSTOM_OXLINT_BIN ??
     resolve(root, "target/oxlint-custom-parser/cli.js"),
 );
 
 if (!existsSync(upstream)) {
   throw new Error(
     `Custom-parser Oxlint is missing at ${upstream}. ` +
-      "Set OXC_TSRX_CUSTOM_OXLINT_BIN or build the upstream draft into " +
+      "Set OXC_TSUI_CUSTOM_OXLINT_BIN or build the upstream draft into " +
       "target/oxlint-custom-parser.",
   );
 }
@@ -51,8 +51,8 @@ function readMessages(stream, onMessage) {
   });
 }
 
-function registerTsrxDocuments() {
-  const documentSelector = [{ scheme: "file", pattern: "**/*.tsrx" }];
+function registerTsuiDocuments() {
+  const documentSelector = [{ scheme: "file", pattern: "**/*.tsui" }];
   writeMessage(process.stdout, {
     jsonrpc: "2.0",
     id: registrationId,
@@ -60,31 +60,31 @@ function registerTsrxDocuments() {
     params: {
       registrations: [
         {
-          id: "oxc-tsrx-did-open",
+          id: "oxc-tsui-did-open",
           method: "textDocument/didOpen",
           registerOptions: { documentSelector },
         },
         {
-          id: "oxc-tsrx-did-change",
+          id: "oxc-tsui-did-change",
           method: "textDocument/didChange",
           registerOptions: { documentSelector, syncKind: 1 },
         },
         {
-          id: "oxc-tsrx-did-save",
+          id: "oxc-tsui-did-save",
           method: "textDocument/didSave",
           registerOptions: { documentSelector },
         },
         {
-          id: "oxc-tsrx-did-close",
+          id: "oxc-tsui-did-close",
           method: "textDocument/didClose",
           registerOptions: { documentSelector },
         },
         {
-          id: "oxc-tsrx-diagnostics",
+          id: "oxc-tsui-diagnostics",
           method: "textDocument/diagnostic",
           registerOptions: {
             documentSelector,
-            identifier: "oxc-tsrx-custom-parser",
+            identifier: "oxc-tsui-custom-parser",
             interFileDependencies: false,
             workspaceDiagnostics: false,
           },
@@ -99,7 +99,7 @@ readMessages(process.stdin, (message) => {
   if (message.id === registrationId && message.method === undefined) {
     if (message.error) {
       process.stderr.write(
-        `OXC for TSRX client request failed: ${JSON.stringify(message.error)}\n`,
+        `OXC for TSUI client request failed: ${JSON.stringify(message.error)}\n`,
       );
     }
     return;
@@ -107,7 +107,7 @@ readMessages(process.stdin, (message) => {
   writeMessage(child.stdin, message);
   if (message.method === "initialized" && !registered) {
     registered = true;
-    registerTsrxDocuments();
+    registerTsuiDocuments();
   }
 });
 readMessages(child.stdout, (message) => {
@@ -117,7 +117,7 @@ readMessages(child.stdout, (message) => {
 child.stderr.pipe(process.stderr);
 process.stdin.on("end", () => child.stdin.end());
 child.on("error", (error) => {
-  process.stderr.write(`OXC for TSRX could not start Oxlint: ${error.message}\n`);
+  process.stderr.write(`OXC for TSUI could not start Oxlint: ${error.message}\n`);
   process.exitCode = 2;
 });
 child.on("close", (status, signal) => {

@@ -1,7 +1,7 @@
 // The JavaScript plugin lane, proved from packed tarballs installed into an
 // empty project.
 //
-// `tests/plugins/tsrx-js-plugins.test.mjs` covers the lane from this checkout,
+// `tests/plugins/tsui-js-plugins.test.mjs` covers the lane from this checkout,
 // where the native binary comes from `target/release` and the wrapper is read
 // out of `packages/toolchain`. That proves the behaviour and proves nothing
 // about the published product: the lane spans `bin/oxlint`,
@@ -13,7 +13,7 @@
 // publishes, a local registry serves them as ordinary releases, and `npm
 // install` puts them in a directory that has never seen this repository. There
 // is deliberately no symlink, no `file:` specifier, no workspace link, and no
-// `OXC_TSRX_*` variable: each of those would let the consumer reach back into
+// `OXC_TSUI_*` variable: each of those would let the consumer reach back into
 // the checkout, and a lane that only works that way is not installed.
 
 import assert from "node:assert/strict";
@@ -31,15 +31,15 @@ const root = resolve(import.meta.dirname, "../..");
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 
 /**
- * The authored `.tsrx` file. Every asserted position below is a position in this
+ * The authored `.tsui` file. Every asserted position below is a position in this
  * string.
  *
  * It opens with a comment on purpose. A rule that reports on the whole `Program`
  * gets a span that starts at the first token, so leading trivia is what once made
- * that whole class of report vanish on `.tsrx` while firing on an identical
+ * that whole class of report vanish on `.tsui` while firing on an identical
  * `.tsx`. A fixture with nothing above its first token cannot catch that.
  */
-const WIDGET_TSRX = `// The first line is a comment, so nothing here starts at byte zero.
+const WIDGET_TSUI = `// The first line is a comment, so nothing here starts at byte zero.
 export function Widget() @{
   const banned = 1;
   debugger;
@@ -57,7 +57,7 @@ export function ordinary() {
 `;
 
 /**
- * A plugin a developer could have written. Nothing in it knows what TSRX is: it
+ * A plugin a developer could have written. Nothing in it knows what TSUI is: it
  * is the module shape that already runs on `.js`, `.ts`, `.jsx`, and `.tsx`.
  */
 const PLUGIN = `const noBannedIdentifier = {
@@ -164,7 +164,7 @@ function consumerEnvironment(consumer, registry) {
     npm_config_registry: registry,
   };
   for (const key of Object.keys(environment)) {
-    if (key === "NODE_PATH" || key.startsWith("OXC_TSRX_") || key.startsWith("OXLINT_TSGOLINT")) {
+    if (key === "NODE_PATH" || key.startsWith("OXC_TSUI_") || key.startsWith("OXLINT_TSGOLINT")) {
       delete environment[key];
     }
   }
@@ -205,10 +205,10 @@ function forFile(diagnostics, suffix) {
 }
 
 test(
-  "an installed @tsrx/oxc runs a project's own Oxlint plugin on .tsrx, in the CLI and the editor",
+  "an installed @markless/oxc runs a project's own Oxlint plugin on .tsui, in the CLI and the editor",
   { timeout: 1_800_000 },
   async (context) => {
-    const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-js-plugin-install-"));
+    const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-js-plugin-install-"));
     const artifacts = join(temporary, "artifacts");
     await mkdir(artifacts, { recursive: true });
     const cache = join(artifacts, ".npm-cache");
@@ -257,7 +257,7 @@ test(
           type: "module",
           // A registry range, not a path. `npm install` has to go to the
           // registry for this, which is the whole point of the file.
-          dependencies: { "@tsrx/oxc": toolchain.manifest.version },
+          dependencies: { "@markless/oxc": toolchain.manifest.version },
         },
         null,
         2,
@@ -285,13 +285,13 @@ test(
         2,
       )}\n`,
     );
-    await writeFile(join(consumer, "src/Widget.tsrx"), WIDGET_TSRX);
+    await writeFile(join(consumer, "src/Widget.tsui"), WIDGET_TSUI);
     await writeFile(join(consumer, "src/Ordinary.tsx"), ORDINARY_TSX);
 
-    // Nothing links back here. `@tsrx/oxc` and its platform package are both
+    // Nothing links back here. `@markless/oxc` and its platform package are both
     // real directories under the consumer, reached through the registry.
     const consumerRoot = await realpath(consumer);
-    const toolchainRoot = join(consumer, "node_modules/@tsrx/oxc");
+    const toolchainRoot = join(consumer, "node_modules/@markless/oxc");
     assert.equal((await realpath(toolchainRoot)).startsWith(consumerRoot), true);
     assert.equal(
       (await realpath(join(consumer, "node_modules", native.packageName))).startsWith(consumerRoot),
@@ -303,11 +303,11 @@ test(
     // a Windows batch file that cannot be spawned directly.
     const oxlint = join(toolchainRoot, "bin/oxlint");
 
-    const expectedTsrxRule = authoredPosition(WIDGET_TSRX, "banned");
-    const expectedTsrxDebugger = authoredPosition(WIDGET_TSRX, "debugger");
+    const expectedTsuiRule = authoredPosition(WIDGET_TSUI, "banned");
+    const expectedTsuiDebugger = authoredPosition(WIDGET_TSUI, "debugger");
     const expectedTsxRule = authoredPosition(ORDINARY_TSX, "banned");
 
-    await context.test("the CLI reports the project's own rule on .tsrx", async () => {
+    await context.test("the CLI reports the project's own rule on .tsui", async () => {
       const lint = await run(process.execPath, [oxlint, "--format=json", "src"], {
         cwd: consumer,
         env: environment,
@@ -318,37 +318,37 @@ test(
       // The extra parse is disclosed, both on stderr and as data, and `unmapped`
       // reports how many of this project's plugin diagnostics had no position in
       // the authored source and were dropped. None here.
-      assert.match(lint.stderr, /running JS plugins on 1 \.tsrx file/u);
-      assert.deepEqual(report.oxcTsrx.jsPluginProjection, {
+      assert.match(lint.stderr, /running JS plugins on 1 \.tsui file/u);
+      assert.deepEqual(report.oxcTsui.jsPluginProjection, {
         files: 1,
         extraParses: 1,
         unmapped: 0,
       });
 
-      const widget = forFile(report.diagnostics, "src/Widget.tsrx");
+      const widget = forFile(report.diagnostics, "src/Widget.tsui");
       const rule = widget.filter((diagnostic) => diagnostic.code === "house-rules(no-banned-identifier)");
       assert.equal(rule.length, 2, JSON.stringify(widget, null, 2));
 
       // The authored position, not the projection's. `banned` is six bytes at
       // line 2 column 9 of the file the developer wrote.
       const declaration = labelOf(rule[0]);
-      assert.equal(declaration.line, expectedTsrxRule.line);
-      assert.equal(declaration.column, expectedTsrxRule.column);
-      assert.equal(declaration.offset, expectedTsrxRule.offset);
+      assert.equal(declaration.line, expectedTsuiRule.line);
+      assert.equal(declaration.column, expectedTsuiRule.column);
+      assert.equal(declaration.offset, expectedTsuiRule.offset);
       assert.equal(declaration.length, "banned".length);
       assert.equal(
-        WIDGET_TSRX.slice(declaration.offset, declaration.offset + declaration.length),
+        WIDGET_TSUI.slice(declaration.offset, declaration.offset + declaration.length),
         "banned",
       );
 
       // Both occurrences, including the one inside the JSX the projection
       // rewrote most heavily.
       const usage = labelOf(rule[1]);
-      const expectedUsage = authoredPosition(WIDGET_TSRX, "banned", 2);
+      const expectedUsage = authoredPosition(WIDGET_TSUI, "banned", 2);
       assert.equal(usage.line, expectedUsage.line);
       assert.equal(usage.column, expectedUsage.column);
       assert.equal(
-        WIDGET_TSRX.slice(usage.offset, usage.offset + usage.length),
+        WIDGET_TSUI.slice(usage.offset, usage.offset + usage.length),
         "banned",
       );
 
@@ -359,8 +359,8 @@ test(
       );
       assert.equal(debuggerDiagnostics.length, 1, JSON.stringify(widget, null, 2));
       const debuggerLabel = labelOf(debuggerDiagnostics[0]);
-      assert.equal(debuggerLabel.line, expectedTsrxDebugger.line);
-      assert.equal(debuggerLabel.column, expectedTsrxDebugger.column);
+      assert.equal(debuggerLabel.line, expectedTsuiDebugger.line);
+      assert.equal(debuggerLabel.column, expectedTsuiDebugger.column);
 
       // The same rule on an ordinary file, which is the half that already
       // worked and must keep working.
@@ -374,35 +374,35 @@ test(
 
       // A rule that reports on the whole file, on both halves. Its span starts at
       // the first token rather than at byte zero, which is what used to make it
-      // vanish on `.tsrx` while firing on the `.tsx` beside it.
-      const wholeOnTsrx = widget.filter(
+      // vanish on `.tsui` while firing on the `.tsx` beside it.
+      const wholeOnTsui = widget.filter(
         (diagnostic) => diagnostic.code === "house-rules(whole-file)",
       );
       const wholeOnTsx = forFile(report.diagnostics, "src/Ordinary.tsx").filter(
         (diagnostic) => diagnostic.code === "house-rules(whole-file)",
       );
       assert.equal(wholeOnTsx.length, 1, JSON.stringify(report.diagnostics, null, 2));
-      assert.equal(wholeOnTsrx.length, 1, JSON.stringify(widget, null, 2));
-      const wholeLabel = labelOf(wholeOnTsrx[0]);
-      const expectedWhole = authoredPosition(WIDGET_TSRX, "export");
+      assert.equal(wholeOnTsui.length, 1, JSON.stringify(widget, null, 2));
+      const wholeLabel = labelOf(wholeOnTsui[0]);
+      const expectedWhole = authoredPosition(WIDGET_TSUI, "export");
       assert.equal(wholeLabel.offset, expectedWhole.offset);
       assert.equal(wholeLabel.line, expectedWhole.line);
       assert.equal(wholeLabel.column, expectedWhole.column);
       // It covers the rest of the authored file, and nothing beyond it.
-      assert.equal(wholeLabel.offset + wholeLabel.length, Buffer.byteLength(WIDGET_TSRX));
+      assert.equal(wholeLabel.offset + wholeLabel.length, Buffer.byteLength(WIDGET_TSUI));
     });
 
-    await context.test("the language server publishes both on the same .tsrx file", async () => {
+    await context.test("the language server publishes both on the same .tsui file", async () => {
       const client = new LspClient(process.execPath, {
         args: [oxlint, "--lsp"],
         cwd: consumer,
         env: environment,
       });
-      const uri = pathToFileUri(join(consumerRoot, "src/Widget.tsrx"));
+      const uri = pathToFileUri(join(consumerRoot, "src/Widget.tsui"));
       try {
         await client.initialize(pathToFileUri(consumerRoot));
         client.notify("textDocument/didOpen", {
-          textDocument: { uri, languageId: "ripple", version: 1, text: WIDGET_TSRX },
+          textDocument: { uri, languageId: "ripple", version: 1, text: WIDGET_TSUI },
         });
         // The plugin lane runs after the native one, so the first publish may
         // carry only native diagnostics. Waiting for the developer's own rule
@@ -416,7 +416,7 @@ test(
               (diagnostic) => diagnosticCode(diagnostic) === "house-rules(no-banned-identifier)",
             ),
           60_000,
-          "TSRX plugin diagnostics",
+          "TSUI plugin diagnostics",
         );
         const diagnostics = published.params.diagnostics;
         const withCode = (code) =>
@@ -430,10 +430,10 @@ test(
         assert.deepEqual(
           rules.map((diagnostic) => diagnostic.range.start),
           [
-            { line: expectedTsrxRule.line - 1, character: expectedTsrxRule.column - 1 },
+            { line: expectedTsuiRule.line - 1, character: expectedTsuiRule.column - 1 },
             {
-              line: authoredPosition(WIDGET_TSRX, "banned", 2).line - 1,
-              character: authoredPosition(WIDGET_TSRX, "banned", 2).column - 1,
+              line: authoredPosition(WIDGET_TSUI, "banned", 2).line - 1,
+              character: authoredPosition(WIDGET_TSUI, "banned", 2).column - 1,
             },
           ],
           shown,
@@ -442,7 +442,7 @@ test(
         // The whole-file rule reaches the editor as well, at the position the
         // CLI reported it at: the first token, below this file's leading comment.
         const whole = withCode("house-rules(whole-file)");
-        const expectedWhole = authoredPosition(WIDGET_TSRX, "export");
+        const expectedWhole = authoredPosition(WIDGET_TSUI, "export");
         assert.equal(whole.length, 1, shown);
         assert.deepEqual(
           whole[0].range.start,
@@ -455,8 +455,8 @@ test(
         const natives = withCode("eslint(no-debugger)");
         assert.equal(natives.length, 1, shown);
         assert.deepEqual(natives[0].range.start, {
-          line: expectedTsrxDebugger.line - 1,
-          character: expectedTsrxDebugger.column - 1,
+          line: expectedTsuiDebugger.line - 1,
+          character: expectedTsuiDebugger.column - 1,
         });
       } finally {
         client.terminate();
@@ -467,7 +467,7 @@ test(
     // with no override pointing at this checkout.
     assert.equal(environment.NODE_PATH, undefined);
     assert.equal(
-      Object.keys(environment).some((key) => key.startsWith("OXC_TSRX_")),
+      Object.keys(environment).some((key) => key.startsWith("OXC_TSUI_")),
       false,
     );
     assert.equal(

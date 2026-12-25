@@ -3,19 +3,19 @@
 Run the release-only comparison after building the native lint binary:
 
 ```sh
-cargo build --release --locked -p oxc_tsrx_cli --bin oxc-tsrx
+cargo build --release --locked -p oxc_tsui_cli --bin oxc-tsui
 pnpm run benchmark:comparative
 ```
 
 The cross-tool lanes give ESLint plus typescript-eslint, official Oxlint, and
-OXC for TSRX the same byte-identical 1,000-file TSX corpus, the same explicit
+OXC for TSUI the same byte-identical 1,000-file TSX corpus, the same explicit
 file list, and the same single `no-debugger` rule. Every lane is measured
 through its npm CLI entry point, exactly as a project invokes it, so each time
-includes that tool's own Node launcher. The OXC for TSRX lane is the
-`oxlint-tsrx` command with `OXC_TSRX_LINT_BIN` pinned to the release binary
+includes that tool's own Node launcher. The OXC for TSUI lane is the
+`oxlint-tsui` command with `OXC_TSUI_LINT_BIN` pinned to the release binary
 under test. When every explicit file is ordinary JS/TS, the launcher imports
 the exact npm binary declared by `oxlint-current` in the same Node process. A
-mixed list retains that canonical lane and additionally runs the native TSRX
+mixed list retains that canonical lane and additionally runs the native TSUI
 binary. It uses only the public manifest-declared launcher in a Node child; the
 child starts while the bridge loads, and no private Oxlint module is imported.
 Ambiguous paths, directories, globs, and unknown options never take the
@@ -24,10 +24,10 @@ Every tool must validate 1,000 files with zero diagnostics and default output
 before timings are accepted. The harness records five warmups and twenty
 measured fresh processes per lane, using median and nearest-rank p95 latency.
 
-A fourth, mixed-file-types lane replaces 20% of those files with paired TSRX
+A fourth, mixed-file-types lane replaces 20% of those files with paired TSUI
 generated from the same component specifications. That lane is an internal OXC
-for TSRX workload ratio only. It is not compared with ESLint or official
-Oxlint because those tools do not parse TSRX.
+for TSUI workload ratio only. It is not compared with ESLint or official
+Oxlint because those tools do not parse TSUI.
 
 Aggregate-selected representative report: `results-1789846911273.json`.
 
@@ -35,15 +35,15 @@ Aggregate-selected representative report: `results-1789846911273.json`.
 | --- | ---: | ---: |
 | ESLint + typescript-eslint, matched TSX | 732.88 ms | 784.29 ms |
 | Official Oxlint 1.83.0, matched TSX | 46.11 ms | 55.88 ms |
-| OXC for TSRX npm CLI, matched TSX | 55.62 ms | 64.15 ms |
-| OXC for TSRX npm CLI, mixed file types (20% TSRX) | 78.38 ms | 83.59 ms |
+| OXC for TSUI npm CLI, matched TSX | 55.62 ms | 64.15 ms |
+| OXC for TSUI npm CLI, mixed file types (20% TSUI) | 78.38 ms | 83.59 ms |
 
-On this retained host and corpus, OXC for TSRX's matched-TSX median was 1.206×
+On this retained host and corpus, OXC for TSUI's matched-TSX median was 1.206×
 official Oxlint's median. That all-TSX command imports the exact
 manifest-declared official Oxlint launcher in the same Node process with zero
-TSRX dispatch. ESLint's median was 13.18× OXC for TSRX's, and the mixed OXC for
-TSRX workload was 1.409× its all-TSX lane. The mixed route proves exactly one
-public canonical Node child and one native TSRX child, with zero private
+TSUI dispatch. ESLint's median was 13.18× OXC for TSUI's, and the mixed OXC for
+TSUI workload was 1.409× its all-TSX lane. The mixed route proves exactly one
+public canonical Node child and one native TSUI child, with zero private
 adapter children. These
 are bounded fresh-process results for the recorded versions and fixture, not a
 universal tool-speed ranking or a claim about unrelated rules and projects.

@@ -4,7 +4,7 @@ This release-only harness proves that the Rust/OXC lint path does not hide
 projection, rule setup, process, or memory costs. It measures:
 
 - P01: ordinary TSX through same-build `oxc_adapter` controls;
-- P02: TSRX scan, one mapped legal-TSX projection, and one OXC parse;
+- P02: TSUI scan, one mapped legal-TSX projection, and one OXC parse;
 - P03: semantic analysis, real `no-debugger` diagnostics, identity translation,
   the complete CLI boundary against equivalent TSX, and an isolated configured
   session that must load once, parse once, and apply its configured rule;
@@ -22,8 +22,8 @@ costs are exercised by the formatter's generalized native lane; raw style
 payloads remain outside the JavaScript AST and are not CSS-linted.
 
 ```sh
-cargo build --release --locked -p oxc_tsrx_cli --bins
-cargo run --release --locked -p oxc_tsrx_benchmark -- \
+cargo build --release --locked -p oxc_tsui_cli --bins
+cargo run --release --locked -p oxc_tsui_benchmark -- \
   --assert benchmarks/native-lint/budgets.json
 ```
 

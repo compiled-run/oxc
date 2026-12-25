@@ -1,4 +1,4 @@
-//! The module specifiers one source requests, as written, so the type lane can find the `.tsrx`
+//! The module specifiers one source requests, as written, so the type lane can find the `.tsui`
 //! modules a batch imports without linting them.
 
 use oxc_allocator::Allocator;
@@ -82,43 +82,43 @@ mod tests {
     #[test]
     fn every_static_dynamic_and_type_position_specifier_is_collected() {
         let source = r#"
-import { a } from "./a.tsrx";
-import type { B } from './b.tsrx';
-import "./side-effect.tsrx";
-export { c } from "./c.tsrx";
-export type { D } from "./d.tsrx";
-export * from "./e.tsrx";
-export * as f from "./f.tsrx";
-import g = require("./g.tsrx");
-type H = import("./h.tsrx").H;
-const i = await import("./i.tsrx");
-const j = await import(`./j.tsrx`);
-const k = await import(`./${name}.tsrx`);
+import { a } from "./a.tsui";
+import type { B } from './b.tsui';
+import "./side-effect.tsui";
+export { c } from "./c.tsui";
+export type { D } from "./d.tsui";
+export * from "./e.tsui";
+export * as f from "./f.tsui";
+import g = require("./g.tsui");
+type H = import("./h.tsui").H;
+const i = await import("./i.tsui");
+const j = await import(`./j.tsui`);
+const k = await import(`./${name}.tsui`);
 const l = await import(name);
 "#;
         assert_eq!(
             module_specifiers(source, SourceKind::TypeScript),
             [
-                "./a.tsrx",
-                "./b.tsrx",
-                "./side-effect.tsrx",
-                "./c.tsrx",
-                "./d.tsrx",
-                "./e.tsrx",
-                "./f.tsrx",
-                "./g.tsrx",
-                "./h.tsrx",
-                "./i.tsrx",
-                "./j.tsrx",
+                "./a.tsui",
+                "./b.tsui",
+                "./side-effect.tsui",
+                "./c.tsui",
+                "./d.tsui",
+                "./e.tsui",
+                "./f.tsui",
+                "./g.tsui",
+                "./h.tsui",
+                "./i.tsui",
+                "./j.tsui",
             ]
         );
     }
 
     #[test]
     fn jsx_sources_answer_and_unparseable_sources_answer_nothing() {
-        let tsx = "import { View } from './View.tsrx';\nexport const app = <View />;\n";
-        assert_eq!(module_specifiers(tsx, SourceKind::TypeScriptReact), ["./View.tsrx"]);
-        let broken = "import { View } from './View.tsrx';\nconst = ;\n";
+        let tsx = "import { View } from './View.tsui';\nexport const app = <View />;\n";
+        assert_eq!(module_specifiers(tsx, SourceKind::TypeScriptReact), ["./View.tsui"]);
+        let broken = "import { View } from './View.tsui';\nconst = ;\n";
         assert_eq!(module_specifiers(broken, SourceKind::TypeScript), Vec::<String>::new());
     }
 }

@@ -1,22 +1,22 @@
 #!/usr/bin/env node
 
 // The canonical `oxlint` command name, as linked into `node_modules/.bin` by a
-// plain `npm install oxc-tsrx`. See ../canonical-command.js for why this
+// plain `npm install oxc-tsui`. See ../canonical-command.js for why this
 // package publishes the name at all, and how it hands the name straight back to
 // a project that pinned the official Oxlint package.
 //
 // When this package does own the name, the routing below is the whole drop-in
-// contract: an invocation that cannot select TSRX enters the pinned Oxlint
+// contract: an invocation that cannot select TSUI enters the pinned Oxlint
 // package's own declared launcher in this process, preserving its output,
 // plugins, config loading, fixes, and exit behaviour exactly. Everything else
-// goes through the TSRX-aware bridge in ../lint-cli.js.
+// goes through the TSUI-aware bridge in ../lint-cli.js.
 //
 // `--lsp` is the one invocation that composes instead of deferring. The editor
 // starts exactly one `oxlint --lsp` and serves every file through it, so
-// handing that process to the official package would leave `.tsrx` with no
-// diagnostics and no formatter and nothing saying why (tsrx-org/oxc#69). The
+// handing that process to the official package would leave `.tsui` with no
+// diagnostics and no formatter and nothing saying why (old report 69). The
 // multiplexer keeps the project's own Oxlint as the server for ordinary files,
-// the exact version the project pinned, and routes `.tsrx` to the native
+// the exact version the project pinned, and routes `.tsui` to the native
 // server. Command-line invocations keep deferring exactly as before.
 
 // Persistent V8 compile cache shaves a few milliseconds off every launch;
@@ -60,7 +60,7 @@ try {
       process.env.NODE_PACKAGE_MANAGER === "vite-plus"
     );
     if (canRunCanonicalOxlint(args)) {
-      // This invocation cannot select TSRX. Execute the exact binary declared
+      // This invocation cannot select TSUI. Execute the exact binary declared
       // by the pinned Oxlint package in this process, preserving canonical
       // output, plugins, config loading, fixes, LSP streams, and
       // cross-platform behavior. Vite+ 1.x stopped passing `-c` for its
@@ -70,7 +70,7 @@ try {
         process.argv = [...process.argv.slice(0, 2), ...withDiscoveredViteConfig(args)];
       }
       // Canonical Oxlint runs in this process, so the tsgolint that resolves
-      // `.tsrx` imports for it has to be in this process's own environment,
+      // `.tsui` imports for it has to be in this process's own environment,
       // for as long as Oxlint runs.
       const { withProcessTsgolintProxy } = await import("../tsgolint-proxy.js");
       await withProcessTsgolintProxy(process.cwd(), () => importCanonicalOxlint(import.meta.url));
@@ -88,6 +88,6 @@ try {
     }
   }
 } catch (error) {
-  console.error(`oxlint (oxc-tsrx): ${error instanceof Error ? error.message : String(error)}`);
+  console.error(`oxlint (oxc-tsui): ${error instanceof Error ? error.message : String(error)}`);
   process.exitCode = 2;
 }

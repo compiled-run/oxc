@@ -4,7 +4,7 @@ import { basename, dirname, join, resolve } from "pathe";
 export { importCanonicalOxlint, importDeclaredPackageBinary } from "./package-binary.js";
 
 // Keep argument routing in one lightweight module. The executable imports this
-// before the full TSRX bridge, so ordinary explicit files can enter Oxlint's
+// before the full TSUI bridge, so ordinary explicit files can enter Oxlint's
 // declared npm binary without loading discovery, projection, or merge code.
 export const VALUE_OPTIONS = new Set([
   "-c",
@@ -152,7 +152,7 @@ export function withOxlintOutputFormat(args, format) {
 }
 
 // A read-only explicit mixed batch can start canonical Oxlint while the full
-// TSRX bridge is still loading and discovering files. This overlaps the public
+// TSUI bridge is still loading and discovering files. This overlaps the public
 // child process's Node startup without importing any private Oxlint module.
 export function planCanonicalOxlintComposition(args) {
   const invocation = parseOxlintInvocation(args);
@@ -162,17 +162,17 @@ export function planCanonicalOxlintComposition(args) {
 
   const removed = new Set();
   let ordinaryFiles = 0;
-  let tsrxFiles = 0;
+  let tsuiFiles = 0;
   for (let offset = 0; offset < invocation.positionals.length; offset += 1) {
     const argument = invocation.positionals[offset];
-    if (argument.split("?")[0].endsWith(".tsrx")) {
-      tsrxFiles += 1;
+    if (argument.split("?")[0].endsWith(".tsui")) {
+      tsuiFiles += 1;
       removed.add(invocation.positionalIndices[offset]);
     } else {
       ordinaryFiles += 1;
     }
   }
-  if (ordinaryFiles === 0 || tsrxFiles === 0) return null;
+  if (ordinaryFiles === 0 || tsuiFiles === 0) return null;
 
   let positionalOnly = false;
   for (const argument of args) {
@@ -198,7 +198,7 @@ export function planCanonicalOxlintComposition(args) {
       "json",
     ),
     ordinaryFiles,
-    tsrxFiles,
+    tsuiFiles,
   };
 }
 
@@ -259,11 +259,11 @@ export function canRunCanonicalOxlint(args, cwd = process.cwd()) {
   if (!invocation.known || invocation.positionals.length === 0) return false;
 
   return invocation.positionals.every((argument) => {
-    if (argument.split("?")[0].endsWith(".tsrx")) return false;
+    if (argument.split("?")[0].endsWith(".tsui")) return false;
     try {
       return statSync(resolve(cwd, argument)).isFile();
     } catch {
-      // Missing paths, globs, and directories stay in the TSRX-aware route so
+      // Missing paths, globs, and directories stay in the TSUI-aware route so
       // its normal discovery and canonical unmatched-pattern behavior applies.
       return false;
     }

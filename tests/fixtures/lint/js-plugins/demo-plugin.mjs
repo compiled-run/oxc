@@ -1,4 +1,4 @@
-// An ordinary Oxlint JavaScript plugin. Nothing here knows what TSRX is: it is
+// An ordinary Oxlint JavaScript plugin. Nothing here knows what TSUI is: it is
 // the same module shape that already runs on .js, .ts, .jsx, and .tsx files.
 //
 // The rule reports any identifier literally named `banned`, which makes the
@@ -22,7 +22,7 @@ const noBannedIdentifier = {
 };
 
 // Reports the file Oxlint told the rule it was linting, so the test can pin what
-// `context.filename` looks like on the .tsrx path rather than guess at it.
+// `context.filename` looks like on the .tsui path rather than guess at it.
 const reportFilename = {
   meta: {
     type: "suggestion",
@@ -39,7 +39,7 @@ const reportFilename = {
 };
 
 export default {
-  meta: { name: "tsrx-js-demo", version: "0.1.0" },
+  meta: { name: "tsui-js-demo", version: "0.1.0" },
   rules: {
     "no-banned-identifier": noBannedIdentifier,
     "report-filename": reportFilename,

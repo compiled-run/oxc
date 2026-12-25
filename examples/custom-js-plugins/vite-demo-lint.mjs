@@ -9,22 +9,22 @@ function* walk(value) {
 
 /**
  * A Vite plugin consuming the raw authored AST retained by
- * `tsrxParserService`. It emits a normal Vite warning for demo purposes.
+ * `tsuiParserService`. It emits a normal Vite warning for demo purposes.
  */
-export function tsrxDemoLint(parser, options = {}) {
+export function tsuiDemoLint(parser, options = {}) {
   return {
-    name: "demo:tsrx-ast-lint",
+    name: "demo:tsui-ast-lint",
     enforce: "pre",
 
     transform(sourceText, id) {
-      if (id.startsWith("\0") || !id.split("?", 1)[0].endsWith(".tsrx")) return null;
+      if (id.startsWith("\0") || !id.split("?", 1)[0].endsWith(".tsui")) return null;
       const result = parser.parse(id, sourceText);
       for (const node of walk(result.program)) {
         if (node.type !== "JSXIfExpression") continue;
         options.onFinding?.({ id, node, sourceText });
         this.warn({
-          code: "TSRX_DEMO_NO_IF",
-          message: "Demo Vite lint saw the authored TSRX @if AST node.",
+          code: "TSUI_DEMO_NO_IF",
+          message: "Demo Vite lint saw the authored TSUI @if AST node.",
           pos: node.start,
         });
       }

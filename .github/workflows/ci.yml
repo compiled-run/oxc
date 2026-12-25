@@ -82,11 +82,11 @@ jobs:
         shell: bash
         run: |
           # build:parser-native builds parser_napi_binding with --offline, and
-          # cc is a build-dependency of napi-build rather than of oxc_tsrx_cli,
+          # cc is a build-dependency of napi-build rather than of oxc_tsui_cli,
           # so building the CLI alone never populates it. Fetch the whole
           # workspace first or the offline build fails on a clean runner.
           cargo fetch --locked
-          cargo build --release --locked -p oxc_tsrx_cli --bins
+          cargo build --release --locked -p oxc_tsui_cli --bins
           node scripts/build-parser-native.ts
 
       - name: Test the product and package contracts
@@ -98,7 +98,7 @@ jobs:
           # tarballs, so it is the only lane that would have caught 0.1.0
           # shipping every native package without parser.node.
           pnpm run test:parser-api
-          # The @tsrx/core drop-in contract Markless consumes: the compat
+          # The the reference parser drop-in contract Markless consumes: the compat
           # facade over the parser addon built above, and its type surface.
           pnpm run test:markless-dropin
 
@@ -126,7 +126,7 @@ jobs:
 
       - name: Capture the tooling Node.js executable
         shell: bash
-        run: echo "TSRX_SCRIPT_NODE=$(node -p process.execPath)" >> "$GITHUB_ENV"
+        run: echo "TSUI_SCRIPT_NODE=$(node -p process.execPath)" >> "$GITHUB_ENV"
 
       - name: Install the product-floor Node.js lane
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -165,8 +165,8 @@ jobs:
         shell: bash
         run: |
           cargo fetch --locked
-          cargo build --release --locked -p oxc_tsrx_cli --bins
-          "$TSRX_SCRIPT_NODE" scripts/build-parser-native.ts
+          cargo build --release --locked -p oxc_tsui_cli --bins
+          "$TSUI_SCRIPT_NODE" scripts/build-parser-native.ts
 
       # Vite+ 1.x needs Node 22.18 or later, so the floor skips the tests that run it;
       # the correctness and supported-vite-plus jobs run them on Node 24.
@@ -234,7 +234,7 @@ jobs:
       # The provider matrix drives Bun and Deno as real consumers, and neither
       # ships on any GitHub runner image. Without these two steps those lanes
       # find no executable and skip themselves, which reads as a green run and
-      # covers nothing. OXC_TSRX_REQUIRE_PM_LANES below turns that skip into a
+      # covers nothing. OXC_TSUI_REQUIRE_PM_LANES below turns that skip into a
       # failure, so a lane can never go quiet again.
       - name: Install Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -294,10 +294,10 @@ jobs:
         run: |
           suffix=""
           if [[ "$EXPECTED_PLATFORM" == "win32" ]]; then suffix=".exe"; fi
-          native="$GITHUB_WORKSPACE/target/release/oxc-tsrx$suffix"
-          export OXC_TSRX_LINT_BIN="$native"
-          export OXC_TSRX_FORMAT_BIN="$native"
-          export OXC_TSRX_LSP_BIN="$native"
+          native="$GITHUB_WORKSPACE/target/release/oxc-tsui$suffix"
+          export OXC_TSUI_LINT_BIN="$native"
+          export OXC_TSUI_FORMAT_BIN="$native"
+          export OXC_TSUI_LSP_BIN="$native"
           node --test tests/packaging/runtime-contract.test.mjs tests/vite/package-seam.test.mjs
 
       - name: Load the parser addon built on this host
@@ -307,7 +307,7 @@ jobs:
         # and installs the real tarballs, which is the route a consumer takes.
         shell: bash
         run: |
-          OXC_TSRX_PARSER_ADDON="$GITHUB_WORKSPACE/packages/toolchain/parser.node" \
+          OXC_TSUI_PARSER_ADDON="$GITHUB_WORKSPACE/packages/toolchain/parser.node" \
             pnpm run test:parser-addon
           pnpm run test:parser-api
 
@@ -332,7 +332,7 @@ jobs:
         env:
           # Every lane this runner provisions must actually run. A missing
           # package manager fails the job instead of skipping the lane.
-          OXC_TSRX_REQUIRE_PM_LANES: npm,pnpm,bun,deno,yarn_node_modules,yarn_pnp
+          OXC_TSUI_REQUIRE_PM_LANES: npm,pnpm,bun,deno,yarn_node_modules,yarn_pnp
         run: pnpm run test:packaging:providers
 
       - name: Test the package contracts
@@ -371,11 +371,11 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Build release binaries
-        run: cargo build --release --locked -p oxc_tsrx_cli --bins
+        run: cargo build --release --locked -p oxc_tsui_cli --bins
 
       - name: Exercise untouched tarballs in an empty consumer
         env:
-          OXC_TSRX_RETAIN_CLEAN_INSTALL_REPORT: "1"
+          OXC_TSUI_RETAIN_CLEAN_INSTALL_REPORT: "1"
         run: node --test tests/packaging/clean-install.test.mjs
 
       - name: Prove the JS plugin lane survives packaging
@@ -387,7 +387,7 @@ jobs:
 
       - name: Exercise the supported Vite+ minimum and current lanes
         env:
-          OXC_TSRX_RETAIN_MATRIX_REPORT: "1"
+          OXC_TSUI_RETAIN_MATRIX_REPORT: "1"
         run: node --test tests/packaging/vite-plus-matrix.test.mjs
 
       - name: Prove the explicit bridge survives npm, pnpm and Bun isolation
@@ -399,8 +399,8 @@ jobs:
         # The owner's non-negotiable, as a gate: install alongside a package that
         # takes `node_modules/.bin/oxlint` the way Vite+ does, run `setup` once,
         # then `pnpm add`, `remove`, `install`, `install --frozen-lockfile` and
-        # `rebuild`, and require the editor to still resolve `.tsrx` linting into
-        # `node_modules/oxc-tsrx` every time, with `setup` never run again. The
+        # `rebuild`, and require the editor to still resolve `.tsui` linting into
+        # `node_modules/oxc-tsui` every time, with `setup` never run again. The
         # suite's last case breaks the wiring on purpose and fails if the check
         # stays green.
         run: pnpm run test:packaging:reinstall

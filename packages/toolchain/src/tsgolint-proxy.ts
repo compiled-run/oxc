@@ -3,17 +3,17 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { resolveNativeCommand } from "./runtime.js";
 
 // Canonical Oxlint lints the ordinary files of a drop-in run, and its own
-// tsgolint reads those files from disk with no TSRX projection anywhere, so a
-// `.ts` file's `import { x } from "./label.tsrx"` was TS2307 and typed `any`
-// (tsrx-org/oxc#223). Canonical Oxlint takes its tsgolint from
+// tsgolint reads those files from disk with no TSUI projection anywhere, so a
+// `.ts` file's `import { x } from "./label.tsui"` was TS2307 and typed `any`
+// (old report 223). Canonical Oxlint takes its tsgolint from
 // `OXLINT_TSGOLINT_PATH`, so the environment it runs in names the native
 // executable there instead, and names the tsgolint it would have run in
-// `OXC_TSRX_TSGOLINT_PROXY`. The native executable, started as `headless`
-// with that variable set, adds a read-only overlay for every `.tsrx` module
+// `OXC_TSUI_TSGOLINT_PROXY`. The native executable, started as `headless`
+// with that variable set, adds a read-only overlay for every `.tsui` module
 // the payload's files import and hands the payload to the real tsgolint. The
 // rules, the files, and the report all stay canonical Oxlint's own.
-export const TSGOLINT_PROXY_ENV = "OXC_TSRX_TSGOLINT_PROXY";
-export const TSGOLINT_PROXY_SEARCH_ENV = "OXC_TSRX_TSGOLINT_PROXY_SEARCH";
+export const TSGOLINT_PROXY_ENV = "OXC_TSUI_TSGOLINT_PROXY";
+export const TSGOLINT_PROXY_SEARCH_ENV = "OXC_TSUI_TSGOLINT_PROXY_SEARCH";
 
 function isFile(path) {
   try {

@@ -1,0 +1,18 @@
+[package]
+name = "oxc_tsui_benchmark"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+memory-stats = "1.2.0"
+oxc_adapter = { path = "../oxc_adapter" }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.150"
+tsui_lint = { path = "../tsui_lint" }
+tsui_syntax = { path = "../tsui_syntax" }
+
+[lints]
+workspace = true

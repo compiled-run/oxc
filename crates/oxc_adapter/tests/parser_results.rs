@@ -2,7 +2,7 @@ use std::{fmt::Write as _, sync::Arc};
 
 use oxc_adapter::parser::{
     OrdinaryParseRequest, ProjectedParseRecovery, ProjectedParseRequest, RejectionMetadata,
-    parse_failed_tsrx_metadata, parse_ordinary, parse_to_projected_tape,
+    parse_failed_tsui_metadata, parse_ordinary, parse_to_projected_tape,
     render_diagnostic_codeframes,
 };
 use oxc_allocator::Allocator;
@@ -10,7 +10,7 @@ use oxc_diagnostics::{GraphicalReportHandler, GraphicalTheme, NamedSource};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use tsrx_tape_schema::{
+use tsui_tape_schema::{
     DiagnosticPhase, DiagnosticSeverity, ExportExportNameKind, ExportImportNameKind,
     ExportLocalNameKind, ImportNameKind,
 };
@@ -19,7 +19,7 @@ fn assert_static<T: 'static>(_: &T) {}
 
 fn request(source: &str, show_semantic_errors: bool) -> ProjectedParseRequest<'_> {
     ProjectedParseRequest {
-        filename: "Result.tsrx",
+        filename: "Result.tsui",
         source,
         source_type: None,
         include_ts_fields: false,
@@ -221,7 +221,7 @@ fn pinned_oxc_rejects_the_active_noncharacter_interval_in_every_frozen_family() 
 
 #[test]
 fn rebuilt_codeframe_is_byte_exact_with_the_pinned_oxc_diagnostic() {
-    let filename = "Parity.tsrx";
+    let filename = "Parity.tsui";
     let source = "export const broken = ;";
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
@@ -264,7 +264,7 @@ fn private_rejection_name_spans_survive_a_missing_partial_program_without_publis
         result
             .rejection_module_names
             .spans()
-            .contains(&tsrx_tape_schema::TapeSpan::new(start, end)),
+            .contains(&tsui_tape_schema::TapeSpan::new(start, end)),
         "the raw public ModuleRecord name span survives even when Program.body is empty"
     );
 }
@@ -272,14 +272,14 @@ fn private_rejection_name_spans_survive_a_missing_partial_program_without_publis
 #[test]
 fn scanner_failure_metadata_is_one_parse_and_retains_earlier_grammar_evidence_only_on_request() {
     let source = "export { \"value\" as value } from \"m\"; const broken = ;";
-    let retained = parse_failed_tsrx_metadata(source, RejectionMetadata::ModuleNames)
+    let retained = parse_failed_tsui_metadata(source, RejectionMetadata::ModuleNames)
         .expect("retained failure metadata");
     assert_eq!(retained.parse_count, 1);
     assert!(!retained.errors.is_empty());
     assert_ne!(retained.rejection_module_names.spans(), []);
 
     let lean =
-        parse_failed_tsrx_metadata(source, RejectionMetadata::None).expect("lean failure metadata");
+        parse_failed_tsui_metadata(source, RejectionMetadata::None).expect("lean failure metadata");
     assert_eq!(lean.parse_count, 1);
     assert!(lean.errors.is_empty());
     assert_eq!(lean.rejection_module_names.spans(), []);
@@ -340,7 +340,7 @@ fn ordinary_public_oxc_route_remains_byte_for_byte_isolated() {
 fn batched_codeframes_are_byte_exact_with_per_report_rendering_for_many_diagnostics() {
     // Many diagnostics in one file exercise the shared-scanner batch path. Every stored
     // codeframe must equal what the pinned handler renders for that diagnostic alone.
-    let filename = "Batch.tsrx";
+    let filename = "Batch.tsui";
     let mut source = String::new();
     for line in 0..64 {
         writeln!(source, "{{ let dup{line}; let dup{line}; }}").expect("fixture line");

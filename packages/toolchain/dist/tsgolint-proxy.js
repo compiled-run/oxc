@@ -2,8 +2,8 @@ import { resolveNativeCommand } from "./runtime.js";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { statSync } from "node:fs";
 //#region src/tsgolint-proxy.ts
-const TSGOLINT_PROXY_ENV = "OXC_TSRX_TSGOLINT_PROXY";
-const TSGOLINT_PROXY_SEARCH_ENV = "OXC_TSRX_TSGOLINT_PROXY_SEARCH";
+const TSGOLINT_PROXY_ENV = "OXC_TSUI_TSGOLINT_PROXY";
+const TSGOLINT_PROXY_SEARCH_ENV = "OXC_TSUI_TSGOLINT_PROXY_SEARCH";
 function isFile(path) {
 	try {
 		return statSync(path).isFile();
@@ -70,7 +70,7 @@ function canonicalTsgolintExecutable(cwd, env = process.env, platform = process.
 */
 function withTsgolintProxy(env, cwd, options = {}) {
 	const resolveNative = options.resolveNative ?? (() => resolveNativeCommand("lint").executable);
-	if (env["OXC_TSRX_TSGOLINT_PROXY"] !== void 0) return env;
+	if (env["OXC_TSUI_TSGOLINT_PROXY"] !== void 0) return env;
 	const search = Boolean(options.perRoot) && env.OXLINT_TSGOLINT_PATH === void 0;
 	const target = canonicalTsgolintExecutable(cwd, env);
 	if (target === null && !search) return env;

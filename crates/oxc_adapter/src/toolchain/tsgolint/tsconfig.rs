@@ -2,7 +2,7 @@
 //!
 //! tsgolint's source-override overlay answers `FileExists` and `ReadFile` for a projection, but
 //! not directory listings. A tsconfig's `include` is expanded by listing directories, so no
-//! project ever lists a `.tsrx.tsx` virtual path. Every projection then fell into tsgolint's
+//! project ever lists a `.tsui.tsx` virtual path. Every projection then fell into tsgolint's
 //! inferred project, which type-checks with default options: React JSX, no `types`, no `paths`.
 //!
 //! The same overlay is the fix. Each owning tsconfig is sent as one more source override whose
@@ -26,7 +26,7 @@ const CONFIG_NAMES: [&str; 2] = ["tsconfig.json", "jsconfig.json"];
 /// TypeScript's `exclude` when a config chain names none.
 const DEFAULT_EXCLUDE: [&str; 3] = ["node_modules", "bower_components", "jspm_packages"];
 
-/// One projection to place: the `.tsrx` file the user wrote and the virtual path sent to tsgolint.
+/// One projection to place: the `.tsui` file the user wrote and the virtual path sent to tsgolint.
 pub(crate) struct ProjectedFile<'a> {
     pub(crate) authored: &'a Path,
     pub(crate) virtual_path: &'a Path,
@@ -188,8 +188,8 @@ impl ConfigCache {
         }
     }
 
-    /// Whether `config` would own the file if tsgolint could see it. The authored `.tsrx` path is
-    /// tried as well as the virtual one, so an `include` written for `.tsrx` sources counts.
+    /// Whether `config` would own the file if tsgolint could see it. The authored `.tsui` path is
+    /// tried as well as the virtual one, so an `include` written for `.tsui` sources counts.
     fn includes(&mut self, config: &Path, authored: &Path, virtual_path: &Path) -> bool {
         let Some(directory) = self.load(config).map(|loaded| loaded.directory.clone()) else {
             return false;
@@ -413,33 +413,33 @@ mod tests {
 
     #[test]
     fn a_directory_entry_includes_everything_under_it() {
-        assert!(matches("./src/", "/project/src/View.tsrx.tsx"));
-        assert!(matches("src", "/project/src/deep/View.tsrx.tsx"));
-        assert!(!matches("src", "/project/test/View.tsrx.tsx"));
-        assert!(!matches("src", "/project/srcs/View.tsrx.tsx"));
+        assert!(matches("./src/", "/project/src/View.tsui.tsx"));
+        assert!(matches("src", "/project/src/deep/View.tsui.tsx"));
+        assert!(!matches("src", "/project/test/View.tsui.tsx"));
+        assert!(!matches("src", "/project/srcs/View.tsui.tsx"));
     }
 
     #[test]
     fn wildcards_follow_typescript_segments() {
-        assert!(matches("src/**/*", "/project/src/a/b/View.tsrx.tsx"));
-        assert!(matches("src/*.tsx", "/project/src/View.tsrx.tsx"));
-        assert!(!matches("src/*.tsx", "/project/src/nested/View.tsrx.tsx"));
-        assert!(matches("**/*.tsrx", "/project/src/View.tsrx"));
-        assert!(!matches("src/**/*.ts", "/project/src/View.tsrx.tsx"));
+        assert!(matches("src/**/*", "/project/src/a/b/View.tsui.tsx"));
+        assert!(matches("src/*.tsx", "/project/src/View.tsui.tsx"));
+        assert!(!matches("src/*.tsx", "/project/src/nested/View.tsui.tsx"));
+        assert!(matches("**/*.tsui", "/project/src/View.tsui"));
+        assert!(!matches("src/**/*.ts", "/project/src/View.tsui.tsx"));
     }
 
     #[test]
     fn an_exclude_entry_covers_its_directory() {
         let base = Path::new("/project");
-        assert!(spec_matches(base, "dist", Path::new("/project/dist/View.tsrx.tsx"), true));
+        assert!(spec_matches(base, "dist", Path::new("/project/dist/View.tsui.tsx"), true));
         assert!(spec_matches(base, "src/legacy", Path::new("/project/src/legacy/a/V.tsx"), true));
-        assert!(!spec_matches(base, "dist", Path::new("/project/src/View.tsrx.tsx"), true));
+        assert!(!spec_matches(base, "dist", Path::new("/project/src/View.tsui.tsx"), true));
     }
 
     #[test]
     fn a_metacharacter_in_the_project_directory_is_literal() {
         let base = Path::new("/work/[app]");
-        assert!(spec_matches(base, "src", Path::new("/work/[app]/src/View.tsrx.tsx"), false));
-        assert!(!spec_matches(base, "src", Path::new("/work/a/src/View.tsrx.tsx"), false));
+        assert!(spec_matches(base, "src", Path::new("/work/[app]/src/View.tsui.tsx"), false));
+        assert!(!spec_matches(base, "src", Path::new("/work/a/src/View.tsui.tsx"), false));
     }
 }

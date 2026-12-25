@@ -414,7 +414,7 @@ fn convert_diagnostics(
 
 /// Parses an ordinary language directly through the pinned public OXC crates.
 ///
-/// This path never constructs a TSRX source bridge or tape and never calls the TSRX syntax or
+/// This path never constructs a TSUI source bridge or tape and never calls the TSUI syntax or
 /// parser-engine crates. All OXC-owned values die before this function returns.
 #[must_use]
 pub fn parse_ordinary(request: OrdinaryParseRequest<'_>) -> OrdinaryParseResult {

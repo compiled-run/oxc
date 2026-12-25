@@ -971,7 +971,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "tower-lsp-server",
- "tsrx_tape_schema",
+ "tsui_tape_schema",
 ]
 
 [[package]]
@@ -1473,39 +1473,39 @@ dependencies = [
 ]
 
 [[package]]
-name = "oxc_tsrx_benchmark"
+name = "oxc_tsui_benchmark"
 version = "0.26.0"
 dependencies = [
  "memory-stats",
  "oxc_adapter",
  "serde",
  "serde_json",
- "tsrx_lint",
- "tsrx_syntax",
+ "tsui_lint",
+ "tsui_syntax",
 ]
 
 [[package]]
-name = "oxc_tsrx_cli"
+name = "oxc_tsui_cli"
 version = "0.26.0"
 dependencies = [
  "ignore",
  "oxc_adapter",
  "rayon",
  "serde_json",
- "tsrx_format",
- "tsrx_lint",
+ "tsui_format",
+ "tsui_lint",
 ]
 
 [[package]]
-name = "oxc_tsrx_format_benchmark"
+name = "oxc_tsui_format_benchmark"
 version = "0.26.0"
 dependencies = [
  "memory-stats",
  "oxc_adapter",
  "serde",
  "serde_json",
- "tsrx_format",
- "tsrx_syntax",
+ "tsui_format",
+ "tsui_syntax",
 ]
 
 [[package]]
@@ -1540,8 +1540,8 @@ dependencies = [
  "napi-build",
  "napi-derive",
  "oxc_adapter",
- "tsrx_parser_engine",
- "tsrx_tape_schema",
+ "tsui_parser_engine",
+ "tsui_tape_schema",
 ]
 
 [[package]]
@@ -2121,7 +2121,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tsrx_format"
+name = "tsui_format"
 version = "0.26.0"
 dependencies = [
  "globset",
@@ -2130,40 +2130,40 @@ dependencies = [
  "oxc_adapter",
  "serde",
  "serde_json",
- "tsrx_syntax",
+ "tsui_syntax",
 ]
 
 [[package]]
-name = "tsrx_lint"
+name = "tsui_lint"
 version = "0.26.0"
 dependencies = [
  "memchr",
  "oxc_adapter",
  "serde",
  "serde_json",
- "tsrx_syntax",
+ "tsui_syntax",
 ]
 
 [[package]]
-name = "tsrx_parser_engine"
+name = "tsui_parser_engine"
 version = "0.26.0"
 dependencies = [
  "oxc_adapter",
- "tsrx_syntax",
- "tsrx_tape_schema",
+ "tsui_syntax",
+ "tsui_tape_schema",
  "unicode-segmentation",
  "unicode-width",
 ]
 
 [[package]]
-name = "tsrx_syntax"
+name = "tsui_syntax"
 version = "0.26.0"
 dependencies = [
  "unicode-id-start",
 ]
 
 [[package]]
-name = "tsrx_tape_schema"
+name = "tsui_tape_schema"
 version = "0.26.0"
 
 [[package]]

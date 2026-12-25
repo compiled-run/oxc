@@ -1,3 +1,3 @@
 export function scriptNode() {
-  return process.env.TSRX_SCRIPT_NODE ?? process.execPath;
+  return process.env.TSUI_SCRIPT_NODE ?? process.execPath;
 }

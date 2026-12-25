@@ -1,15 +1,15 @@
-export type OxcTsrxCanonicalCommand = "oxlint" | "oxfmt";
+export type OxcTsuiCanonicalCommand = "oxlint" | "oxfmt";
 
-export interface OxcTsrxCanonicalDecisionKept {
-  readonly command: OxcTsrxCanonicalCommand;
-  readonly owner: "@tsrx/oxc";
+export interface OxcTsuiCanonicalDecisionKept {
+  readonly command: OxcTsuiCanonicalCommand;
+  readonly owner: "@markless/oxc";
   readonly reason: "no-project-manifest" | "not-directly-declared" | "compatibility-facade";
   readonly projectRoot: string | null;
   readonly officialRoot?: string;
 }
 
-export interface OxcTsrxCanonicalDecisionDeferred {
-  readonly command: OxcTsrxCanonicalCommand;
+export interface OxcTsuiCanonicalDecisionDeferred {
+  readonly command: OxcTsuiCanonicalCommand;
   readonly owner: "project";
   readonly reason: string;
   readonly projectRoot: string;
@@ -18,33 +18,33 @@ export interface OxcTsrxCanonicalDecisionDeferred {
   readonly binPath: string;
 }
 
-export type OxcTsrxCanonicalDecision =
-  | OxcTsrxCanonicalDecisionKept
-  | OxcTsrxCanonicalDecisionDeferred;
+export type OxcTsuiCanonicalDecision =
+  | OxcTsuiCanonicalDecisionKept
+  | OxcTsuiCanonicalDecisionDeferred;
 
-export interface OxcTsrxCanonicalOptions {
+export interface OxcTsuiCanonicalOptions {
   readonly cwd?: string;
 }
 
 export declare function decideCanonicalCommand(
-  command: OxcTsrxCanonicalCommand,
-  options?: OxcTsrxCanonicalOptions,
-): Promise<OxcTsrxCanonicalDecision>;
+  command: OxcTsuiCanonicalCommand,
+  options?: OxcTsuiCanonicalOptions,
+): Promise<OxcTsuiCanonicalDecision>;
 
 export declare function providedArguments(args: readonly string[]): string[];
 
 export declare function usesNodeInterpreter(path: string): Promise<boolean>;
 
 export declare function deferralNotice(
-  decision: OxcTsrxCanonicalDecision,
+  decision: OxcTsuiCanonicalDecision,
   args: readonly string[],
 ): string | null;
 
-export interface OxcTsrxRunOfficialOptions {
+export interface OxcTsuiRunOfficialOptions {
   readonly spawn?: typeof import("node:child_process").spawn;
 }
 
 export declare function runOfficialCommand(
-  decision: OxcTsrxCanonicalDecisionDeferred,
-  options?: OxcTsrxRunOfficialOptions,
+  decision: OxcTsuiCanonicalDecisionDeferred,
+  options?: OxcTsuiRunOfficialOptions,
 ): Promise<void>;

@@ -14,7 +14,7 @@ use oxc_estree::ESTree;
 use oxc_parser::{ParseOptions, Parser};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::Span;
-use tsrx_tape_schema::{
+use tsui_tape_schema::{
     CommentTable, DiagnosticPhase, DiagnosticRecord, DiagnosticSeverity, DiagnosticTable, FlatTape,
     ModuleTable, RecordIndex, TapeBuildError,
 };
@@ -80,17 +80,17 @@ pub struct ProjectedParseResult {
     pub rejection_module_names: RejectionModuleNames,
     pub comments: CommentTable,
     pub errors: DiagnosticTable,
-    /// Parser diagnostics intentionally omitted by the TSRX compatibility route.
+    /// Parser diagnostics intentionally omitted by the TSUI compatibility route.
     pub suppressed_diagnostics: u32,
     /// Dynamic tag expressions that parse but aren't an allowed form, in projected bytes and
-    /// the order `@tsrx/core` reports them. They never fail the parse: the Program is kept and the caller reports them.
+    /// the order the reference parser reports them. They never fail the parse: the Program is kept and the caller reports them.
     pub invalid_dynamic_tags: Vec<InvalidDynamicTag>,
     pub syntax_failed: bool,
     pub panicked: bool,
 }
 
 #[derive(Debug)]
-pub struct FailedTsrxMetadata {
+pub struct FailedTsuiMetadata {
     /// Number of public OXC parser invocations used to produce this metadata.
     pub parse_count: u32,
     pub comments: CommentTable,
@@ -100,13 +100,13 @@ pub struct FailedTsrxMetadata {
     pub rejection_module_names: RejectionModuleNames,
 }
 
-fn append_tsrx_grammar_diagnostics(
+fn append_tsui_grammar_diagnostics(
     output: &mut DiagnosticTable,
     source: &str,
     diagnostics: &[OxcDiagnostic],
 ) -> Result<(bool, u32), TapeBuildError> {
     let compatible = |diagnostic: &&OxcDiagnostic| {
-        crate::is_tsrx_compatible_grammar_diagnostic(source, diagnostic)
+        crate::is_tsui_compatible_grammar_diagnostic(source, diagnostic)
     };
     append_diagnostics(
         output,
@@ -126,14 +126,14 @@ fn append_tsrx_grammar_diagnostics(
 #[doc(hidden)]
 #[derive(Debug, Default)]
 pub struct RejectionModuleNames {
-    spans: Vec<tsrx_tape_schema::TapeSpan>,
+    spans: Vec<tsui_tape_schema::TapeSpan>,
 }
 
 impl RejectionModuleNames {
     /// Returns the retained import/export name spans.
     #[doc(hidden)]
     #[must_use]
-    pub fn spans(&self) -> &[tsrx_tape_schema::TapeSpan] {
+    pub fn spans(&self) -> &[tsui_tape_schema::TapeSpan] {
         &self.spans
     }
 
@@ -141,7 +141,7 @@ impl RejectionModuleNames {
     #[doc(hidden)]
     pub fn try_map_spans<E>(
         &mut self,
-        mut map: impl FnMut(tsrx_tape_schema::TapeSpan) -> Result<tsrx_tape_schema::TapeSpan, E>,
+        mut map: impl FnMut(tsui_tape_schema::TapeSpan) -> Result<tsui_tape_schema::TapeSpan, E>,
     ) -> Result<(), E> {
         for span in &mut self.spans {
             *span = map(*span)?;
@@ -150,7 +150,7 @@ impl RejectionModuleNames {
     }
 
     fn push(&mut self, span: oxc_span::Span) {
-        self.spans.push(tsrx_tape_schema::TapeSpan::new(span.start, span.end));
+        self.spans.push(tsui_tape_schema::TapeSpan::new(span.start, span.end));
     }
 }
 
@@ -243,10 +243,10 @@ fn parse_to_projected_tape_with_retention(
     });
     let comments = serialize_comments(&parsed.program, request.source)?;
     let mut errors = DiagnosticTable::default();
-    // The reference TSRX parser accepts two shapes for which OXC constructs the right AST but
+    // The reference TSUI parser accepts two shapes for which OXC constructs the right AST but
     // additionally emits a TypeScript grammar diagnostic. Keep every other diagnostic fail-closed.
     let (has_retained_diagnostics, suppressed_diagnostics) =
-        append_tsrx_grammar_diagnostics(&mut errors, request.source, &parsed.diagnostics)?;
+        append_tsui_grammar_diagnostics(&mut errors, request.source, &parsed.diagnostics)?;
     let syntax_failed = parsed.fatal_error || has_retained_diagnostics;
     if syntax_failed && (request.recovery != ProjectedParseRecovery::Editor || parsed.fatal_error) {
         let rejection_module_names = match request.rejection_metadata {
@@ -301,7 +301,7 @@ fn parse_to_projected_tape_with_retention(
     })
 }
 
-/// Preserves metadata OXC lexed before a scanner-origin TSRX grammar failure.
+/// Preserves metadata OXC lexed before a scanner-origin TSUI grammar failure.
 ///
 /// This is the scanner-failure route's sole public-OXC parse. It copies comments while the
 /// allocator and partial Program are alive and never serializes or returns a partial Program.
@@ -312,10 +312,10 @@ fn parse_to_projected_tape_with_retention(
 ///
 /// Returns [`ProjectedParseError`] when an owned table exceeds its 32-bit limits or partial module
 /// metadata violates the pinned adapter invariants.
-pub fn parse_failed_tsrx_metadata(
+pub fn parse_failed_tsui_metadata(
     source: &str,
     rejection_metadata: RejectionMetadata,
-) -> Result<FailedTsrxMetadata, ProjectedParseError> {
+) -> Result<FailedTsuiMetadata, ProjectedParseError> {
     let allocator = Allocator::default();
     let mut parse_counter = PublicOxcParseCounter::default();
     let parsed = parse_counter.invoke(|| {
@@ -332,7 +332,7 @@ pub fn parse_failed_tsrx_metadata(
             serialize_rejection_module_names(&parsed.module_record, source)
         }
     };
-    Ok(FailedTsrxMetadata {
+    Ok(FailedTsuiMetadata {
         parse_count: parse_counter.count(),
         comments,
         errors,
@@ -340,7 +340,7 @@ pub fn parse_failed_tsrx_metadata(
     })
 }
 
-/// Renders pinned-OXC codeframes after TSRX spans have been reconstructed into authored bytes.
+/// Renders pinned-OXC codeframes after TSUI spans have been reconstructed into authored bytes.
 ///
 /// OXC types and the borrowed source remain inside this revision-local adapter call. The result
 /// table retains only owned strings and revision-neutral records.
@@ -523,7 +523,7 @@ fn rebuild_diagnostic(
 
 fn optional_diagnostic_string(
     table: &DiagnosticTable,
-    range: tsrx_tape_schema::OptionalStringRange,
+    range: tsui_tape_schema::OptionalStringRange,
 ) -> Result<Option<&str>, ProjectedParseError> {
     range.get().map_or(Ok(None), |range| {
         table.string(range).map(Some).ok_or_else(|| {

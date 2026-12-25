@@ -2,7 +2,7 @@ import type { Program } from "@oxc-project/types";
 
 export * from "@oxc-project/types";
 
-export type Language = "js" | "jsx" | "ts" | "tsx" | "dts" | "tsrx";
+export type Language = "js" | "jsx" | "ts" | "tsx" | "dts" | "tsui";
 export type SourceType = "script" | "module" | "commonjs" | "unambiguous";
 export type AstType = "js" | "ts";
 
@@ -160,7 +160,7 @@ export interface ParserCapabilities {
   readonly async: true;
   /**
    * Whether `recovery: "editor"` is available. `false` means that one option is
-   * refused with `ERR_TSRX_CAPABILITY_RECOVERY`; a file that does not parse
+   * refused with `ERR_TSUI_CAPABILITY_RECOVERY`; a file that does not parse
    * still reports every error it found in `result.errors`, as it always does.
    */
   readonly editorRecovery: boolean;
@@ -184,16 +184,16 @@ export interface ParserCapabilities {
 }
 
 export type ParserOperationalErrorCode =
-  | "ERR_TSRX_INVALID_ARGUMENT"
-  | "ERR_TSRX_UNSUPPORTED_TARGET"
-  | "ERR_TSRX_NATIVE_NOT_INSTALLED"
-  | "ERR_TSRX_NATIVE_INTEGRITY"
-  | "ERR_TSRX_NATIVE_VERSION"
-  | "ERR_TSRX_CAPABILITY_RECOVERY"
-  | "ERR_TSRX_CAPABILITY_CSS"
-  | "ERR_TSRX_CAPABILITY_RAW_TRANSFER"
-  | "ERR_TSRX_RESOURCE_EXHAUSTED"
-  | "ERR_TSRX_CANCELLED";
+  | "ERR_TSUI_INVALID_ARGUMENT"
+  | "ERR_TSUI_UNSUPPORTED_TARGET"
+  | "ERR_TSUI_NATIVE_NOT_INSTALLED"
+  | "ERR_TSUI_NATIVE_INTEGRITY"
+  | "ERR_TSUI_NATIVE_VERSION"
+  | "ERR_TSUI_CAPABILITY_RECOVERY"
+  | "ERR_TSUI_CAPABILITY_CSS"
+  | "ERR_TSUI_CAPABILITY_RAW_TRANSFER"
+  | "ERR_TSUI_RESOURCE_EXHAUSTED"
+  | "ERR_TSUI_CANCELLED";
 
 export class ParserOperationalError extends Error {
   readonly name: "ParserOperationalError";

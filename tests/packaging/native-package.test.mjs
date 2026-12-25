@@ -92,7 +92,7 @@ async function writeExecutableFixtures(directory, target, format, bits = 64) {
   const cpu = target.startsWith("aarch64-") ? "arm64" : "x64";
   const suffix = format === "pe" ? ".exe" : "";
   const contents = executableHeader(format, cpu, bits);
-  await writeFile(join(directory, `oxc-tsrx${suffix}`), contents);
+  await writeFile(join(directory, `oxc-tsui${suffix}`), contents);
 }
 
 function run(executable, args, options = {}) {
@@ -160,7 +160,7 @@ async function stubNpm(directory, { stdout, filename }) {
 }
 
 async function packWithStubbedNpm(response) {
-  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-pack-shape-"));
+  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-pack-shape-"));
   const target = fixtureTarget("linux");
   const binaries = join(temporary, "bin-dir");
   const artifacts = join(temporary, "artifacts");
@@ -199,7 +199,7 @@ function packedEntry(target) {
     unpackedSize: 14097905,
     shasum: "62e463f312886399ada17ae8cbbc6b0288856690",
     integrity: "sha512-2dc/qYe+0lY6dzFWPYbUE/XcdnYBC548tMzjNXFBVC7AV5xVfJGDbAmgaZ2rJd3VJrf/tDi11ucXp974CRRQrw==",
-    filename: "tsrx-oxc-native-recorded-pack-0.1.0.tgz",
+    filename: "tsui-oxc-native-recorded-pack-0.1.0.tgz",
     files: [{ path: "package.json", size: 1123, mode: 420 }],
     entryCount: 13,
     bundled: [],
@@ -245,7 +245,7 @@ test("a pack report that is not exactly one packed entry still fails with npm's 
     // npm's own failure report is a one-key object that names no file.
     JSON.stringify({ error: { summary: "Invalid package, must have name and version", detail: "" } }),
     JSON.stringify({ [entry.name]: { ...entry, filename: undefined } }),
-    JSON.stringify("tsrx-oxc-native-recorded-pack-0.1.0.tgz"),
+    JSON.stringify("tsui-oxc-native-recorded-pack-0.1.0.tgz"),
     "not json at all",
   ]) {
     const { result } = await packWithStubbedNpm({ stdout });
@@ -256,7 +256,7 @@ test("a pack report that is not exactly one packed entry still fails with npm's 
 });
 
 test("current native release stages a complete, checksummed, npm-installable platform package", async () => {
-  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsrx-native-artifacts-"));
+  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsui-native-artifacts-"));
   const { stdout } = await run(scriptNode(), [
     "scripts/package-native.ts",
     "--target",
@@ -272,10 +272,10 @@ test("current native release stages a complete, checksummed, npm-installable pla
   const packaged = JSON.parse(stdout);
   assert.equal(packaged.version, "0.26.0");
   assert.equal(packaged.target, hostTarget());
-  assert.match(packaged.packageName, /^@tsrx\/oxc-/);
+  assert.match(packaged.packageName, /^@tsui\/oxc-/);
   assert.equal(resolve(packaged.tarball).startsWith(resolve(artifacts)), true);
 
-  const consumer = await mkdtemp(join(tmpdir(), "oxc-tsrx-native-consumer-"));
+  const consumer = await mkdtemp(join(tmpdir(), "oxc-tsui-native-consumer-"));
   const npmInvocation = resolveNpmInvocation([
     "install",
     "--ignore-scripts",
@@ -292,8 +292,8 @@ test("current native release stages a complete, checksummed, npm-installable pla
   assert.equal((await realpath(packageRoot)).startsWith(await realpath(consumer)), true);
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
   assert.equal(manifest.version, "0.26.0");
-  assert.equal(manifest.oxcTsrx.target, hostTarget());
-  assert.equal(manifest.oxcTsrx.oxcRevision, "5a6e37e5cf895143a5b34050c50109c46e2ae96a");
+  assert.equal(manifest.oxcTsui.target, hostTarget());
+  assert.equal(manifest.oxcTsui.oxcRevision, "5a6e37e5cf895143a5b34050c50109c46e2ae96a");
   assert.equal(manifest.scripts, undefined);
   assert.equal(manifest.preferUnplugged, true);
 
@@ -301,12 +301,12 @@ test("current native release stages a complete, checksummed, npm-installable pla
   // One multi-call executable carries the linter, the formatter, and the
   // language server. Three separate binaries linked the same oxc code three
   // times, so this is the single largest item in the platform download.
-  const expected = process.platform === "win32" ? ["oxc-tsrx.exe"] : ["oxc-tsrx"];
+  const expected = process.platform === "win32" ? ["oxc-tsui.exe"] : ["oxc-tsui"];
   const [server] = expected;
   assert.equal(packaged.lspSha256, checksums.binaries[server].sha256);
   assert.equal(packaged.lspBytes, checksums.binaries[server].bytes);
-  assert.equal(manifest.oxcTsrx.nativeProtocolVersion, 2);
-  assert.deepEqual(manifest.oxcTsrx.binaries, expected);
+  assert.equal(manifest.oxcTsui.nativeProtocolVersion, 2);
+  assert.deepEqual(manifest.oxcTsui.binaries, expected);
   assert.deepEqual((await readdir(join(packageRoot, "bin"))).sort(), expected.sort());
   for (const binary of expected) {
     const path = join(packageRoot, "bin", binary);
@@ -333,10 +333,10 @@ test("current native release stages a complete, checksummed, npm-installable pla
 test("packaging refuses to build a native package without the parser addon", async () => {
   // 0.1.0 published all eight native packages with no parser.node: the addon
   // was optional, the release never passed it, npm honoured the generated
-  // `files` list and dropped it from every tarball, and `@tsrx/oxc/parser` then
-  // threw ERR_TSRX_NATIVE_INTEGRITY on every consumer. Nothing failed at build
+  // `files` list and dropped it from every tarball, and `@markless/oxc/parser` then
+  // threw ERR_TSUI_NATIVE_INTEGRITY on every consumer. Nothing failed at build
   // time, so the only defence is refusing to produce such a package at all.
-  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsrx-native-noaddon-"));
+  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsui-native-noaddon-"));
   await assert.rejects(
     () =>
       run(scriptNode(), [
@@ -354,7 +354,7 @@ test("packaging refuses to build a native package without the parser addon", asy
 });
 
 test("canonical parser packaging adds one verified schema-2 addon without changing the executable family", async () => {
-  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-parser-native-package-"));
+  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-parser-native-package-"));
   const addon = join(temporary, "parser.node");
   await run(scriptNode(), [
     "scripts/build-parser-native.ts",
@@ -394,11 +394,11 @@ test("canonical parser packaging adds one verified schema-2 addon without changi
   const packageRoot = join(consumer, "node_modules", ...packaged.packageName.split("/"));
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
   const checksums = JSON.parse(await readFile(join(packageRoot, "checksums.json"), "utf8"));
-  assert.equal(manifest.oxcTsrx.schemaVersion, 2);
-  assert.deepEqual(manifest.oxcTsrx.binaries, checksums.binaries ? Object.keys(checksums.binaries) : []);
-  assert.deepEqual(Object.keys(manifest.oxcTsrx.addons), ["parser.node"]);
+  assert.equal(manifest.oxcTsui.schemaVersion, 2);
+  assert.deepEqual(manifest.oxcTsui.binaries, checksums.binaries ? Object.keys(checksums.binaries) : []);
+  assert.deepEqual(Object.keys(manifest.oxcTsui.addons), ["parser.node"]);
   assert.deepEqual(Object.keys(checksums.addons), ["parser.node"]);
-  assert.deepEqual(manifest.oxcTsrx.addons["parser.node"], checksums.addons["parser.node"]);
+  assert.deepEqual(manifest.oxcTsui.addons["parser.node"], checksums.addons["parser.node"]);
 
   const record = checksums.addons["parser.node"];
   const installedAddon = join(packageRoot, "parser.node");
@@ -430,7 +430,7 @@ test("canonical parser packaging adds one verified schema-2 addon without changi
 });
 
 test("native packaging rejects current-host object files labeled as another architecture", async () => {
-  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsrx-native-wrong-target-"));
+  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsui-native-wrong-target-"));
   await assert.rejects(
     run(scriptNode(), [
       "scripts/package-native.ts",
@@ -453,8 +453,8 @@ test("cross-package verification recognizes Mach-O, ELF, and PE headers without 
     ["win32", "pe"],
   ]) {
     const target = fixtureTarget(os);
-    const binaries = await mkdtemp(join(tmpdir(), `oxc-tsrx-${format}-fixtures-`));
-    const artifacts = await mkdtemp(join(tmpdir(), `oxc-tsrx-${format}-artifacts-`));
+    const binaries = await mkdtemp(join(tmpdir(), `oxc-tsui-${format}-fixtures-`));
+    const artifacts = await mkdtemp(join(tmpdir(), `oxc-tsui-${format}-artifacts-`));
     await writeExecutableFixtures(binaries, target, format);
     const { stdout } = await run(scriptNode(), [
       "scripts/package-native.ts",
@@ -477,8 +477,8 @@ test("all supported packages reject 32-bit executable headers", async () => {
     ["win32", "pe"],
   ]) {
     const target = fixtureTarget(os);
-    const binaries = await mkdtemp(join(tmpdir(), `oxc-tsrx-${format}-32-bit-`));
-    const artifacts = await mkdtemp(join(tmpdir(), `oxc-tsrx-${format}-32-artifacts-`));
+    const binaries = await mkdtemp(join(tmpdir(), `oxc-tsui-${format}-32-bit-`));
+    const artifacts = await mkdtemp(join(tmpdir(), `oxc-tsui-${format}-32-artifacts-`));
     await writeExecutableFixtures(binaries, target, format, 32);
     await assert.rejects(
       run(scriptNode(), [

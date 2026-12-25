@@ -26,9 +26,9 @@ pub use tsgolint::{FramePart, SUPPORTED_TSGOLINT_VERSION, TsgolintError};
 
 // The three binary crates still funnel every failure into `Result<_, String>`, because their
 // contract is the exact text they print to stderr and their exit codes. `?` at
-// `oxc_tsrx_benchmark/src/main.rs:103` (`LintEngine::new`),
-// `oxc_tsrx_benchmark/src/in_process.rs:39` (`LintEngine::lint`) and
-// `oxc_tsrx_format_benchmark/src/in_process.rs:12` (`format`) needs these conversions. Each one
+// `oxc_tsui_benchmark/src/main.rs:103` (`LintEngine::new`),
+// `oxc_tsui_benchmark/src/in_process.rs:39` (`LintEngine::lint`) and
+// `oxc_tsui_format_benchmark/src/in_process.rs:12` (`format`) needs these conversions. Each one
 // renders exactly `Display`, so the text those binaries print is unchanged.
 impl From<ConfigError> for String {
     fn from(error: ConfigError) -> Self {
@@ -49,9 +49,9 @@ impl From<FormatError> for String {
 }
 
 // `RuleSeverity` and `RuleFilter` are defined here rather than in a submodule because
-// `tsrx_lint`'s own public API names `oxc_adapter::toolchain::RuleFilter`, and `rustdoc` records
+// `tsui_lint`'s own public API names `oxc_adapter::toolchain::RuleFilter`, and `rustdoc` records
 // the *defining* module of a foreign type. Moving either one into `toolchain::<submodule>` rewrites
-// four lines of `tsrx_lint`'s frozen public surface without changing a single signature. The frozen
+// four lines of `tsui_lint`'s frozen public surface without changing a single signature. The frozen
 // surface outranks the "mod.rs carries no logic" layout rule; `tests/architecture.rs` pins this.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RuleSeverity {

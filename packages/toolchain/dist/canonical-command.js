@@ -10,8 +10,8 @@ import { pathToFileURL } from "node:url";
 /**
 * Arbitration for the canonical command names this package also publishes.
 *
-* `oxc-tsrx` ships `oxlint` and `oxfmt` bins because that is the only thing
-* that makes a plain `npm install @tsrx/oxc` reach released hosts: the installer
+* `oxc-tsui` ships `oxlint` and `oxfmt` bins because that is the only thing
+* that makes a plain `npm install @markless/oxc` reach released hosts: the installer
 * links `node_modules/.bin/oxlint`, and the released `oxc.oxc-vscode`
 * extension probes exactly that path first. Nothing else about the shipped
 * artifact reaches an unmodified host.
@@ -27,17 +27,17 @@ import { pathToFileURL } from "node:url";
 * launcher hands the whole invocation to the exact binary that package
 * declares. The observable behaviour of `oxlint`/`oxfmt` in such a project is
 * then identical under every installer, and identical to what it was before
-* `oxc-tsrx` was added.
+* `oxc-tsui` was added.
 *
 * A transitive official package (Vite+ depends on `oxlint`, for instance) is
 * not such a statement, so it does not take the command name away.
 */
 const OWNED_COMMANDS = Object.freeze({
-	oxlint: Object.freeze({ leafBin: "oxc-tsrx-lint" }),
-	oxfmt: Object.freeze({ leafBin: "oxc-tsrx-fmt" })
+	oxlint: Object.freeze({ leafBin: "oxc-tsui-lint" }),
+	oxfmt: Object.freeze({ leafBin: "oxc-tsui-fmt" })
 });
 /** The extension this package's provider block claims. */
-const PROVIDED_EXTENSION = ".tsrx";
+const PROVIDED_EXTENSION = ".tsui";
 function isPlainObject(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -54,9 +54,9 @@ function declaredBin(manifest, command) {
 	const declared = manifest.bin[command];
 	return typeof declared === "string" && declared.length > 0 ? declared : null;
 }
-/** True for the package-name facade `oxc-tsrx setup` writes into that slot. */
+/** True for the package-name facade `oxc-tsui setup` writes into that slot. */
 function isCompatibilityFacade(manifest) {
-	return manifest?.oxcTsrxCompatibility?.provider === "oxc-tsrx";
+	return manifest?.oxcTsuiCompatibility?.provider === "oxc-tsui";
 }
 /**
 * Decide who owns `command` for the project `cwd` belongs to.
@@ -78,7 +78,7 @@ async function decideCanonicalCommand(command, options = {}) {
 	} catch {
 		return {
 			command,
-			owner: "@tsrx/oxc",
+			owner: "@markless/oxc",
 			reason: "no-project-manifest",
 			projectRoot: null
 		};
@@ -86,7 +86,7 @@ async function decideCanonicalCommand(command, options = {}) {
 	const field = declaresDirectly(manifest, command);
 	if (field === null) return {
 		command,
-		owner: "@tsrx/oxc",
+		owner: "@markless/oxc",
 		reason: "not-directly-declared",
 		projectRoot
 	};
@@ -94,18 +94,18 @@ async function decideCanonicalCommand(command, options = {}) {
 	try {
 		manifestPath = createRequire(join(projectRoot, "package.json")).resolve(`${command}/package.json`);
 	} catch {
-		throw new Error(`${projectRoot}/package.json declares the official ${command} package in ${field}, but ${command} is not installed. Install dependencies, or remove that dependency to let oxc-tsrx own the ${command} command.`);
+		throw new Error(`${projectRoot}/package.json declares the official ${command} package in ${field}, but ${command} is not installed. Install dependencies, or remove that dependency to let oxc-tsui own the ${command} command.`);
 	}
 	const officialManifest = JSON.parse(await readFile(manifestPath, "utf8"));
 	if (isCompatibilityFacade(officialManifest)) return {
 		command,
-		owner: "@tsrx/oxc",
+		owner: "@markless/oxc",
 		reason: "compatibility-facade",
 		projectRoot,
 		officialRoot: dirname(manifestPath)
 	};
 	const declared = declaredBin(officialManifest, command);
-	if (declared === null) throw new Error(`${projectRoot}/package.json declares the official ${command} package in ${field}, but the installed ${officialManifest.name ?? command} does not declare a ${command} binary. Remove that dependency to let oxc-tsrx own the ${command} command.`);
+	if (declared === null) throw new Error(`${projectRoot}/package.json declares the official ${command} package in ${field}, but the installed ${officialManifest.name ?? command} does not declare a ${command} binary. Remove that dependency to let oxc-tsui own the ${command} command.`);
 	return {
 		command,
 		owner: "project",
@@ -121,9 +121,9 @@ function providedArguments(args) {
 	return args.filter((argument) => typeof argument === "string" && !argument.startsWith("-") && extensionOf(argument) === PROVIDED_EXTENSION);
 }
 /**
-* One actionable line, only when the caller actually asked about a `.tsrx`
+* One actionable line, only when the caller actually asked about a `.tsui`
 * file. Silence for every ordinary invocation is the point: a project that
-* pinned official Oxlint or Oxfmt must not gain new output because `oxc-tsrx`
+* pinned official Oxlint or Oxfmt must not gain new output because `oxc-tsui`
 * is installed somewhere in its tree.
 */
 function deferralNotice(decision, args) {
@@ -132,7 +132,7 @@ function deferralNotice(decision, args) {
 	if (provided.length === 0) return null;
 	const owned = OWNED_COMMANDS[decision.command];
 	const pinned = decision.officialVersion === null ? `the official ${decision.command} package` : `official ${decision.command} ${decision.officialVersion}`;
-	return `${decision.command} (oxc-tsrx): this project depends on ${pinned}, so the ${decision.command} command runs it unchanged and will not read ${provided.join(", ")}. Run \`npx ${owned.leafBin}\` for .tsrx files, or drop the direct ${decision.command} dependency to let oxc-tsrx serve both.`;
+	return `${decision.command} (oxc-tsui): this project depends on ${pinned}, so the ${decision.command} command runs it unchanged and will not read ${provided.join(", ")}. Run \`npx ${owned.leafBin}\` for .tsui files, or drop the direct ${decision.command} dependency to let oxc-tsui serve both.`;
 }
 /**
 * A declared `bin` entry may be a JavaScript wrapper or a native executable.

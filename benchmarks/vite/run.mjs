@@ -13,8 +13,8 @@ const root = resolve(import.meta.dirname, "../..");
 const fixture = join(root, "tests/fixtures/vite/toolchain/diagnostics");
 const budgetsPath = join(root, "benchmarks/vite/budgets.json");
 const budgets = JSON.parse(await readFile(budgetsPath, "utf8"));
-const lintBin = join(root, "target/release/oxc-tsrx");
-const formatBin = join(root, "target/release/oxc-tsrx");
+const lintBin = join(root, "target/release/oxc-tsui");
+const formatBin = join(root, "target/release/oxc-tsui");
 // pnpm keeps `oxlint-current` and `oxfmt-current` under the package that
 // declares them, so they are resolved from that manifest rather than from a
 // hoisted repository-root `node_modules`.
@@ -73,7 +73,7 @@ async function corpusIdentity() {
     "vite.config.mjs",
     "src/ordinary.tsx",
     "src/view-equivalent.tsx",
-    "src/view.tsrx",
+    "src/view.tsui",
   ];
   const hash = createHash("sha256");
   let bytes = 0;
@@ -83,7 +83,7 @@ async function corpusIdentity() {
     bytes += source.length;
   }
   return {
-    kind: "mixed authored TSX/TSRX command-boundary fixture with equivalent TSX control",
+    kind: "mixed authored TSX/TSUI command-boundary fixture with equivalent TSX control",
     files: files.map((relative) => `tests/fixtures/vite/toolchain/diagnostics/${relative}`),
     bytes,
     sha256: hash.digest("hex"),
@@ -104,9 +104,9 @@ function summarize(measurement) {
 }
 
 async function makeVitePlusConsumer() {
-  const project = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsrx-vite-benchmark-")));
+  const project = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsui-vite-benchmark-")));
   await mkdir(join(project, "src"), { recursive: true });
-  for (const file of ["ordinary.tsx", "view.tsrx"]) {
+  for (const file of ["ordinary.tsx", "view.tsui"]) {
     await writeFile(join(project, "src", file), await readFile(join(fixture, "src", file), "utf8"));
   }
   for (const file of ["package.json", ".oxlintrc.json", ".oxfmtrc.json", "vite.config.mjs"]) {
@@ -120,7 +120,7 @@ async function makeVitePlusConsumer() {
 
 const ordinary = join(fixture, "src/ordinary.tsx");
 const equivalent = join(fixture, "src/view-equivalent.tsx");
-const tsrx = join(fixture, "src/view.tsrx");
+const tsui = join(fixture, "src/view.tsui");
 const lintConfig = join(fixture, ".oxlintrc.json");
 const formatConfig = join(fixture, ".oxfmtrc.json");
 
@@ -137,12 +137,12 @@ const directLint = await measure(
   () =>
     run(
       productLintBin,
-      ["--format=json", "--config", lintConfig, ordinary, tsrx],
-      { cwd: root, env: { ...process.env, OXC_TSRX_LINT_BIN: lintBin } },
+      ["--format=json", "--config", lintConfig, ordinary, tsui],
+      { cwd: root, env: { ...process.env, OXC_TSUI_LINT_BIN: lintBin } },
     ),
   1,
 );
-const lintMetadata = JSON.parse(directLint.finalResult.stdout).oxcTsrx;
+const lintMetadata = JSON.parse(directLint.finalResult.stdout).oxcTsui;
 
 const canonicalFormat = await measure(
   () =>
@@ -166,8 +166,8 @@ const directFormat = await measure(
   () =>
     run(
       productFormatBin,
-      ["--check", "--config", formatConfig, ordinary, tsrx],
-      { cwd: root, env: { ...process.env, OXC_TSRX_FORMAT_BIN: formatBin } },
+      ["--check", "--config", formatConfig, ordinary, tsui],
+      { cwd: root, env: { ...process.env, OXC_TSUI_FORMAT_BIN: formatBin } },
     ),
   1,
 );
@@ -182,7 +182,7 @@ assert.deepEqual(
   ordinaryFormatResult(canonicalFormat.finalResult),
   "ordinary npm formatter must preserve canonical process behavior",
 );
-const routeDirectory = await mkdtemp(join(tmpdir(), "oxc-tsrx-vite-route-"));
+const routeDirectory = await mkdtemp(join(tmpdir(), "oxc-tsui-vite-route-"));
 const ordinaryFormatTrace = join(routeDirectory, "ordinary-format.jsonl");
 let ordinaryFormatDispatchEvents = 0;
 try {
@@ -191,7 +191,7 @@ try {
     ["--check", "--config", formatConfig, ordinary, equivalent],
     {
       cwd: root,
-      env: { ...process.env, OXC_TSRX_TRACE_FILE: ordinaryFormatTrace },
+      env: { ...process.env, OXC_TSUI_TRACE_FILE: ordinaryFormatTrace },
     },
   );
   assert.deepEqual(
@@ -210,7 +210,7 @@ try {
   assert.equal(
     ordinaryFormatDispatchEvents,
     0,
-    "ordinary npm formatting must not enter the TSRX process-dispatch layer",
+    "ordinary npm formatting must not enter the TSUI process-dispatch layer",
   );
 } finally {
   await rm(routeDirectory, { recursive: true, force: true });
@@ -228,8 +228,8 @@ try {
           ...process.env,
           NO_COLOR: "1",
           NODE_PATH: [join(consumer, "node_modules"), join(root, "node_modules")].join(delimiter),
-          OXC_TSRX_LINT_BIN: lintBin,
-          OXC_TSRX_FORMAT_BIN: formatBin,
+          OXC_TSUI_LINT_BIN: lintBin,
+          OXC_TSUI_FORMAT_BIN: formatBin,
         },
       }),
     1,
@@ -250,10 +250,10 @@ const summary = {
   },
   build: {
     profile: "release",
-    lintBinary: "target/release/oxc-tsrx",
-    formatBinary: "target/release/oxc-tsrx",
-    lintLauncher: "node_modules/@tsrx/oxc/bin/oxlint",
-    formatLauncher: "node_modules/@tsrx/oxc/bin/oxfmt",
+    lintBinary: "target/release/oxc-tsui",
+    formatBinary: "target/release/oxc-tsui",
+    lintLauncher: "node_modules/@markless/oxc/bin/oxlint",
+    formatLauncher: "node_modules/@markless/oxc/bin/oxfmt",
     oxcRevision: lintMetadata.oxcRevision,
   },
   corpus: await corpusIdentity(),
@@ -276,8 +276,8 @@ const summary = {
   vitePlusCurrentMixedLint: summarize(vitePlusLint),
   ratios: {},
   invariants: {
-    nativeTsrxParseCount: lintMetadata.parseCount,
-    nativeTsrxFiles: lintMetadata.files.tsrx,
+    nativeTsuiParseCount: lintMetadata.parseCount,
+    nativeTsuiFiles: lintMetadata.files.tsui,
     ordinaryFilesInNativeLane: lintMetadata.files.standard,
     ordinaryFormatProcessParity: true,
     ordinaryFormatDispatchEvents,
@@ -305,8 +305,8 @@ summary.assertions = {
     budgets.directOrdinaryFormatVsCanonicalP95RatioMax,
   vitePlusLintP95: summary.vitePlusCurrentMixedLint.p95Ms <= budgets.vitePlusCurrentLintP95MsMax,
   oneNativeParse:
-    lintMetadata.parseCount === budgets.nativeTsrxParseCountPerFile &&
-    lintMetadata.files.tsrx === 1 &&
+    lintMetadata.parseCount === budgets.nativeTsuiParseCountPerFile &&
+    lintMetadata.files.tsui === 1 &&
     lintMetadata.files.standard === 0,
 };
 

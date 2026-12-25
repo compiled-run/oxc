@@ -178,7 +178,7 @@ test("every npm package region in the Rolldown extension bundle has its exact li
 });
 
 test("native npm artifact ships the exact legal tree and independent-project notice", async () => {
-  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsrx-compliance-native-"));
+  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsui-compliance-native-"));
   const packaged = JSON.parse(
     (
       await run(scriptNode(), [
@@ -193,7 +193,7 @@ test("native npm artifact ships the exact legal tree and independent-project not
       ])
     ).stdout,
   );
-  const consumer = await mkdtemp(join(tmpdir(), "oxc-tsrx-compliance-consumer-"));
+  const consumer = await mkdtemp(join(tmpdir(), "oxc-tsui-compliance-consumer-"));
   // npm is reached the way the product reaches it: its manifest-declared
   // JavaScript entry, run by Node. Spelling it `npm.cmd` on Windows is not just
   // the shim this repository's boundary forbids, it cannot run at all, because
@@ -219,11 +219,11 @@ test("native npm artifact ships the exact legal tree and independent-project not
 });
 
 test("platform VSIX ships the exact native legal tree", async () => {
-  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsrx-compliance-vsix-"));
+  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsui-compliance-vsix-"));
   const executable = join(
     root,
     "target/release",
-    process.platform === "win32" ? "oxc-tsrx.exe" : "oxc-tsrx",
+    process.platform === "win32" ? "oxc-tsui.exe" : "oxc-tsui",
   );
   const packaged = JSON.parse(
     (

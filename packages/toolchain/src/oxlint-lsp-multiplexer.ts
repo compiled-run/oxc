@@ -7,9 +7,9 @@ import { discoverProviders, extensionOf, findProjectRoot } from "./provider-reso
 import { spawnCommand } from "./spawn-command.js";
 import { withTsgolintProxy } from "./tsgolint-proxy.js";
 
-const REGISTER_REQUEST_ID = "$/oxc-tsrx/register-capabilities";
-const CANONICAL_SERVER_REQUEST_PREFIX = "$/oxc-tsrx/canonical-request/";
-const PROVIDER_PREFIX = "$/oxc-tsrx/provider/";
+const REGISTER_REQUEST_ID = "$/oxc-tsui/register-capabilities";
+const CANONICAL_SERVER_REQUEST_PREFIX = "$/oxc-tsui/canonical-request/";
+const PROVIDER_PREFIX = "$/oxc-tsui/provider/";
 const BROADCAST_NOTIFICATIONS = new Set([
   "workspace/didChangeConfiguration",
   "workspace/didChangeWatchedFiles",
@@ -136,32 +136,32 @@ export function registrationRequest(extensions) {
     params: {
       registrations: [
         {
-          id: "oxc-tsrx-did-open",
+          id: "oxc-tsui-did-open",
           method: "textDocument/didOpen",
           registerOptions: { documentSelector },
         },
         {
-          id: "oxc-tsrx-did-change",
+          id: "oxc-tsui-did-change",
           method: "textDocument/didChange",
           registerOptions: { documentSelector, syncKind: 1 },
         },
         {
-          id: "oxc-tsrx-did-save",
+          id: "oxc-tsui-did-save",
           method: "textDocument/didSave",
           registerOptions: { documentSelector },
         },
         {
-          id: "oxc-tsrx-did-close",
+          id: "oxc-tsui-did-close",
           method: "textDocument/didClose",
           registerOptions: { documentSelector },
         },
         {
-          id: "oxc-tsrx-formatting",
+          id: "oxc-tsui-formatting",
           method: "textDocument/formatting",
           registerOptions: { documentSelector },
         },
         {
-          id: "oxc-tsrx-code-actions",
+          id: "oxc-tsui-code-actions",
           method: "textDocument/codeAction",
           registerOptions: {
             documentSelector,
@@ -253,7 +253,7 @@ export function createOxlintLspMultiplexer({
     sessions.flatMap((session) => [...session.extensions]),
   );
 
-  const report = (message) => clientError.write(`oxlint (oxc-tsrx): ${message}\n`);
+  const report = (message) => clientError.write(`oxlint (oxc-tsui): ${message}\n`);
   const sendCanonical = (message) => writeLspMessage(canonical.stdin, message);
   const sendClient = (message) => writeLspMessage(clientOutput, message);
   const sendSession = (session, message) => writeLspMessage(session.endpoint.stdin, message);
@@ -597,7 +597,7 @@ export function providerLspSessions(index, spawnProcess, childOptions) {
  * VS Code opens whatever folder the user picked, and that is routinely a plain
  * directory *above* the project that installed this package: a scaffold inside a
  * demo folder, an app inside a repo that declares no workspace. Discovery rooted
- * at the opened folder then finds no provider, registers no `.tsrx` capability,
+ * at the opened folder then finds no provider, registers no `.tsui` capability,
  * and the session serves nothing while looking perfectly healthy.
  *
  * This process is running out of the installing project's `node_modules`, so the
@@ -664,15 +664,15 @@ export async function runOxlintLspMultiplexer(args, options: any = {}) {
   const cwd = options.cwd ?? process.cwd();
   // A project that declares the official Oxlint package directly has said what
   // `oxlint` means to it, and the editor serves its ordinary files through that
-  // exact binary. Only `.tsrx` documents leave it for the native server. Said
+  // exact binary. Only `.tsui` documents leave it for the native server. Said
   // once on the client's error stream, which the editor shows in its output
   // channel, so a session in that layout is never a mystery.
   const canonicalBinary = options.canonical?.binPath ?? resolveCanonicalOxlintBinary(cwd);
   if (options.canonical?.binPath) {
     const version = options.canonical.version ? ` ${options.canonical.version}` : "";
     clientError.write(
-      `oxlint (oxc-tsrx): ordinary documents are served by the official oxlint${version} ` +
-        `this project declares (${options.canonical.binPath}); .tsrx documents by the native server\n`,
+      `oxlint (oxc-tsui): ordinary documents are served by the official oxlint${version} ` +
+        `this project declares (${options.canonical.binPath}); .tsui documents by the native server\n`,
     );
   }
   const childOptions = {
@@ -683,7 +683,7 @@ export async function runOxlintLspMultiplexer(args, options: any = {}) {
   const index =
     options.index ??
     (await discoverProviderIndex(cwd, (message) =>
-      clientError.write(`oxlint (oxc-tsrx): ${message}\n`),
+      clientError.write(`oxlint (oxc-tsui): ${message}\n`),
     ));
   // A provider session resolves its own configuration from its working
   // directory: `.oxlintrc.json`, and through it the `jsPlugins` a project
@@ -699,7 +699,7 @@ export async function runOxlintLspMultiplexer(args, options: any = {}) {
       : childOptions;
   const providers = providerLspSessions(index, spawnProcess, providerOptions);
   // Only canonical Oxlint is pointed at the tsgolint proxy that resolves an
-  // ordinary file's `.tsrx` imports; the native server finds its own tsgolint.
+  // ordinary file's `.tsui` imports; the native server finds its own tsgolint.
   const canonical = spawnProcess(process.execPath, [canonicalBinary, ...args], {
     ...childOptions,
     env: withTsgolintProxy(childOptions.env, cwd, { perRoot: true }),

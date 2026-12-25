@@ -8,29 +8,29 @@ const vscode = require("vscode");
 
 /**
  * Several real VS Code sessions share this suite, selected by
- * `OXC_TSRX_SUITE_MODE`.
+ * `OXC_TSUI_SUITE_MODE`.
  *
- * - `compatibility` (default) is the long-standing proof: `oxc-tsrx setup` has
- *   run, the official extension finds `node_modules/.bin/oxlint`, and TSRX is
+ * - `compatibility` (default) is the long-standing proof: `oxc-tsui setup` has
+ *   run, the official extension finds `node_modules/.bin/oxlint`, and TSUI is
  *   served because this package owns the canonical `oxlint` bin name.
  * - `discovery` is the install-only proof: nothing but `npm install` ran, the
  *   whole of `node_modules/.bin` has been deleted, the compatibility facades
  *   `setup` writes are absent, and every tool name is shadowed on `PATH` by a
- *   decoy that records its own invocation. The TSRX language server can then
+ *   decoy that records its own invocation. The TSUI language server can then
  *   only exist because the provider block in the installed package's own
  *   `package.json` was discovered and its declared `lsp` bin was started.
  * - `patched-host` is `discovery` again with no `oxc.path.*` at all and a
  *   locally patched upstream Oxlint in the tree.
  * - `setup-value` and `setup-value-untrusted` are the pair that runs the
  *   artifact a consumer actually gets: a synthetic Vite+ owns
- *   `node_modules/.bin/oxlint`, `oxc-tsrx setup` wrote the relative
+ *   `node_modules/.bin/oxlint`, `oxc-tsui setup` wrote the relative
  *   `oxc.path.oxlint` value itself, and the runner wrote no `oxc.path.*` and no
  *   `oxc.useExecPath` of its own.
  * - `direct-dependency` is `setup-value` with the real official Oxlint package
  *   declared by the project in place of the synthetic Vite+. It proves the same
  *   things and one more: ordinary TypeScript is served by a live `--lsp` process
  *   of the project's own Oxlint, the exact version it pinned, not by this
- *   package's pinned copy (tsrx-org/oxc#69).
+ *   package's pinned copy (old report 69).
  *
  * The compatibility path still ships and its assertions are unchanged.
  */
@@ -75,17 +75,17 @@ const step = createStep("official-toolchain");
 
 async function assertOnlyTheOfficialExtension() {
   await step("use only the released official OXC extension", async () => {
-    assert.equal(vscode.extensions.getExtension("thejackshelton.oxc-tsrx-vscode"), undefined);
+    assert.equal(vscode.extensions.getExtension("thejackshelton.oxc-tsui-vscode"), undefined);
     const extension = vscode.extensions.getExtension("oxc.oxc-vscode");
     assert.ok(extension, "the released official OXC extension is not loaded");
-    assert.equal(extension.extensionPath, process.env.OXC_TSRX_EXPECTED_EXTENSION_PATH);
+    assert.equal(extension.extensionPath, process.env.OXC_TSUI_EXPECTED_EXTENSION_PATH);
   });
 }
 
 async function runCompatibility() {
   await assertOnlyTheOfficialExtension();
 
-  const ordinaryUri = vscode.Uri.file(process.env.OXC_TSRX_ORDINARY_EDITOR_FILE);
+  const ordinaryUri = vscode.Uri.file(process.env.OXC_TSUI_ORDINARY_EDITOR_FILE);
   const ordinary = await step("keep ordinary TypeScript on canonical Oxlint", async () => {
     const extension = vscode.extensions.getExtension("oxc.oxc-vscode");
     const document = await vscode.workspace.openTextDocument(ordinaryUri);
@@ -99,50 +99,50 @@ async function runCompatibility() {
         ),
       "canonical ordinary-file diagnostic",
     );
-    assert.equal(diagnostics.some((item) => item.source === "oxlint-tsrx"), false);
+    assert.equal(diagnostics.some((item) => item.source === "oxlint-tsui"), false);
     return document;
   });
   assert.equal(ordinary.languageId, "typescript");
 
-  const tsrxUri = vscode.Uri.file(process.env.OXC_TSRX_EDITOR_FILE);
-  const tsrx = await step("publish native diagnostics for TSRX", async () => {
-    const document = await vscode.workspace.openTextDocument(tsrxUri);
+  const tsuiUri = vscode.Uri.file(process.env.OXC_TSUI_EDITOR_FILE);
+  const tsui = await step("publish native diagnostics for TSUI", async () => {
+    const document = await vscode.workspace.openTextDocument(tsuiUri);
     await vscode.window.showTextDocument(document);
     const diagnostics = await waitFor(
-      () => vscode.languages.getDiagnostics(tsrxUri),
+      () => vscode.languages.getDiagnostics(tsuiUri),
       (items) =>
         items.some(
           (item) =>
-            item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+            item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
         ) &&
         items.some(
           (item) =>
-            item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-debugger"),
+            item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-debugger"),
         ),
-      "native TSRX diagnostics",
+      "native TSUI diagnostics",
     );
     assert.equal(diagnostics.some((item) => item.source === "oxc"), false);
     return document;
   });
 
-  await step("refresh TSRX diagnostics for an unsaved edit", async () => {
+  await step("refresh TSUI diagnostics for an unsaved edit", async () => {
     const diagnostic = vscode.languages
-      .getDiagnostics(tsrxUri)
+      .getDiagnostics(tsuiUri)
       .find(
         (item) =>
-          item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+          item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
       );
     assert.ok(diagnostic);
     const originalLine = diagnostic.range.start.line;
     const edit = new vscode.WorkspaceEdit();
-    edit.insert(tsrxUri, new vscode.Position(0, 0), "// unsaved editor change\n");
+    edit.insert(tsuiUri, new vscode.Position(0, 0), "// unsaved editor change\n");
     assert.equal(await vscode.workspace.applyEdit(edit), true);
     await waitFor(
-      () => vscode.languages.getDiagnostics(tsrxUri),
+      () => vscode.languages.getDiagnostics(tsuiUri),
       (items) =>
         items.some(
           (item) =>
-            item.source === "oxlint-tsrx" &&
+            item.source === "oxlint-tsui" &&
             diagnosticCode(item).includes("no-var") &&
             item.range.start.line === originalLine + 1,
         ),
@@ -150,69 +150,69 @@ async function runCompatibility() {
     );
   });
 
-  await step("format TSRX through the dynamically registered provider", async () => {
+  await step("format TSUI through the dynamically registered provider", async () => {
     const edits = await waitFor(
       () =>
         vscode.commands.executeCommand(
           "vscode.executeFormatDocumentProvider",
-          tsrxUri,
+          tsuiUri,
           { tabSize: 2, insertSpaces: true },
         ),
       (items) => Array.isArray(items) && items.length > 0,
-      "TSRX formatting edits",
+      "TSUI formatting edits",
     );
     const workspaceEdit = new vscode.WorkspaceEdit();
-    workspaceEdit.set(tsrxUri, edits);
+    workspaceEdit.set(tsuiUri, edits);
     assert.equal(await vscode.workspace.applyEdit(workspaceEdit), true);
     await waitFor(
-      () => tsrx.getText(),
+      () => tsui.getText(),
       (text) =>
         text.includes("export function View() @{") &&
         text.includes("var count = 0;") &&
         text.includes("<button>{count}</button>;"),
-      "formatted authored TSRX",
+      "formatted authored TSUI",
     );
   });
 
-  await step("apply a native TSRX quick fix", async () => {
+  await step("apply a native TSUI quick fix", async () => {
     const diagnostics = await waitFor(
-      () => vscode.languages.getDiagnostics(tsrxUri),
+      () => vscode.languages.getDiagnostics(tsuiUri),
       (items) =>
         items.find(
           (item) =>
-            item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+            item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
       ),
       "no-var diagnostic after formatting",
     );
     const diagnostic = diagnostics.find(
       (item) =>
-        item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+        item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
     );
     assert.ok(diagnostic);
     const actions = await vscode.commands.executeCommand(
       "vscode.executeCodeActionProvider",
-      tsrxUri,
+      tsuiUri,
       diagnostic.range,
       "quickfix",
     );
     const action = actions.find((candidate) => /no-var/u.test(candidate.title));
-    assert.ok(action?.edit, "the native TSRX server returned no no-var quick fix");
+    assert.ok(action?.edit, "the native TSUI server returned no no-var quick fix");
     assert.equal(await vscode.workspace.applyEdit(action.edit), true);
     await waitFor(
-      () => tsrx.getText(),
+      () => tsui.getText(),
       (text) => !text.includes("var count"),
       "applied no-var quick fix",
     );
     await waitFor(
-      () => vscode.languages.getDiagnostics(tsrxUri),
+      () => vscode.languages.getDiagnostics(tsuiUri),
       (items) =>
         !items.some(
           (item) =>
-            item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+            item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
         ),
       "updated diagnostics after quick fix",
     );
-    assert.equal(await tsrx.save(), true);
+    assert.equal(await tsui.save(), true);
   });
 }
 
@@ -271,7 +271,7 @@ function pathVariants(target) {
  * name, no state written by any setup command.
  */
 function declaredLanguageServer(root) {
-  const packageRoot = nodePath.join(root, "node_modules", "@tsrx/oxc");
+  const packageRoot = nodePath.join(root, "node_modules", "@markless/oxc");
   const manifest = JSON.parse(
     readFileSync(nodePath.join(packageRoot, "package.json"), "utf8"),
   );
@@ -279,9 +279,9 @@ function declaredLanguageServer(root) {
   assert.ok(provider, "the installed package declares no oxc.provider block");
   assert.equal(provider.protocol, 1);
   const language = (provider.languages ?? []).find((candidate) =>
-    (candidate.extensions ?? []).includes(".tsrx"),
+    (candidate.extensions ?? []).includes(".tsui"),
   );
-  assert.ok(language, "no declared language claims .tsrx");
+  assert.ok(language, "no declared language claims .tsui");
   const binName = language.capabilities?.lsp?.bin;
   assert.equal(typeof binName, "string");
   const declared = manifest.bin?.[binName];
@@ -367,9 +367,9 @@ function assertNoLookupPaths({ table, root, decoyDirectory, decoyMarker }) {
  * The install-only path: an ordinary install and nothing else.
  *
  * The workspace has no `node_modules/.bin` at all, none of the compatibility
- * facades `oxc-tsrx setup` writes, and a `PATH` whose first entry shadows every
+ * facades `oxc-tsui setup` writes, and a `PATH` whose first entry shadows every
  * tool name with a decoy that records being run. If any of those had been the
- * route to the TSRX language server there would be no server; the server that
+ * route to the TSUI language server there would be no server; the server that
  * does exist is the one the provider block declares.
  */
 /**
@@ -385,22 +385,22 @@ function assertNoLookupPaths({ table, root, decoyDirectory, decoyMarker }) {
  */
 function expectedHost(root, mode) {
   if (mode === "patched-host") {
-    const declared = process.env.OXC_TSRX_EXPECTED_HOST_BIN;
+    const declared = process.env.OXC_TSUI_EXPECTED_HOST_BIN;
     assert.equal(typeof declared, "string");
     return {
       bin: declared,
-      forbidden: nodePath.join(root, "node_modules", "@tsrx/oxc", "bin", "oxlint"),
+      forbidden: nodePath.join(root, "node_modules", "@markless/oxc", "bin", "oxlint"),
     };
   }
   return {
-    bin: nodePath.join(root, "node_modules", "@tsrx/oxc", "bin", "oxlint"),
+    bin: nodePath.join(root, "node_modules", "@markless/oxc", "bin", "oxlint"),
     forbidden: null,
   };
 }
 
 /**
  * The `oxlint` package this workspace resolves is upstream's host, not a facade
- * `oxc-tsrx setup` wrote and not a provider. Checked from the package itself.
+ * `oxc-tsui setup` wrote and not a provider. Checked from the package itself.
  */
 function assertUpstreamHostPackage(root) {
   const hostRoot = nodePath.join(root, "node_modules", "oxlint");
@@ -415,12 +415,12 @@ function assertUpstreamHostPackage(root) {
   const bin = nodePath.resolve(hostRoot, manifest.bin.oxlint);
   assert.ok(existsSync(bin), `${bin} is not installed`);
   assert.equal(
-    /tsrx/iu.test(readFileSync(bin, "utf8")),
+    /tsui/iu.test(readFileSync(bin, "utf8")),
     false,
     "the host's own entry point names this repository's toolchain",
   );
   assert.equal(
-    /tsrx/iu.test(JSON.stringify(manifest)),
+    /tsui/iu.test(JSON.stringify(manifest)),
     false,
     "the host's manifest names this repository's toolchain",
   );
@@ -428,9 +428,9 @@ function assertUpstreamHostPackage(root) {
 }
 
 async function runDiscovery(mode = "discovery") {
-  const root = process.env.OXC_TSRX_DISCOVERY_ROOT;
-  const decoyDirectory = process.env.OXC_TSRX_PATH_DECOY_DIR;
-  const decoyMarker = process.env.OXC_TSRX_PATH_DECOY_MARKER;
+  const root = process.env.OXC_TSUI_DISCOVERY_ROOT;
+  const decoyDirectory = process.env.OXC_TSUI_PATH_DECOY_DIR;
+  const decoyMarker = process.env.OXC_TSUI_PATH_DECOY_MARKER;
   assert.equal(typeof root, "string");
   assert.equal(typeof decoyDirectory, "string");
   assert.equal(typeof decoyMarker, "string");
@@ -453,7 +453,7 @@ async function runDiscovery(mode = "discovery") {
       assert.equal(
         existsSync(nodePath.join(root, "node_modules", facade)),
         false,
-        `${facade} is present, so oxc-tsrx setup ran in the discovery workspace`,
+        `${facade} is present, so oxc-tsui setup ran in the discovery workspace`,
       );
     }
     const manifest = JSON.parse(
@@ -463,7 +463,7 @@ async function runDiscovery(mode = "discovery") {
     // this assertion pinned to a version nobody installs any more.
     assert.deepEqual(
       manifest.dependencies,
-      JSON.parse(process.env.OXC_TSRX_EXPECTED_DEPENDENCIES),
+      JSON.parse(process.env.OXC_TSUI_EXPECTED_DEPENDENCIES),
     );
     assert.equal(manifest.scripts, undefined);
     const search = (process.env.PATH ?? "").split(nodePath.delimiter);
@@ -473,7 +473,7 @@ async function runDiscovery(mode = "discovery") {
       "the decoy directory must shadow every tool name first on PATH",
     );
     assert.equal(search.includes(nodePath.join(root, "node_modules", ".bin")), false);
-    for (const name of ["oxlint", "oxfmt", "oxc-tsrx", "oxc-tsrx-lsp"]) {
+    for (const name of ["oxlint", "oxfmt", "oxc-tsui", "oxc-tsui-lsp"]) {
       assert.ok(
         existsSync(nodePath.join(decoyDirectory, name)),
         `${name} is not shadowed on PATH`,
@@ -520,7 +520,7 @@ async function runDiscovery(mode = "discovery") {
     async () => declaredLanguageServer(root),
   );
 
-  const ordinaryUri = vscode.Uri.file(process.env.OXC_TSRX_ORDINARY_EDITOR_FILE);
+  const ordinaryUri = vscode.Uri.file(process.env.OXC_TSUI_ORDINARY_EDITOR_FILE);
   await step("keep ordinary TypeScript on canonical Oxlint", async () => {
     const extension = vscode.extensions.getExtension("oxc.oxc-vscode");
     const document = await vscode.workspace.openTextDocument(ordinaryUri);
@@ -536,27 +536,27 @@ async function runDiscovery(mode = "discovery") {
       "canonical ordinary-file diagnostic",
       30000,
     );
-    assert.equal(diagnostics.some((item) => item.source === "oxlint-tsrx"), false);
+    assert.equal(diagnostics.some((item) => item.source === "oxlint-tsui"), false);
   });
 
-  const tsrxUri = vscode.Uri.file(process.env.OXC_TSRX_EDITOR_FILE);
-  const tsrx = await step(
-    "publish native TSRX diagnostics through the discovered provider",
+  const tsuiUri = vscode.Uri.file(process.env.OXC_TSUI_EDITOR_FILE);
+  const tsui = await step(
+    "publish native TSUI diagnostics through the discovered provider",
     async () => {
-      const document = await vscode.workspace.openTextDocument(tsrxUri);
+      const document = await vscode.workspace.openTextDocument(tsuiUri);
       await vscode.window.showTextDocument(document);
       const diagnostics = await waitFor(
-        () => vscode.languages.getDiagnostics(tsrxUri),
+        () => vscode.languages.getDiagnostics(tsuiUri),
         (items) =>
           items.some(
             (item) =>
-              item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+              item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
           ) &&
           items.some(
             (item) =>
-              item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-debugger"),
+              item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-debugger"),
           ),
-        "native TSRX diagnostics from the discovered provider",
+        "native TSUI diagnostics from the discovered provider",
         30000,
       );
       assert.equal(diagnostics.some((item) => item.source === "oxc"), false);
@@ -577,7 +577,7 @@ async function runDiscovery(mode = "discovery") {
     );
 
     // With a patched upstream host, nothing in this repository may take part in
-    // locating or starting anything. The only TSRX process on the machine must
+    // locating or starting anything. The only TSUI process on the machine must
     // be the provider's own declared language server.
     if (host.forbidden !== null) {
       for (const candidate of pathVariants(host.forbidden)) {
@@ -596,17 +596,17 @@ async function runDiscovery(mode = "discovery") {
 
   await step("answer a real request from the discovered language server", async () => {
     const diagnostic = vscode.languages
-      .getDiagnostics(tsrxUri)
+      .getDiagnostics(tsuiUri)
       .find(
         (item) =>
-          item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+          item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
       );
     assert.ok(diagnostic);
     const actions = await waitFor(
       () =>
         vscode.commands.executeCommand(
           "vscode.executeCodeActionProvider",
-          tsrxUri,
+          tsuiUri,
           diagnostic.range,
           "quickfix",
         ),
@@ -618,16 +618,16 @@ async function runDiscovery(mode = "discovery") {
     assert.ok(action?.edit, "the discovered language server returned no no-var quick fix");
     assert.equal(await vscode.workspace.applyEdit(action.edit), true);
     await waitFor(
-      () => tsrx.getText(),
+      () => tsui.getText(),
       (text) => !text.includes("var count"),
       "applied no-var quick fix",
     );
     await waitFor(
-      () => vscode.languages.getDiagnostics(tsrxUri),
+      () => vscode.languages.getDiagnostics(tsuiUri),
       (items) =>
         !items.some(
           (item) =>
-            item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+            item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
         ),
       "updated diagnostics after the quick fix",
     );
@@ -635,12 +635,12 @@ async function runDiscovery(mode = "discovery") {
 }
 
 /**
- * The value `oxc-tsrx setup` writes, read straight off disk. Nothing in this
+ * The value `oxc-tsui setup` writes, read straight off disk. Nothing in this
  * lane may write `oxc.path.*`, so this is the artifact under test rather than a
  * fixture, and the assertions here describe it before anything is asked of it.
  */
 function settingsUnderTest(root) {
-  const expected = process.env.OXC_TSRX_EXPECTED_EDITOR_VALUE;
+  const expected = process.env.OXC_TSUI_EXPECTED_EDITOR_VALUE;
   assert.equal(typeof expected, "string");
   const settings = JSON.parse(
     readFileSync(nodePath.join(root, ".vscode", "settings.json"), "utf8"),
@@ -676,7 +676,7 @@ function settingsUnderTest(root) {
  * runner.
  */
 function assertLinterShimIsNotOurs(root) {
-  const provider = realpathSync(nodePath.join(root, "node_modules", "@tsrx/oxc"));
+  const provider = realpathSync(nodePath.join(root, "node_modules", "@markless/oxc"));
   const shim = nodePath.join(root, "node_modules", ".bin", "oxlint");
   assert.ok(existsSync(shim), "the collider did not take node_modules/.bin/oxlint");
   const info = lstatSync(shim);
@@ -688,7 +688,7 @@ function assertLinterShimIsNotOurs(root) {
   );
   if (info.isFile() && !info.isSymbolicLink()) {
     assert.equal(
-      /@tsrx[\\/]oxc[\\/]bin[\\/]oxlint/u.test(readFileSync(shim, "utf8")),
+      /@tsui[\\/]oxc[\\/]bin[\\/]oxlint/u.test(readFileSync(shim, "utf8")),
       false,
       "node_modules/.bin/oxlint is a text shim naming this package, so auto-detection would have found us anyway",
     );
@@ -708,19 +708,19 @@ function assertLinterShimIsNotOurs(root) {
  *
  * `setup-value` is the proof. The window is trusted, the extension sees the
  * relative value, and everything below is served by the file that value names:
- * ordinary TypeScript still on canonical Oxlint, native `.tsrx` diagnostics, a
+ * ordinary TypeScript still on canonical Oxlint, native `.tsui` diagnostics, a
  * live process started from the configured path, the dynamically registered
  * formatter, and a quick fix.
  */
 async function runSetupValue(mode) {
-  const root = process.env.OXC_TSRX_SETUP_VALUE_ROOT;
+  const root = process.env.OXC_TSUI_SETUP_VALUE_ROOT;
   assert.equal(typeof root, "string");
   const setupStep = createStep(mode);
 
   await assertOnlyTheOfficialExtension();
   const { expected } = settingsUnderTest(root);
   const configuredPath = nodePath.join(root, expected);
-  const ordinaryUri = vscode.Uri.file(process.env.OXC_TSRX_ORDINARY_EDITOR_FILE);
+  const ordinaryUri = vscode.Uri.file(process.env.OXC_TSUI_ORDINARY_EDITOR_FILE);
 
   // The released extension activates on `onLanguage:typescript`, so nothing it
   // does can be observed until an ordinary TypeScript file is open.
@@ -756,20 +756,20 @@ async function runSetupValue(mode) {
     // The negative control for the trusted lane, run on the same workspace, the
     // same install and the same collider. With the key dropped the extension
     // falls back to its own lookup, that lookup finds the collider, and no
-    // `.tsrx` diagnostic ever arrives. The trusted lane below gets them in
+    // `.tsui` diagnostic ever arrives. The trusted lane below gets them in
     // under a second, so a green pair says the key is what carries the wiring
     // rather than something else in the tree.
-    await setupStep("publish no TSRX diagnostics while the key is dropped", async () => {
-      const tsrxUri = vscode.Uri.file(process.env.OXC_TSRX_EDITOR_FILE);
-      const document = await vscode.workspace.openTextDocument(tsrxUri);
+    await setupStep("publish no TSUI diagnostics while the key is dropped", async () => {
+      const tsuiUri = vscode.Uri.file(process.env.OXC_TSUI_EDITOR_FILE);
+      const document = await vscode.workspace.openTextDocument(tsuiUri);
       await vscode.window.showTextDocument(document);
       const deadline = Date.now() + 15000;
       while (Date.now() < deadline) {
-        const diagnostics = vscode.languages.getDiagnostics(tsrxUri);
+        const diagnostics = vscode.languages.getDiagnostics(tsuiUri);
         assert.equal(
-          diagnostics.some((item) => item.source === "oxlint-tsrx"),
+          diagnostics.some((item) => item.source === "oxlint-tsui"),
           false,
-          `a dropped oxc.path.oxlint still produced TSRX diagnostics: ${JSON.stringify(diagnostics)}`,
+          `a dropped oxc.path.oxlint still produced TSUI diagnostics: ${JSON.stringify(diagnostics)}`,
         );
         await new Promise((settle) => setTimeout(settle, 250));
       }
@@ -806,12 +806,12 @@ async function runSetupValue(mode) {
       "canonical ordinary-file diagnostic",
       30000,
     );
-    assert.equal(diagnostics.some((item) => item.source === "oxlint-tsrx"), false);
+    assert.equal(diagnostics.some((item) => item.source === "oxlint-tsui"), false);
   });
 
   if (mode === "direct-dependency") {
     await setupStep("serve ordinary files through the project's own official Oxlint", async () => {
-      const official = process.env.OXC_TSRX_EXPECTED_OFFICIAL_OXLINT;
+      const official = process.env.OXC_TSUI_EXPECTED_OFFICIAL_OXLINT;
       assert.equal(typeof official, "string");
       const candidates = pathVariants(official);
       const table = await waitFor(
@@ -847,22 +847,22 @@ async function runSetupValue(mode) {
     });
   }
 
-  const tsrxUri = vscode.Uri.file(process.env.OXC_TSRX_EDITOR_FILE);
-  const tsrx = await setupStep("publish native TSRX diagnostics", async () => {
-    const document = await vscode.workspace.openTextDocument(tsrxUri);
+  const tsuiUri = vscode.Uri.file(process.env.OXC_TSUI_EDITOR_FILE);
+  const tsui = await setupStep("publish native TSUI diagnostics", async () => {
+    const document = await vscode.workspace.openTextDocument(tsuiUri);
     await vscode.window.showTextDocument(document);
     const diagnostics = await waitFor(
-      () => vscode.languages.getDiagnostics(tsrxUri),
+      () => vscode.languages.getDiagnostics(tsuiUri),
       (items) =>
         items.some(
           (item) =>
-            item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+            item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
         ) &&
         items.some(
           (item) =>
-            item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-debugger"),
+            item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-debugger"),
         ),
-      "native TSRX diagnostics from the configured linter",
+      "native TSUI diagnostics from the configured linter",
       30000,
     );
     assert.equal(diagnostics.some((item) => item.source === "oxc"), false);
@@ -871,7 +871,7 @@ async function runSetupValue(mode) {
 
   await setupStep("spawn the configured path itself, with no exec-path help", async () => {
     // The value is relative, `oxc.useExecPath` is absent, and the extension's
-    // own loader rule calls a path ending `@tsrx/oxc/bin/oxlint` native, so this
+    // own loader rule calls a path ending `@markless/oxc/bin/oxlint` native, so this
     // is the file being executed directly rather than handed to a Node.
     const candidates = pathVariants(configuredPath);
     const table = await waitFor(
@@ -893,51 +893,51 @@ async function runSetupValue(mode) {
     process.stdout.write(`[${mode}] the editor spawned ${host.command}\n`);
   });
 
-  await setupStep("format TSRX through the dynamically registered provider", async () => {
+  await setupStep("format TSUI through the dynamically registered provider", async () => {
     const edits = await waitFor(
       () =>
         vscode.commands.executeCommand(
           "vscode.executeFormatDocumentProvider",
-          tsrxUri,
+          tsuiUri,
           { tabSize: 2, insertSpaces: true },
         ),
       (items) => Array.isArray(items) && items.length > 0,
-      "TSRX formatting edits",
+      "TSUI formatting edits",
       30000,
     );
     const workspaceEdit = new vscode.WorkspaceEdit();
-    workspaceEdit.set(tsrxUri, edits);
+    workspaceEdit.set(tsuiUri, edits);
     assert.equal(await vscode.workspace.applyEdit(workspaceEdit), true);
     await waitFor(
-      () => tsrx.getText(),
+      () => tsui.getText(),
       (text) =>
         text.includes("export function View() @{") &&
         text.includes("var count = 0;") &&
         text.includes("<button>{count}</button>;"),
-      "formatted authored TSRX",
+      "formatted authored TSUI",
     );
   });
 
-  await setupStep("apply a native TSRX quick fix", async () => {
+  await setupStep("apply a native TSUI quick fix", async () => {
     const diagnostic = (
       await waitFor(
-        () => vscode.languages.getDiagnostics(tsrxUri),
+        () => vscode.languages.getDiagnostics(tsuiUri),
         (items) =>
           items.some(
             (item) =>
-              item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+              item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
           ),
         "no-var diagnostic after formatting",
         30000,
       )
     ).find(
-      (item) => item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+      (item) => item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
     );
     const actions = await waitFor(
       () =>
         vscode.commands.executeCommand(
           "vscode.executeCodeActionProvider",
-          tsrxUri,
+          tsuiUri,
           diagnostic.range,
           "quickfix",
         ),
@@ -949,16 +949,16 @@ async function runSetupValue(mode) {
     assert.ok(action?.edit, "the configured language server returned no no-var quick fix");
     assert.equal(await vscode.workspace.applyEdit(action.edit), true);
     await waitFor(
-      () => tsrx.getText(),
+      () => tsui.getText(),
       (text) => !text.includes("var count"),
       "applied no-var quick fix",
     );
     await waitFor(
-      () => vscode.languages.getDiagnostics(tsrxUri),
+      () => vscode.languages.getDiagnostics(tsuiUri),
       (items) =>
         !items.some(
           (item) =>
-            item.source === "oxlint-tsrx" && diagnosticCode(item).includes("no-var"),
+            item.source === "oxlint-tsui" && diagnosticCode(item).includes("no-var"),
         ),
       "updated diagnostics after the quick fix",
     );
@@ -966,7 +966,7 @@ async function runSetupValue(mode) {
 }
 
 async function run() {
-  const mode = process.env.OXC_TSRX_SUITE_MODE ?? "compatibility";
+  const mode = process.env.OXC_TSUI_SUITE_MODE ?? "compatibility";
   if (mode === "discovery" || mode === "patched-host") return runDiscovery(mode);
   if (mode === "setup-value" || mode === "setup-value-untrusted" || mode === "direct-dependency") {
     return runSetupValue(mode);

@@ -1,4 +1,4 @@
-export interface OxcTsrxCommandInvocation {
+export interface OxcTsuiCommandInvocation {
   readonly file: string;
   readonly args: string[];
   readonly windowsVerbatimArguments: boolean;
@@ -10,7 +10,7 @@ export declare function resolveCommandInvocation(
   file: string,
   args?: readonly string[],
   platform?: NodeJS.Platform,
-): OxcTsrxCommandInvocation;
+): OxcTsuiCommandInvocation;
 
 export declare function spawnCommand(
   file: string,

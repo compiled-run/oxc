@@ -1,8 +1,8 @@
-export interface OxcTsrxToolchain {
-  readonly name: "@tsrx/oxc";
-  readonly language: "tsrx";
-  readonly extensions: readonly [".tsrx"];
+export interface OxcTsuiToolchain {
+  readonly name: "@markless/oxc";
+  readonly language: "tsui";
+  readonly extensions: readonly [".tsui"];
   readonly capabilities: readonly ["parser", "lint", "format", "languageServer"];
 }
 
-export declare const toolchain: Readonly<OxcTsrxToolchain>;
+export declare const toolchain: Readonly<OxcTsuiToolchain>;

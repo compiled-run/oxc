@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 import { build } from "rolldown";
 
 export async function transpileCts(source) {
-  const directory = await mkdtemp(join(tmpdir(), "oxc-tsrx-test-cts-"));
+  const directory = await mkdtemp(join(tmpdir(), "oxc-tsui-test-cts-"));
   const modulePath = join(directory, `${basename(source, ".cts")}.cjs`);
   try {
     await build({

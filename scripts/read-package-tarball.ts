@@ -114,7 +114,7 @@ function readTarEntries(archive) {
  * The manifest and the packed contents of one npm tarball.
  *
  * Paths are keyed relative to the package root, which is how a `files` entry
- * and an `oxcTsrx.binaries` entry are both written, so the gate never has to
+ * and an `oxcTsui.binaries` entry are both written, so the gate never has to
  * reason about npm's `package/` prefix.
  */
 export async function readPackageTarball(tarballPath) {

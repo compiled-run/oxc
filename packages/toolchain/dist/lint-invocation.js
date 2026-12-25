@@ -153,12 +153,12 @@ function planCanonicalOxlintComposition(args) {
 	if (!invocation.known || invocation.delegateOnly || invocation.positionals.length === 0) return null;
 	const removed = /* @__PURE__ */ new Set();
 	let ordinaryFiles = 0;
-	let tsrxFiles = 0;
-	for (let offset = 0; offset < invocation.positionals.length; offset += 1) if (invocation.positionals[offset].split("?")[0].endsWith(".tsrx")) {
-		tsrxFiles += 1;
+	let tsuiFiles = 0;
+	for (let offset = 0; offset < invocation.positionals.length; offset += 1) if (invocation.positionals[offset].split("?")[0].endsWith(".tsui")) {
+		tsuiFiles += 1;
 		removed.add(invocation.positionalIndices[offset]);
 	} else ordinaryFiles += 1;
-	if (ordinaryFiles === 0 || tsrxFiles === 0) return null;
+	if (ordinaryFiles === 0 || tsuiFiles === 0) return null;
 	let positionalOnly = false;
 	for (const argument of args) {
 		if (argument === "--") {
@@ -172,7 +172,7 @@ function planCanonicalOxlintComposition(args) {
 	return {
 		args: withOxlintOutputFormat(args.filter((_, index) => !removed.has(index)), "json"),
 		ordinaryFiles,
-		tsrxFiles
+		tsuiFiles
 	};
 }
 const VITE_CONFIG_FILES = [
@@ -225,7 +225,7 @@ function canRunCanonicalOxlint(args, cwd = process.cwd()) {
 	if (invocation.delegateOnly) return true;
 	if (!invocation.known || invocation.positionals.length === 0) return false;
 	return invocation.positionals.every((argument) => {
-		if (argument.split("?")[0].endsWith(".tsrx")) return false;
+		if (argument.split("?")[0].endsWith(".tsui")) return false;
 		try {
 			return statSync(resolve(cwd, argument)).isFile();
 		} catch {

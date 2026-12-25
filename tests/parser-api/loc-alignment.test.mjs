@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseModule } from "../../packages/tsrx-core-compat/dist/index.js";
+import { parseModule } from "../../packages/tsui-core-compat/dist/index.js";
 
-// tsrx-org/oxc#92: a multiline spread attribute must not shift the line/column
+// old report 92: a multiline spread attribute must not shift the line/column
 // locations the compat parser reports. Locations are derived from offsets, so
 // every node's `loc` has to agree with an independent line table built from
 // the source text. The reporter's expected values are pinned verbatim, and the
@@ -67,7 +67,7 @@ test("a multiline spread attribute keeps the spread argument on its own line", (
     props
   } />
 }`;
-  const ast = assertLocationsAlign(source, "demo.tsrx");
+  const ast = assertLocationsAlign(source, "demo.tsui");
   const attribute = ast.body[0].body.render.openingElement.attributes[0];
   assert.equal(attribute.type, "JSXSpreadAttribute");
   assert.deepEqual(
@@ -86,7 +86,7 @@ test("attributes after a multiline spread stay inside the source's line count", 
     props
   } id={props} />
 }`;
-  const ast = assertLocationsAlign(source, "demo.tsrx");
+  const ast = assertLocationsAlign(source, "demo.tsui");
   const [spread, id] = ast.body[0].body.render.openingElement.attributes;
   assert.equal(spread.type, "JSXSpreadAttribute");
   assert.equal(id.type, "JSXAttribute");
@@ -95,7 +95,7 @@ test("attributes after a multiline spread stay inside the source's line count", 
 });
 
 test("multiline spread locations align for CRLF sources, nested elements, and TSX lanes", () => {
-  const tsrx = [
+  const tsui = [
     "function Demo(props) @{",
     "  <section {...",
     "    props.section",
@@ -106,8 +106,8 @@ test("multiline spread locations align for CRLF sources, nested elements, and TS
     "  </section>",
     "}",
   ];
-  assertLocationsAlign(`${tsrx.join("\r\n")}\r\n`, "demo.tsrx");
-  assertLocationsAlign(`${tsrx.join("\n")}\n`, "demo.tsrx");
+  assertLocationsAlign(`${tsui.join("\r\n")}\r\n`, "demo.tsui");
+  assertLocationsAlign(`${tsui.join("\n")}\n`, "demo.tsui");
   assertLocationsAlign(
     "function Demo(props) {\n  return <div {...\n    props\n  } id={props} />;\n}\n",
     "demo.tsx",

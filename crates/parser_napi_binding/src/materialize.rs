@@ -11,7 +11,7 @@ use oxc_adapter::parser::{
     OrdinaryNameKind, OrdinarySpan, OrdinaryStaticExport, OrdinaryStaticExportEntry,
     OrdinaryStaticImport, OrdinaryStaticImportEntry, OrdinaryValueSpan,
 };
-use tsrx_tape_schema::{
+use tsui_tape_schema::{
     CommentTable, DiagnosticSeverity, DiagnosticTable, ExportExportNameKind, ExportImportNameKind,
     ExportLocalNameKind, FlatTape, ImportNameKind, ListRange, ModuleNameRecord, ModuleTable,
     OptionalStringRange, OptionalValueSpanRecord, OwnedPackedTextStorage, PackedTextRef,
@@ -20,11 +20,11 @@ use tsrx_tape_schema::{
 };
 
 fn invariant(message: impl Into<String>) -> napi::Error {
-    napi::Error::from_reason(format!("ERR_TSRX_INVALID_ARGUMENT: {}", message.into()))
+    napi::Error::from_reason(format!("ERR_TSUI_INVALID_ARGUMENT: {}", message.into()))
 }
 
 fn resource_exhausted(message: impl Into<String>) -> napi::Error {
-    napi::Error::from_reason(format!("ERR_TSRX_RESOURCE_EXHAUSTED: {}", message.into()))
+    napi::Error::from_reason(format!("ERR_TSUI_RESOURCE_EXHAUSTED: {}", message.into()))
 }
 
 fn array_length(length: usize) -> napi::Result<u32> {
@@ -310,19 +310,19 @@ pub(super) fn materialize_ordinary_diagnostics(
     output.into_unknown(env)
 }
 
-fn transfer_error(error: tsrx_tape_schema::TapeBuildError) -> napi::Error {
+fn transfer_error(error: tsui_tape_schema::TapeBuildError) -> napi::Error {
     match error {
-        tsrx_tape_schema::TapeBuildError::CapacityOverflow => {
+        tsui_tape_schema::TapeBuildError::CapacityOverflow => {
             resource_exhausted("Program transfer exceeds its bounded capacity")
         }
-        tsrx_tape_schema::TapeBuildError::InvalidRecordIndex => {
+        tsui_tape_schema::TapeBuildError::InvalidRecordIndex => {
             invariant("Program transfer contains an invalid tape record")
         }
     }
 }
 
 fn transfer_string(
-    output: Result<String, tsrx_tape_schema::TapeBuildError>,
+    output: Result<String, tsui_tape_schema::TapeBuildError>,
 ) -> napi::Result<String> {
     output.map_err(transfer_error)
 }
@@ -340,7 +340,7 @@ pub struct NativeProgramTransfer {
 pub(super) fn program_transfer_engine_binary(
     tape: FlatTape,
 ) -> napi::Result<NativeProgramTransfer> {
-    tape.program_transfer_tsrx_core_compat_binary_owned()
+    tape.program_transfer_tsui_core_compat_binary_owned()
         .map(|ProgramBinaryTransfer { metadata, words }| NativeProgramTransfer {
             metadata,
             words: words.into(),

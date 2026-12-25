@@ -1,4 +1,4 @@
-//! Node-API 8 boundary for the canonical OXC-for-TSRX parser.
+//! Node-API 8 boundary for the canonical OXC-for-TSUI parser.
 
 mod materialize;
 
@@ -20,19 +20,19 @@ use napi::{
 use napi_derive::napi;
 use oxc_adapter::parser::{OrdinaryParseRequest, OrdinaryParseResult, parse_ordinary};
 #[cfg(feature = "stage4-observer")]
-use tsrx_parser_engine::{
-    Stage4WorkCounters, parse_tsrx_utf16_with_options_for_compat_transfer_observed,
-    parse_tsrx_utf16_with_options_observed, parse_tsrx_with_options_for_compat_transfer_observed,
-    parse_tsrx_with_options_for_transfer_observed,
+use tsui_parser_engine::{
+    Stage4WorkCounters, parse_tsui_utf16_with_options_for_compat_transfer_observed,
+    parse_tsui_utf16_with_options_observed, parse_tsui_with_options_for_compat_transfer_observed,
+    parse_tsui_with_options_for_transfer_observed,
 };
-use tsrx_parser_engine::{
-    TsrxParseError, TsrxParseOptions, TsrxParseRecovery, TsrxParseRequest, TsrxParseResult,
-    TsrxUtf16ParseRequest,
+use tsui_parser_engine::{
+    TsuiParseError, TsuiParseOptions, TsuiParseRecovery, TsuiParseRequest, TsuiParseResult,
+    TsuiUtf16ParseRequest,
 };
 #[cfg(not(feature = "stage4-observer"))]
-use tsrx_parser_engine::{
-    parse_tsrx_utf16_with_options, parse_tsrx_utf16_with_options_for_compat_transfer,
-    parse_tsrx_with_options_for_compat_transfer, parse_tsrx_with_options_for_transfer,
+use tsui_parser_engine::{
+    parse_tsui_utf16_with_options, parse_tsui_utf16_with_options_for_compat_transfer,
+    parse_tsui_with_options_for_compat_transfer, parse_tsui_with_options_for_transfer,
 };
 
 // mimalloc is a C library, so building it for a musl target needs a musl cross
@@ -53,8 +53,8 @@ const ROUTE_JAVASCRIPT_REACT: u8 = 2;
 const ROUTE_TYPESCRIPT: u8 = 3;
 const ROUTE_TYPESCRIPT_REACT: u8 = 4;
 const ROUTE_TYPESCRIPT_DEFINITION: u8 = 5;
-const ROUTE_TSRX: u8 = 6;
-const ROUTE_TSRX_CORE_COMPAT: u8 = 7;
+const ROUTE_TSUI: u8 = 6;
+const ROUTE_TSUI_CORE_COMPAT: u8 = 7;
 
 #[cfg(feature = "stage4-observer")]
 const EMPTY_SHA256: &str = "0000000000000000000000000000000000000000000000000000000000000000";
@@ -62,17 +62,17 @@ const EMPTY_SHA256: &str = "0000000000000000000000000000000000000000000000000000
 const JS_MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 
 #[cfg(feature = "stage4-observer")]
-static TSRX_SCANS: AtomicU64 = AtomicU64::new(0);
+static TSUI_SCANS: AtomicU64 = AtomicU64::new(0);
 #[cfg(feature = "stage4-observer")]
-static TSRX_COPIED_BYTES: AtomicU64 = AtomicU64::new(0);
+static TSUI_COPIED_BYTES: AtomicU64 = AtomicU64::new(0);
 #[cfg(feature = "stage4-observer")]
-static TSRX_PROJECTION_BYTES: AtomicU64 = AtomicU64::new(0);
+static TSUI_PROJECTION_BYTES: AtomicU64 = AtomicU64::new(0);
 #[cfg(feature = "stage4-observer")]
-static TSRX_MAP_BYTES: AtomicU64 = AtomicU64::new(0);
+static TSUI_MAP_BYTES: AtomicU64 = AtomicU64::new(0);
 #[cfg(feature = "stage4-observer")]
-static TSRX_SURROGATE_BYTES: AtomicU64 = AtomicU64::new(0);
+static TSUI_SURROGATE_BYTES: AtomicU64 = AtomicU64::new(0);
 #[cfg(feature = "stage4-observer")]
-static TSRX_TAPE_BYTES: AtomicU64 = AtomicU64::new(0);
+static TSUI_TAPE_BYTES: AtomicU64 = AtomicU64::new(0);
 #[cfg(feature = "stage4-observer")]
 static RECOVERY_WORK: AtomicU64 = AtomicU64::new(0);
 #[cfg(feature = "stage4-observer")]
@@ -80,12 +80,12 @@ static CSS_WORK: AtomicU64 = AtomicU64::new(0);
 
 #[cfg(feature = "stage4-observer")]
 const OBSERVER_COUNTERS: [&AtomicU64; 8] = [
-    &TSRX_SCANS,
-    &TSRX_COPIED_BYTES,
-    &TSRX_PROJECTION_BYTES,
-    &TSRX_MAP_BYTES,
-    &TSRX_SURROGATE_BYTES,
-    &TSRX_TAPE_BYTES,
+    &TSUI_SCANS,
+    &TSUI_COPIED_BYTES,
+    &TSUI_PROJECTION_BYTES,
+    &TSUI_MAP_BYTES,
+    &TSUI_SURROGATE_BYTES,
+    &TSUI_TAPE_BYTES,
     &RECOVERY_WORK,
     &CSS_WORK,
 ];
@@ -101,21 +101,21 @@ fn saturating_counter_add(counter: &AtomicU64, value: u64) {
 fn record_stage4_work(source_units: usize, work: Stage4WorkCounters) {
     let units = u64::try_from(source_units).unwrap_or(u64::MAX);
     let original_utf16_bytes = units.saturating_mul(size_of::<u16>() as u64);
-    saturating_counter_add(&TSRX_SCANS, u64::try_from(work.scans).unwrap_or(u64::MAX));
+    saturating_counter_add(&TSUI_SCANS, u64::try_from(work.scans).unwrap_or(u64::MAX));
     saturating_counter_add(
-        &TSRX_COPIED_BYTES,
+        &TSUI_COPIED_BYTES,
         original_utf16_bytes.saturating_add(u64::try_from(work.copied_bytes).unwrap_or(u64::MAX)),
     );
     saturating_counter_add(
-        &TSRX_PROJECTION_BYTES,
+        &TSUI_PROJECTION_BYTES,
         u64::try_from(work.projection_bytes).unwrap_or(u64::MAX),
     );
-    saturating_counter_add(&TSRX_MAP_BYTES, u64::try_from(work.map_bytes).unwrap_or(u64::MAX));
+    saturating_counter_add(&TSUI_MAP_BYTES, u64::try_from(work.map_bytes).unwrap_or(u64::MAX));
     saturating_counter_add(
-        &TSRX_SURROGATE_BYTES,
+        &TSUI_SURROGATE_BYTES,
         u64::try_from(work.surrogate_bytes).unwrap_or(u64::MAX),
     );
-    saturating_counter_add(&TSRX_TAPE_BYTES, u64::try_from(work.tape_bytes).unwrap_or(u64::MAX));
+    saturating_counter_add(&TSUI_TAPE_BYTES, u64::try_from(work.tape_bytes).unwrap_or(u64::MAX));
 }
 
 #[cfg(feature = "stage4-observer")]
@@ -141,12 +141,12 @@ fn counter_as_number(counter: &AtomicU64) -> f64 {
 #[derive(Debug)]
 #[napi(object, object_from_js = false, object_to_js = true)]
 pub struct Stage4OrdinaryCounters {
-    pub tsrx_scans: f64,
-    pub tsrx_copied_bytes: f64,
-    pub tsrx_projection_bytes: f64,
-    pub tsrx_map_bytes: f64,
-    pub tsrx_surrogate_bytes: f64,
-    pub tsrx_tape_bytes: f64,
+    pub tsui_scans: f64,
+    pub tsui_copied_bytes: f64,
+    pub tsui_projection_bytes: f64,
+    pub tsui_map_bytes: f64,
+    pub tsui_surrogate_bytes: f64,
+    pub tsui_tape_bytes: f64,
     pub recovery_work: f64,
     pub css_work: f64,
 }
@@ -154,12 +154,12 @@ pub struct Stage4OrdinaryCounters {
 #[cfg(feature = "stage4-observer")]
 fn observer_counters() -> Stage4OrdinaryCounters {
     Stage4OrdinaryCounters {
-        tsrx_scans: counter_as_number(&TSRX_SCANS),
-        tsrx_copied_bytes: counter_as_number(&TSRX_COPIED_BYTES),
-        tsrx_projection_bytes: counter_as_number(&TSRX_PROJECTION_BYTES),
-        tsrx_map_bytes: counter_as_number(&TSRX_MAP_BYTES),
-        tsrx_surrogate_bytes: counter_as_number(&TSRX_SURROGATE_BYTES),
-        tsrx_tape_bytes: counter_as_number(&TSRX_TAPE_BYTES),
+        tsui_scans: counter_as_number(&TSUI_SCANS),
+        tsui_copied_bytes: counter_as_number(&TSUI_COPIED_BYTES),
+        tsui_projection_bytes: counter_as_number(&TSUI_PROJECTION_BYTES),
+        tsui_map_bytes: counter_as_number(&TSUI_MAP_BYTES),
+        tsui_surrogate_bytes: counter_as_number(&TSUI_SURROGATE_BYTES),
+        tsui_tape_bytes: counter_as_number(&TSUI_TAPE_BYTES),
         recovery_work: counter_as_number(&RECOVERY_WORK),
         css_work: counter_as_number(&CSS_WORK),
     }
@@ -207,7 +207,7 @@ pub struct NativeParserOptions {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Route {
     Ordinary { explicit_lang: Option<&'static str> },
-    Tsrx,
+    Tsui,
 }
 
 impl Route {
@@ -219,7 +219,7 @@ impl Route {
             ROUTE_TYPESCRIPT => Self::Ordinary { explicit_lang: Some("ts") },
             ROUTE_TYPESCRIPT_REACT => Self::Ordinary { explicit_lang: Some("tsx") },
             ROUTE_TYPESCRIPT_DEFINITION => Self::Ordinary { explicit_lang: Some("dts") },
-            ROUTE_TSRX | ROUTE_TSRX_CORE_COMPAT => Self::Tsrx,
+            ROUTE_TSUI | ROUTE_TSUI_CORE_COMPAT => Self::Tsui,
             _ => return Err(invalid("wrapper supplied an unknown source-family route")),
         };
         Ok(route)
@@ -228,25 +228,25 @@ impl Route {
 
 enum OwnedSource {
     Ordinary { source: String, explicit_lang: Option<&'static str> },
-    TsrxUtf8(String),
-    TsrxUtf16(Utf16String),
+    TsuiUtf8(String),
+    TsuiUtf16(Utf16String),
 }
 
 #[doc(hidden)]
 pub enum ParsedPayload {
     Ordinary(OrdinaryParseResult),
-    Tsrx(Box<TsrxParseResult>),
+    Tsui(Box<TsuiParseResult>),
 }
 
 fn invalid(message: impl Into<String>) -> napi::Error {
-    napi::Error::from_reason(format!("ERR_TSRX_INVALID_ARGUMENT: {}", message.into()))
+    napi::Error::from_reason(format!("ERR_TSUI_INVALID_ARGUMENT: {}", message.into()))
 }
 
-fn parse_error(error: &TsrxParseError) -> napi::Error {
+fn parse_error(error: &TsuiParseError) -> napi::Error {
     let resource_exhausted = error.is_resource_exhausted();
     let message = error.to_string();
     if resource_exhausted {
-        napi::Error::from_reason(format!("ERR_TSRX_RESOURCE_EXHAUSTED: {message}"))
+        napi::Error::from_reason(format!("ERR_TSUI_RESOURCE_EXHAUSTED: {message}"))
     } else {
         invalid(message)
     }
@@ -274,7 +274,7 @@ fn retain_lane_failure<T>(state: &RefCell<LaneState<T>>, error: &napi::Error) {
     *state.borrow_mut() = LaneState::Failed(error.reason.clone());
 }
 
-fn validate_tsrx_options(options: &NativeParserOptions) -> napi::Result<()> {
+fn validate_tsui_options(options: &NativeParserOptions) -> napi::Result<()> {
     if let Some(value) = options.source_type.as_deref()
         && !matches!(value, "script" | "module" | "commonjs" | "unambiguous")
     {
@@ -294,34 +294,34 @@ fn validate_tsrx_options(options: &NativeParserOptions) -> napi::Result<()> {
     Ok(())
 }
 
-fn tsrx_recovery(options: &NativeParserOptions) -> TsrxParseRecovery {
+fn tsui_recovery(options: &NativeParserOptions) -> TsuiParseRecovery {
     if options.recovery.as_deref() == Some("editor") {
-        TsrxParseRecovery::Editor
+        TsuiParseRecovery::Editor
     } else {
-        TsrxParseRecovery::None
+        TsuiParseRecovery::None
     }
 }
 
 fn owned_source(
     ordinary_source: String,
-    tsrx_source: Option<Utf16String>,
+    tsui_source: Option<Utf16String>,
     route_code: u8,
     options: &NativeParserOptions,
 ) -> napi::Result<OwnedSource> {
     match Route::from_code(route_code)? {
         Route::Ordinary { explicit_lang } => {
-            if tsrx_source.is_some() {
-                return Err(invalid("ordinary route received a TSRX UTF-16 source lane"));
+            if tsui_source.is_some() {
+                return Err(invalid("ordinary route received a TSUI UTF-16 source lane"));
             }
             Ok(OwnedSource::Ordinary { source: ordinary_source, explicit_lang })
         }
-        Route::Tsrx => {
-            validate_tsrx_options(options)?;
-            match (ordinary_source.is_empty(), tsrx_source) {
-                (false, None) => Ok(OwnedSource::TsrxUtf8(ordinary_source)),
-                (true, Some(source)) => Ok(OwnedSource::TsrxUtf16(source)),
-                (false, Some(_)) => Err(invalid("TSRX route received both source lanes")),
-                (true, None) => Err(invalid("TSRX route requires one exact source lane")),
+        Route::Tsui => {
+            validate_tsui_options(options)?;
+            match (ordinary_source.is_empty(), tsui_source) {
+                (false, None) => Ok(OwnedSource::TsuiUtf8(ordinary_source)),
+                (true, Some(source)) => Ok(OwnedSource::TsuiUtf16(source)),
+                (false, Some(_)) => Err(invalid("TSUI route received both source lanes")),
+                (true, None) => Err(invalid("TSUI route requires one exact source lane")),
             }
         }
     }
@@ -346,29 +346,29 @@ fn parse_owned(
                 show_semantic_errors: options.show_semantic_errors.unwrap_or(false),
             })))
         }
-        OwnedSource::TsrxUtf8(source) => {
-            let request = TsrxParseRequest { source: &source };
-            let parse_options = TsrxParseOptions {
+        OwnedSource::TsuiUtf8(source) => {
+            let request = TsuiParseRequest { source: &source };
+            let parse_options = TsuiParseOptions {
                 filename,
                 source_type: if eager_compat {
                     Some("module")
                 } else {
                     options.source_type.as_deref()
                 },
-                // The canonical TSRX contract deliberately defaults to the JavaScript ESTree
+                // The canonical TSUI contract deliberately defaults to the JavaScript ESTree
                 // field policy; callers can request OXC's TypeScript field policy explicitly.
                 include_ts_fields: eager_compat || options.ast_type.as_deref() == Some("ts"),
                 ranges: options.range.unwrap_or(false),
                 preserve_parens: if eager_compat { Some(false) } else { options.preserve_parens },
                 show_semantic_errors: !eager_compat
                     && options.show_semantic_errors.unwrap_or(false),
-                recovery: tsrx_recovery(options),
+                recovery: tsui_recovery(options),
             };
             #[cfg(feature = "stage4-observer")]
             let parsed = if eager_compat {
-                parse_tsrx_with_options_for_compat_transfer_observed(&request, parse_options)
+                parse_tsui_with_options_for_compat_transfer_observed(&request, parse_options)
             } else {
-                parse_tsrx_with_options_for_transfer_observed(&request, parse_options)
+                parse_tsui_with_options_for_transfer_observed(&request, parse_options)
             }
             .map(|(result, work)| {
                 record_stage4_work(source.len(), work);
@@ -376,17 +376,17 @@ fn parse_owned(
             });
             #[cfg(not(feature = "stage4-observer"))]
             let parsed = if eager_compat {
-                parse_tsrx_with_options_for_compat_transfer(&request, parse_options)
+                parse_tsui_with_options_for_compat_transfer(&request, parse_options)
             } else {
-                parse_tsrx_with_options_for_transfer(&request, parse_options)
+                parse_tsui_with_options_for_transfer(&request, parse_options)
             };
             parsed
-                .map(|result| ParsedPayload::Tsrx(Box::new(result)))
+                .map(|result| ParsedPayload::Tsui(Box::new(result)))
                 .map_err(|error| parse_error(&error))
         }
-        OwnedSource::TsrxUtf16(source) => {
-            let request = TsrxUtf16ParseRequest { source: &source };
-            let parse_options = TsrxParseOptions {
+        OwnedSource::TsuiUtf16(source) => {
+            let request = TsuiUtf16ParseRequest { source: &source };
+            let parse_options = TsuiParseOptions {
                 filename,
                 source_type: if eager_compat {
                     Some("module")
@@ -398,13 +398,13 @@ fn parse_owned(
                 preserve_parens: if eager_compat { Some(false) } else { options.preserve_parens },
                 show_semantic_errors: !eager_compat
                     && options.show_semantic_errors.unwrap_or(false),
-                recovery: tsrx_recovery(options),
+                recovery: tsui_recovery(options),
             };
             #[cfg(feature = "stage4-observer")]
             let parsed = if eager_compat {
-                parse_tsrx_utf16_with_options_for_compat_transfer_observed(&request, parse_options)
+                parse_tsui_utf16_with_options_for_compat_transfer_observed(&request, parse_options)
             } else {
-                parse_tsrx_utf16_with_options_observed(&request, parse_options)
+                parse_tsui_utf16_with_options_observed(&request, parse_options)
             }
             .map(|(result, work)| {
                 record_stage4_work(source.len(), work);
@@ -412,12 +412,12 @@ fn parse_owned(
             });
             #[cfg(not(feature = "stage4-observer"))]
             let parsed = if eager_compat {
-                parse_tsrx_utf16_with_options_for_compat_transfer(&request, parse_options)
+                parse_tsui_utf16_with_options_for_compat_transfer(&request, parse_options)
             } else {
-                parse_tsrx_utf16_with_options(&request, parse_options)
+                parse_tsui_utf16_with_options(&request, parse_options)
             };
             parsed
-                .map(|result| ParsedPayload::Tsrx(Box::new(result)))
+                .map(|result| ParsedPayload::Tsui(Box::new(result)))
                 .map_err(|error| parse_error(&error))
         }
     }
@@ -431,13 +431,13 @@ fn lazy_result(env: &Env, payload: ParsedPayload) -> napi::Result<Object<'static
             CommentsLane::Ordinary(result.comments),
             ErrorsLane::Ordinary(result.errors),
         ),
-        ParsedPayload::Tsrx(result) => {
+        ParsedPayload::Tsui(result) => {
             let result = *result;
             (
-                ProgramLane::Tsrx(result.program),
-                ModuleLane::Tsrx(result.module),
-                CommentsLane::Tsrx(result.comments),
-                ErrorsLane::Tsrx(result.errors),
+                ProgramLane::Tsui(result.program),
+                ModuleLane::Tsui(result.module),
+                CommentsLane::Tsui(result.comments),
+                ErrorsLane::Tsui(result.errors),
             )
         }
     };
@@ -491,7 +491,7 @@ fn lazy_result(env: &Env, payload: ParsedPayload) -> napi::Result<Object<'static
     Ok(object)
 }
 
-/// Materializes exactly the two lanes consumed immediately by the synchronous `@tsrx/core`
+/// Materializes exactly the two lanes consumed immediately by the synchronous the reference parser
 /// compatibility facade. Keeping this private route inside the existing `parseSync` call avoids
 /// four unused native getter closures and two additional Node-API callbacks per source file.
 #[expect(
@@ -504,8 +504,8 @@ fn eager_compat_result(
     env: &Env,
     payload: ParsedPayload,
 ) -> napi::Result<Either<NativeProgramTransfer, Object<'static>>> {
-    let ParsedPayload::Tsrx(result) = payload else {
-        return Err(invalid("TSRX compatibility route received an ordinary result"));
+    let ParsedPayload::Tsui(result) = payload else {
+        return Err(invalid("TSUI compatibility route received an ordinary result"));
     };
     let result = *result;
     if result.errors.is_empty()
@@ -526,58 +526,58 @@ fn eager_compat_result(
 
 enum ProgramLane {
     Ordinary(String),
-    Tsrx(Option<tsrx_tape_schema::FlatTape>),
+    Tsui(Option<tsui_tape_schema::FlatTape>),
 }
 
 impl ProgramLane {
     fn materialize(self, env: &Env) -> napi::Result<Unknown<'_>> {
         match self {
             Self::Ordinary(value) => value.into_unknown(env),
-            Self::Tsrx(Some(value)) => materialize_program(env, value),
-            Self::Tsrx(None) => Option::<String>::None.into_unknown(env),
+            Self::Tsui(Some(value)) => materialize_program(env, value),
+            Self::Tsui(None) => Option::<String>::None.into_unknown(env),
         }
     }
 }
 
 enum ModuleLane {
     Ordinary(oxc_adapter::parser::OrdinaryModule),
-    Tsrx(Option<tsrx_tape_schema::ModuleTable>),
+    Tsui(Option<tsui_tape_schema::ModuleTable>),
 }
 
 impl ModuleLane {
     fn materialize(self, env: &Env) -> napi::Result<Unknown<'_>> {
         match self {
             Self::Ordinary(value) => materialize_ordinary_module(env, value),
-            Self::Tsrx(Some(value)) => materialize_module(env, value),
-            Self::Tsrx(None) => Option::<String>::None.into_unknown(env),
+            Self::Tsui(Some(value)) => materialize_module(env, value),
+            Self::Tsui(None) => Option::<String>::None.into_unknown(env),
         }
     }
 }
 
 enum CommentsLane {
     Ordinary(Vec<oxc_adapter::parser::OrdinaryComment>),
-    Tsrx(tsrx_tape_schema::CommentTable),
+    Tsui(tsui_tape_schema::CommentTable),
 }
 
 impl CommentsLane {
     fn materialize(self, env: &Env) -> napi::Result<Unknown<'_>> {
         match self {
             Self::Ordinary(value) => materialize_ordinary_comments(env, value),
-            Self::Tsrx(value) => materialize_comments(env, value),
+            Self::Tsui(value) => materialize_comments(env, value),
         }
     }
 }
 
 enum ErrorsLane {
     Ordinary(Vec<oxc_adapter::parser::OrdinaryDiagnostic>),
-    Tsrx(tsrx_tape_schema::DiagnosticTable),
+    Tsui(tsui_tape_schema::DiagnosticTable),
 }
 
 impl ErrorsLane {
     fn materialize(self, env: &Env) -> napi::Result<Unknown<'_>> {
         match self {
             Self::Ordinary(value) => materialize_ordinary_diagnostics(env, value),
-            Self::Tsrx(value) => materialize_diagnostics(env, value),
+            Self::Tsui(value) => materialize_diagnostics(env, value),
         }
     }
 }
@@ -606,31 +606,31 @@ pub fn observer_identity() -> Stage4ObserverIdentity {
         source_files: vec![
             observer_source(
                 "crates/oxc_adapter/src/lib.rs",
-                option_env!("OXC_TSRX_STAGE4_ADAPTER_SHA256").unwrap_or(EMPTY_SHA256),
+                option_env!("OXC_TSUI_STAGE4_ADAPTER_SHA256").unwrap_or(EMPTY_SHA256),
             ),
             observer_source(
-                "crates/tsrx_parser_engine/Cargo.toml",
-                option_env!("OXC_TSRX_STAGE4_ENGINE_MANIFEST_SHA256").unwrap_or(EMPTY_SHA256),
+                "crates/tsui_parser_engine/Cargo.toml",
+                option_env!("OXC_TSUI_STAGE4_ENGINE_MANIFEST_SHA256").unwrap_or(EMPTY_SHA256),
             ),
             observer_source(
-                "crates/tsrx_parser_engine/src/lib.rs",
-                option_env!("OXC_TSRX_STAGE4_ENGINE_SHA256").unwrap_or(EMPTY_SHA256),
+                "crates/tsui_parser_engine/src/lib.rs",
+                option_env!("OXC_TSUI_STAGE4_ENGINE_SHA256").unwrap_or(EMPTY_SHA256),
             ),
             observer_source(
-                "crates/tsrx_parser_engine/src/utf16_result.rs",
-                option_env!("OXC_TSRX_STAGE4_ENGINE_UTF16_SHA256").unwrap_or(EMPTY_SHA256),
+                "crates/tsui_parser_engine/src/utf16_result.rs",
+                option_env!("OXC_TSUI_STAGE4_ENGINE_UTF16_SHA256").unwrap_or(EMPTY_SHA256),
             ),
             observer_source(
-                "crates/tsrx_parser_engine/src/source_bridge.rs",
-                option_env!("OXC_TSRX_STAGE4_ENGINE_BRIDGE_SHA256").unwrap_or(EMPTY_SHA256),
+                "crates/tsui_parser_engine/src/source_bridge.rs",
+                option_env!("OXC_TSUI_STAGE4_ENGINE_BRIDGE_SHA256").unwrap_or(EMPTY_SHA256),
             ),
             observer_source(
                 "crates/parser_napi_binding/Cargo.toml",
-                option_env!("OXC_TSRX_STAGE4_BINDING_MANIFEST_SHA256").unwrap_or(EMPTY_SHA256),
+                option_env!("OXC_TSUI_STAGE4_BINDING_MANIFEST_SHA256").unwrap_or(EMPTY_SHA256),
             ),
             observer_source(
                 "crates/parser_napi_binding/src/lib.rs",
-                option_env!("OXC_TSRX_STAGE4_BINDING_SHA256").unwrap_or(EMPTY_SHA256),
+                option_env!("OXC_TSUI_STAGE4_BINDING_SHA256").unwrap_or(EMPTY_SHA256),
             ),
         ],
     }
@@ -668,15 +668,15 @@ pub fn parse_sync(
     env: Env,
     filename: String,
     ordinary_source: String,
-    tsrx_source: Option<Utf16String>,
+    tsui_source: Option<Utf16String>,
     options: Option<NativeParserOptions>,
     route_code: u8,
 ) -> napi::Result<Either<NativeProgramTransfer, Object<'static>>> {
     let options = options.unwrap_or_default();
-    let source = owned_source(ordinary_source, tsrx_source, route_code, &options)?;
-    let eager_compat = route_code == ROUTE_TSRX_CORE_COMPAT;
+    let source = owned_source(ordinary_source, tsui_source, route_code, &options)?;
+    let eager_compat = route_code == ROUTE_TSUI_CORE_COMPAT;
     let payload = parse_owned(&filename, source, &options, eager_compat)?;
-    if route_code == ROUTE_TSRX_CORE_COMPAT {
+    if route_code == ROUTE_TSUI_CORE_COMPAT {
         eager_compat_result(&env, payload)
     } else {
         lazy_result(&env, payload).map(Either::B)
@@ -715,41 +715,41 @@ impl Task for ParseTask {
 pub fn parse(
     filename: String,
     ordinary_source: String,
-    tsrx_source: Option<Utf16String>,
+    tsui_source: Option<Utf16String>,
     options: Option<NativeParserOptions>,
     route_code: u8,
 ) -> napi::Result<AsyncTask<ParseTask>> {
-    if route_code == ROUTE_TSRX_CORE_COMPAT {
-        return Err(invalid("TSRX compatibility route is synchronous-only"));
+    if route_code == ROUTE_TSUI_CORE_COMPAT {
+        return Err(invalid("TSUI compatibility route is synchronous-only"));
     }
     let options = options.unwrap_or_default();
-    let source = owned_source(ordinary_source, tsrx_source, route_code, &options)?;
+    let source = owned_source(ordinary_source, tsui_source, route_code, &options)?;
     Ok(AsyncTask::new(ParseTask { filename, source: Some(source), options }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::{
-        LaneState, NODE_API, ROUTE_INFER_ORDINARY, ROUTE_TSRX, ROUTE_TSRX_CORE_COMPAT,
+        LaneState, NODE_API, ROUTE_INFER_ORDINARY, ROUTE_TSUI, ROUTE_TSUI_CORE_COMPAT,
         ROUTE_TYPESCRIPT_REACT, Route, invalid, parse_error, retain_lane_failure, take_lane,
     };
     #[cfg(feature = "stage4-observer")]
     use super::{record_stage4_work, reset_observer_counters};
     use std::cell::RefCell;
-    use tsrx_parser_engine::TsrxParseError;
+    use tsui_parser_engine::TsuiParseError;
     #[cfg(feature = "stage4-observer")]
-    use tsrx_parser_engine::{
-        TsrxParseOptions, TsrxUtf16ParseRequest, parse_tsrx_utf16_with_options_observed,
+    use tsui_parser_engine::{
+        TsuiParseOptions, TsuiUtf16ParseRequest, parse_tsui_utf16_with_options_observed,
     };
-    use tsrx_tape_schema::TapeBuildError;
+    use tsui_tape_schema::TapeBuildError;
 
     #[test]
     fn native_errors_preserve_resource_exhaustion() {
-        let exhausted = parse_error(&TsrxParseError::from(TapeBuildError::CapacityOverflow));
-        assert!(exhausted.reason.starts_with("ERR_TSRX_RESOURCE_EXHAUSTED:"));
+        let exhausted = parse_error(&TsuiParseError::from(TapeBuildError::CapacityOverflow));
+        assert!(exhausted.reason.starts_with("ERR_TSUI_RESOURCE_EXHAUSTED:"));
 
-        let invalid = parse_error(&TsrxParseError::from(TapeBuildError::InvalidRecordIndex));
-        assert!(invalid.reason.starts_with("ERR_TSRX_INVALID_ARGUMENT:"));
+        let invalid = parse_error(&TsuiParseError::from(TapeBuildError::InvalidRecordIndex));
+        assert!(invalid.reason.starts_with("ERR_TSUI_INVALID_ARGUMENT:"));
     }
 
     #[test]
@@ -775,10 +775,10 @@ mod tests {
             Route::from_code(ROUTE_TYPESCRIPT_REACT).expect("explicit route"),
             Route::Ordinary { explicit_lang: Some("tsx") }
         );
-        assert_eq!(Route::from_code(ROUTE_TSRX).expect("TSRX route"), Route::Tsrx);
+        assert_eq!(Route::from_code(ROUTE_TSUI).expect("TSUI route"), Route::Tsui);
         assert_eq!(
-            Route::from_code(ROUTE_TSRX_CORE_COMPAT).expect("TSRX compat route"),
-            Route::Tsrx
+            Route::from_code(ROUTE_TSUI_CORE_COMPAT).expect("TSUI compat route"),
+            Route::Tsui
         );
     }
 
@@ -796,15 +796,15 @@ mod tests {
             "function Positive() @{ @if(ok){<main data-value=\"".encode_utf16().collect::<Vec<_>>();
         source.push(0xd800);
         source.extend("\"/>}@else{<aside/>} }".encode_utf16());
-        let (result, work) = parse_tsrx_utf16_with_options_observed(
-            &TsrxUtf16ParseRequest { source: &source },
-            TsrxParseOptions::default(),
+        let (result, work) = parse_tsui_utf16_with_options_observed(
+            &TsuiUtf16ParseRequest { source: &source },
+            TsuiParseOptions::default(),
         )
-        .expect("real projected TSRX positive control");
+        .expect("real projected TSUI positive control");
         assert!(result.program.is_some());
         record_stage4_work(source.len(), work);
 
-        assert_eq!(super::TSRX_SCANS.load(super::Ordering::Relaxed), 1);
+        assert_eq!(super::TSUI_SCANS.load(super::Ordering::Relaxed), 1);
         for counter in &super::OBSERVER_COUNTERS[..6] {
             assert!(counter.load(super::Ordering::Relaxed) > 0);
         }

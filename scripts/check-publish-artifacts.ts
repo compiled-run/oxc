@@ -13,7 +13,7 @@ import { readPackageTarball } from "./read-package-tarball.ts";
  * The pre-publish gate.
  *
  * 0.1.0 shipped every one of the eight platform packages without `parser.node`,
- * so `@tsrx/oxc/parser` threw on every consumer machine on every platform, and
+ * so `@markless/oxc/parser` threw on every consumer machine on every platform, and
  * the release was called done because the publish workflow asked npm whether a
  * version string resolved. A version string resolving proves the package
  * exists. It proves nothing about what is inside it.
@@ -47,11 +47,11 @@ import { readPackageTarball } from "./read-package-tarball.ts";
 
 const root = resolve(import.meta.dirname, "..");
 // The public name is a prefix of the platform names minus the trailing hyphen,
-// so `@tsrx/oxc` is not `startsWith(NATIVE_PREFIX)` and the two sets stay
+// so `@markless/oxc` is not `startsWith(NATIVE_PREFIX)` and the two sets stay
 // disjoint. Every discrimination below still tests PUBLIC_PACKAGE by equality
 // first and only then falls through to the prefix.
-const PUBLIC_PACKAGE = "@tsrx/oxc";
-const NATIVE_PREFIX = "@tsrx/oxc-";
+const PUBLIC_PACKAGE = "@markless/oxc";
+const NATIVE_PREFIX = "@markless/oxc-";
 const LIFECYCLE_SCRIPTS = ["preinstall", "install", "postinstall", "prepare", "prepublish"];
 
 function parseArguments(argv): any {
@@ -328,23 +328,23 @@ function checkPlatformPackage(pkg, version) {
         `expected ${target.os}/${target.cpu}`,
     );
   }
-  const oxcTsrx = manifest.oxcTsrx ?? {};
-  if (oxcTsrx.target !== target.target) {
-    fail(`${name}: declares target ${oxcTsrx.target}, expected ${target.target}`);
+  const oxcTsui = manifest.oxcTsui ?? {};
+  if (oxcTsui.target !== target.target) {
+    fail(`${name}: declares target ${oxcTsui.target}, expected ${target.target}`);
   }
 
   // The 0.1.0 shape, stated as an assertion. Its packages were internally
   // consistent: no addon record, no `parser.node` in `files`, no `parser.node`
   // in the tarball, schemaVersion 1. Only a rule about what a platform package
   // must contain can reject a package that is wrong in a self-consistent way.
-  if (oxcTsrx.schemaVersion !== 2) {
+  if (oxcTsui.schemaVersion !== 2) {
     fail(
-      `${name}: oxcTsrx.schemaVersion is ${oxcTsrx.schemaVersion}, expected 2; ` +
+      `${name}: oxcTsui.schemaVersion is ${oxcTsui.schemaVersion}, expected 2; ` +
         "schema 1 is a package with no parser addon, which is what 0.1.0 published",
     );
   }
-  if (oxcTsrx.nativeProtocolVersion !== 2) {
-    fail(`${name}: oxcTsrx.nativeProtocolVersion is ${oxcTsrx.nativeProtocolVersion}, expected 2`);
+  if (oxcTsui.nativeProtocolVersion !== 2) {
+    fail(`${name}: oxcTsui.nativeProtocolVersion is ${oxcTsui.nativeProtocolVersion}, expected 2`);
   }
   const files = Array.isArray(manifest.files) ? manifest.files : [];
   for (const required of ["bin", "parser.node"]) {
@@ -364,8 +364,8 @@ function checkPlatformPackage(pkg, version) {
     fail(`${name}: checksums.json records target ${checksums.target}, expected ${target.target}`);
   }
 
-  const binaries = Array.isArray(oxcTsrx.binaries) ? oxcTsrx.binaries : [];
-  if (binaries.length === 0) fail(`${name}: oxcTsrx.binaries is empty`);
+  const binaries = Array.isArray(oxcTsui.binaries) ? oxcTsui.binaries : [];
+  if (binaries.length === 0) fail(`${name}: oxcTsui.binaries is empty`);
   const reportedBinaries = [];
   for (const binary of binaries) {
     const entry = requireEntry(pkg, `bin/${binary}`, `the declared binary "${binary}"`);
@@ -388,11 +388,11 @@ function checkPlatformPackage(pkg, version) {
     reportedBinaries.push({ binary, size: entry.size, sha256: entry.sha256 });
   }
 
-  const addonRecord = oxcTsrx.addons?.["parser.node"];
+  const addonRecord = oxcTsui.addons?.["parser.node"];
   let reportedAddon = null;
   if (!addonRecord) {
     fail(
-      `${name}: declares no parser addon; every @tsrx/oxc/parser import on ${target.target} would ` +
+      `${name}: declares no parser addon; every @markless/oxc/parser import on ${target.target} would ` +
         "fail on this package, which is the 0.1.0 defect",
     );
   } else {
@@ -441,7 +441,7 @@ async function main() {
   say(`  version    ${version}${options.version ? "" : " (from the workspace manifest)"}`);
   let artifacts = options.artifacts ? resolve(root, options.artifacts) : null;
   if (options.packHost) {
-    artifacts = await mkdtemp(join(tmpdir(), "oxc-tsrx-gate-artifacts-"));
+    artifacts = await mkdtemp(join(tmpdir(), "oxc-tsui-gate-artifacts-"));
     await mkdir(artifacts, { recursive: true });
     say(`  packing    this host's own publishable artifacts into ${artifacts}`);
     await packHostArtifacts(artifacts);

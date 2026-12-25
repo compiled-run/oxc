@@ -28,7 +28,7 @@ const workerSource = String.raw`
   // Async parsing keeps pinned OXC parsing on its task thread. Accessing
   // program then exercises lazy native materialization on this worker's
   // deliberately bounded stack.
-  const result = await parse("Deep.tsrx", source);
+  const result = await parse("Deep.tsui", source);
   const program = result.program;
   const pending = [[program, 0]];
   const seen = new Set();
@@ -76,8 +76,8 @@ function run(executable, args, options = {}) {
   });
 }
 
-test("deep TSRX materializes iteratively on a bounded worker stack", async () => {
-  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-materializer-stack-"));
+test("deep TSUI materializes iteratively on a bounded worker stack", async () => {
+  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-materializer-stack-"));
   try {
     const addon = join(temporary, "parser.node");
     await run(scriptNode(), [
@@ -124,7 +124,7 @@ test("deep TSRX materializes iteratively on a bounded worker stack", async () =>
 
     const environment = {
       ...process.env,
-      OXC_TSRX_PARSER_ADDON: addon,
+      OXC_TSUI_PARSER_ADDON: addon,
     };
     const { stdout, stderr } = await run(
       process.execPath,

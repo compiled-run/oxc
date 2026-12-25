@@ -6,11 +6,11 @@ import test from "node:test";
 const root = resolve(import.meta.dirname, "../..");
 
 /**
- * The published surface is `@tsrx/oxc` plus the eight platform packages a user
- * never names. `@oxc-tsrx/parser`, `@oxc-tsrx/runtime`, `oxlint-tsrx`, and
- * `oxfmt-tsrx` were first-party wrappers around this same code, so they are
+ * The published surface is `@markless/oxc` plus the eight platform packages a user
+ * never names. `@oxc-tsrx/parser`, `@oxc-tsrx/runtime`, `oxlint-tsui`, and
+ * `oxfmt-tsui` were first-party wrappers around this same code, so they are
  * gone rather than published: everything they exported is reachable at
- * `@tsrx/oxc/parser`, `@tsrx/oxc/lint`, and `@tsrx/oxc/format`, and the `oxlint`
+ * `@markless/oxc/parser`, `@markless/oxc/lint`, and `@markless/oxc/format`, and the `oxlint`
  * and `oxfmt` command names are declared by this package's own `bin`.
  */
 test("no first-party wrapper package stands between the user and the toolchain", async () => {
@@ -19,7 +19,7 @@ test("no first-party wrapper package stands between the user and the toolchain",
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
-  assert.deepEqual(directories, ["native", "toolchain", "tsrx-core-compat", "vscode"]);
+  assert.deepEqual(directories, ["native", "toolchain", "tsui-core-compat", "vscode"]);
 
   for (const removed of ["parser", "runtime", "oxlint", "oxfmt"]) {
     assert.equal(
@@ -33,30 +33,30 @@ test("no first-party wrapper package stands between the user and the toolchain",
     await readFile(join(root, "docs/releasing/v0.1.0-launch.json"), "utf8"),
   );
   assert.equal(launch.npm.publishOrder.length, 9);
-  for (const wrapper of ["@oxc-tsrx/parser", "@oxc-tsrx/runtime", "oxlint-tsrx", "oxfmt-tsrx"]) {
+  for (const wrapper of ["@oxc-tsrx/parser", "@oxc-tsrx/runtime", "oxlint-tsui", "oxfmt-tsui"]) {
     assert.equal(launch.npm.publishOrder.includes(wrapper), false, wrapper);
   }
   // The pre-rename names of the packages that ARE published are equally gone:
   // the unscoped host name, and the whole `@oxc-tsrx/` scope.
-  assert.equal(launch.npm.publishOrder.includes("oxc-tsrx"), false, "oxc-tsrx");
+  assert.equal(launch.npm.publishOrder.includes("oxc-tsui"), false, "oxc-tsui");
   for (const name of launch.npm.publishOrder) {
     assert.equal(name.startsWith("@oxc-tsrx/"), false, name);
   }
 });
 
-test("@tsrx/oxc is the complete public toolchain boundary", async () => {
+test("@markless/oxc is the complete public toolchain boundary", async () => {
   const packageRoot = join(root, "packages", "toolchain");
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
 
-  assert.equal(manifest.name, "@tsrx/oxc");
+  assert.equal(manifest.name, "@markless/oxc");
   assert.equal(manifest.version, "0.26.0");
   assert.deepEqual(manifest.bin, {
-    "oxc-tsrx": "./bin/oxc-tsrx",
+    "oxc-tsui": "./bin/oxc-tsui",
     oxlint: "./bin/oxlint",
     oxfmt: "./bin/oxfmt",
-    "oxc-tsrx-lint": "./bin/oxc-tsrx-lint",
-    "oxc-tsrx-fmt": "./bin/oxc-tsrx-fmt",
-    "oxc-tsrx-lsp": "./bin/oxc-tsrx-lsp",
+    "oxc-tsui-lint": "./bin/oxc-tsui-lint",
+    "oxc-tsui-fmt": "./bin/oxc-tsui-fmt",
+    "oxc-tsui-lsp": "./bin/oxc-tsui-lsp",
   });
   // Every dependency is third-party. Nothing first-party sits between this
   // package and its own implementation.
@@ -71,14 +71,14 @@ test("@tsrx/oxc is the complete public toolchain boundary", async () => {
   // The eight-platform split is what makes a user download one binary instead
   // of eight, and this package is now the only place that declares it.
   assert.deepEqual(Object.entries(manifest.optionalDependencies), [
-    ["@tsrx/oxc-darwin-arm64", "0.26.0"],
-    ["@tsrx/oxc-darwin-x64", "0.26.0"],
-    ["@tsrx/oxc-linux-arm64-gnu", "0.26.0"],
-    ["@tsrx/oxc-linux-arm64-musl", "0.26.0"],
-    ["@tsrx/oxc-linux-x64-gnu", "0.26.0"],
-    ["@tsrx/oxc-linux-x64-musl", "0.26.0"],
-    ["@tsrx/oxc-win32-arm64-msvc", "0.26.0"],
-    ["@tsrx/oxc-win32-x64-msvc", "0.26.0"],
+    ["@markless/oxc-darwin-arm64", "0.26.0"],
+    ["@markless/oxc-darwin-x64", "0.26.0"],
+    ["@markless/oxc-linux-arm64-gnu", "0.26.0"],
+    ["@markless/oxc-linux-arm64-musl", "0.26.0"],
+    ["@markless/oxc-linux-x64-gnu", "0.26.0"],
+    ["@markless/oxc-linux-x64-musl", "0.26.0"],
+    ["@markless/oxc-win32-arm64-msvc", "0.26.0"],
+    ["@markless/oxc-win32-x64-msvc", "0.26.0"],
   ]);
   assert.deepEqual(Object.keys(manifest.exports), [
     ".",
@@ -87,16 +87,16 @@ test("@tsrx/oxc is the complete public toolchain boundary", async () => {
     "./lint/plugins-dev",
     "./format",
     "./compat",
-    "./tsrx-core-compat",
-    "./tsrx-core-compat/types",
-    "./tsrx-core-compat/types/estree",
+    "./tsui-core-compat",
+    "./tsui-core-compat/types",
+    "./tsui-core-compat/types/estree",
     "./provider-resolve",
     "./package.json",
   ]);
   assert.equal(manifest.repository.directory, "packages/toolchain");
   assert.match(manifest.homepage, /^https:\/\//);
   assert.match(manifest.bugs.url, /^https:\/\//);
-  assert.ok(manifest.keywords.includes("tsrx"));
+  assert.ok(manifest.keywords.includes("tsui"));
   assert.deepEqual(manifest.publishConfig, { access: "public", provenance: true });
   assert.equal(manifest.scripts, undefined);
   assert.deepEqual(manifest.files, [
@@ -112,23 +112,23 @@ test("@tsrx/oxc is the complete public toolchain boundary", async () => {
   }
 });
 
-test("@tsrx/oxc declares itself as a static OXC language provider", async () => {
+test("@markless/oxc declares itself as a static OXC language provider", async () => {
   const packageRoot = join(root, "packages", "toolchain");
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
 
   assert.deepEqual(manifest.oxc, {
     provider: {
       protocol: 1,
-      id: "tsrx",
+      id: "tsui",
       languages: [
         {
-          id: "tsrx",
-          extensions: [".tsrx"],
+          id: "tsui",
+          extensions: [".tsui"],
           capabilities: {
             parse: { module: "./parser" },
-            lint: { bin: "oxc-tsrx-lint" },
-            format: { bin: "oxc-tsrx-fmt" },
-            lsp: { bin: "oxc-tsrx-lsp" },
+            lint: { bin: "oxc-tsui-lint" },
+            format: { bin: "oxc-tsui-fmt" },
+            lsp: { bin: "oxc-tsui-lsp" },
           },
         },
       ],

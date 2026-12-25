@@ -7,8 +7,8 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 
 const root = resolve(import.meta.dirname, "../..");
-const lintBin = process.env.OXC_TSRX_LINT_BIN ?? join(root, "target/release/oxc-tsrx");
-const formatBin = process.env.OXC_TSRX_FORMAT_BIN ?? join(root, "target/release/oxc-tsrx");
+const lintBin = process.env.OXC_TSUI_LINT_BIN ?? join(root, "target/release/oxc-tsui");
+const formatBin = process.env.OXC_TSUI_FORMAT_BIN ?? join(root, "target/release/oxc-tsui");
 
 function runProcess(executable, args, options = {}) {
   return new Promise((resolveRun, rejectRun) => {
@@ -37,7 +37,7 @@ function lspInitializeRoundTrip(binPath, { timeoutMs = 15_000 } = {}) {
   return new Promise((resolveSession, rejectSession) => {
     const child = spawn(process.execPath, [binPath, "--lsp"], {
       cwd: root,
-      env: { ...process.env, OXC_TSRX_LINT_BIN: lintBin, OXC_TSRX_FORMAT_BIN: formatBin },
+      env: { ...process.env, OXC_TSUI_LINT_BIN: lintBin, OXC_TSUI_FORMAT_BIN: formatBin },
       stdio: ["pipe", "pipe", "pipe"],
     });
     let stdout = Buffer.alloc(0);
@@ -100,10 +100,10 @@ test("oxfmt wrapper keeps a canonical --lsp stdio session alive", async () => {
   assert.ok(response.result?.capabilities, `initialize response missing capabilities: ${JSON.stringify(response)}`);
 });
 
-test("oxfmt executable forwards TSRX stdin to the native formatter", async () => {
-  const source = 'export function View( ) @{<div title="proof">TSRX</div>}';
-  const args = ["--stdin-filepath=View.tsrx"];
-  const environment = { ...process.env, OXC_TSRX_FORMAT_BIN: formatBin };
+test("oxfmt executable forwards TSUI stdin to the native formatter", async () => {
+  const source = 'export function View( ) @{<div title="proof">TSUI</div>}';
+  const args = ["--stdin-filepath=View.tsui"];
+  const environment = { ...process.env, OXC_TSUI_FORMAT_BIN: formatBin };
   const [actual, expected] = await Promise.all([
     run(join(root, "packages/toolchain/bin/oxfmt"), args, {
       cwd: root,
@@ -118,9 +118,9 @@ test("oxfmt executable forwards TSRX stdin to the native formatter", async () =>
   assert.notEqual(actual.stdout, "", "formatter output must not be empty");
 });
 
-test("drop-in package roots preserve canonical config APIs and add TSRX formatting", async () => {
-  process.env.OXC_TSRX_LINT_BIN = lintBin;
-  process.env.OXC_TSRX_FORMAT_BIN = formatBin;
+test("drop-in package roots preserve canonical config APIs and add TSUI formatting", async () => {
+  process.env.OXC_TSUI_LINT_BIN = lintBin;
+  process.env.OXC_TSUI_FORMAT_BIN = formatBin;
 
   const oxlint = await import(pathToFileURL(join(root, "packages/toolchain/dist/lint.js")).href);
   const oxfmt = await import(pathToFileURL(join(root, "packages/toolchain/dist/format.js")).href);
@@ -137,30 +137,30 @@ test("drop-in package roots preserve canonical config APIs and add TSRX formatti
     await upstream.format("ordinary.tsx", ordinary, { semi: false }),
   );
 
-  const source = 'export function View( ) @{<div title="proof">TSRX</div>}';
-  const formatted = await oxfmt.format("View.tsrx", source);
+  const source = 'export function View( ) @{<div title="proof">TSUI</div>}';
+  const formatted = await oxfmt.format("View.tsui", source);
   assert.deepEqual(formatted.errors, []);
   assert.match(formatted.code, /function View\(\) @\{/);
-  assert.match(formatted.code, /<div title="proof">TSRX<\/div>/);
+  assert.match(formatted.code, /<div title="proof">TSUI<\/div>/);
   assert.doesNotMatch(formatted.code, /_t[0-9a-f]+_/);
-  assert.deepEqual(await oxfmt.format("View.tsrx", formatted.code), formatted);
+  assert.deepEqual(await oxfmt.format("View.tsui", formatted.code), formatted);
 });
 
-test("format package reports a missing native artifact instead of silently delegating TSRX", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "oxc-tsrx-package-missing-"));
-  const previous = process.env.OXC_TSRX_FORMAT_BIN;
-  process.env.OXC_TSRX_FORMAT_BIN = join(directory, "missing-oxc-tsrx-fmt");
+test("format package reports a missing native artifact instead of silently delegating TSUI", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "oxc-tsui-package-missing-"));
+  const previous = process.env.OXC_TSUI_FORMAT_BIN;
+  process.env.OXC_TSUI_FORMAT_BIN = join(directory, "missing-oxc-tsui-fmt");
   try {
     const moduleUrl = pathToFileURL(join(root, "packages/toolchain/dist/format.js"));
     moduleUrl.searchParams.set("missing-native", String(Date.now()));
     const oxfmt = await import(moduleUrl.href);
     await assert.rejects(
-      oxfmt.format("View.tsrx", "function View() @{ <div />; }"),
+      oxfmt.format("View.tsui", "function View() @{ <div />; }"),
       /native.*(missing|not found|unavailable)/i,
     );
   } finally {
-    if (previous === undefined) delete process.env.OXC_TSRX_FORMAT_BIN;
-    else process.env.OXC_TSRX_FORMAT_BIN = previous;
+    if (previous === undefined) delete process.env.OXC_TSUI_FORMAT_BIN;
+    else process.env.OXC_TSUI_FORMAT_BIN = previous;
     await rm(directory, { recursive: true, force: true });
   }
 });
@@ -168,13 +168,13 @@ test("format package reports a missing native artifact instead of silently deleg
 // Vite+ resolves the *package* `oxlint` and then derives `<pkgRoot>/bin/oxlint`
 // from its manifest, so whichever package answers to those command names has to
 // carry a resolvable root and a declared bin for each. That used to be two
-// packages, `oxlint-tsrx` and `oxfmt-tsrx`; both were folded into `@tsrx/oxc`, so
+// packages, `oxlint-tsui` and `oxfmt-tsui`; both were folded into `@markless/oxc`, so
 // the shape is now asserted where it actually lives.
 test("package manifests have Vite+ compatible root and bin shapes", async () => {
   const manifest = JSON.parse(
     await readFile(join(root, "packages/toolchain/package.json"), "utf8"),
   );
-  assert.equal(manifest.name, "@tsrx/oxc");
+  assert.equal(manifest.name, "@markless/oxc");
   assert.equal(manifest.type, "module");
   assert.equal(manifest.main, "./dist/index.js");
   for (const name of ["oxlint", "oxfmt"]) {
@@ -185,9 +185,9 @@ test("package manifests have Vite+ compatible root and bin shapes", async () => 
   assert.ok(manifest.exports["./package.json"]);
 });
 
-test("mixed package lint delegates ordinary TSX and parses each TSRX file once", async () => {
+test("mixed package lint delegates ordinary TSX and parses each TSUI file once", async () => {
   const fixture = join(root, "tests/fixtures/vite/toolchain/diagnostics");
-  const traceDirectory = await mkdtemp(join(tmpdir(), "oxc-tsrx-public-route-"));
+  const traceDirectory = await mkdtemp(join(tmpdir(), "oxc-tsui-public-route-"));
   const trace = join(traceDirectory, "trace.jsonl");
   try {
     const result = await run(
@@ -197,25 +197,25 @@ test("mixed package lint delegates ordinary TSX and parses each TSRX file once",
         "--config",
         join(fixture, ".oxlintrc.json"),
         join(fixture, "src/ordinary.tsx"),
-        join(fixture, "src/view.tsrx"),
+        join(fixture, "src/view.tsui"),
       ],
       {
         cwd: root,
         env: {
           ...process.env,
-          OXC_TSRX_LINT_BIN: lintBin,
-          OXC_TSRX_TRACE_FILE: trace,
+          OXC_TSUI_LINT_BIN: lintBin,
+          OXC_TSUI_TRACE_FILE: trace,
         },
       },
     );
     assert.equal(result.status, 1, result.stderr || result.stdout);
     const output = JSON.parse(result.stdout);
     assert.equal(output.number_of_files, 2);
-    assert.equal(output.oxcTsrx.parseCount, 1);
-    assert.equal(output.oxcTsrx.files.tsrx, 1);
-    assert.equal(output.oxcTsrx.files.standard, 0);
+    assert.equal(output.oxcTsui.parseCount, 1);
+    assert.equal(output.oxcTsui.files.tsui, 1);
+    assert.equal(output.oxcTsui.files.standard, 0);
     assert.ok(output.diagnostics.some((diagnostic) => diagnostic.filename.endsWith("ordinary.tsx")));
-    assert.ok(output.diagnostics.some((diagnostic) => diagnostic.filename.endsWith("view.tsrx")));
+    assert.ok(output.diagnostics.some((diagnostic) => diagnostic.filename.endsWith("view.tsui")));
 
     const starts = (await readFile(trace, "utf8"))
       .trim()
@@ -238,7 +238,7 @@ test("mixed package lint delegates ordinary TSX and parses each TSRX file once",
     );
     assert.ok(
       starts.some((event) => resolve(event.executable) === resolve(lintBin)),
-      "mixed TSRX files must use the native TSRX binary",
+      "mixed TSUI files must use the native TSUI binary",
     );
     assert.ok(starts.every((event) => !event.executable.startsWith("in-process:")));
   } finally {

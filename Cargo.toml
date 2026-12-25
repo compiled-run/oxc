@@ -1,15 +1,15 @@
 [workspace]
 members = [
   "crates/oxc_adapter",
-  "crates/oxc_tsrx_benchmark",
-  "crates/oxc_tsrx_cli",
-  "crates/oxc_tsrx_format_benchmark",
+  "crates/oxc_tsui_benchmark",
+  "crates/oxc_tsui_cli",
+  "crates/oxc_tsui_format_benchmark",
   "crates/parser_napi_binding",
-  "crates/tsrx_format",
-  "crates/tsrx_lint",
-  "crates/tsrx_parser_engine",
-  "crates/tsrx_syntax",
-  "crates/tsrx_tape_schema",
+  "crates/tsui_format",
+  "crates/tsui_lint",
+  "crates/tsui_parser_engine",
+  "crates/tsui_syntax",
+  "crates/tsui_tape_schema",
 ]
 resolver = "2"
 
@@ -17,7 +17,7 @@ resolver = "2"
 version = "0.26.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/tsrx-org/oxc"
+repository = "https://github.com/compiled-run/oxc"
 rust-version = "1.96"
 
 # Lint posture: this workspace's existing rules unioned with upstream oxc's.

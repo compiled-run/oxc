@@ -11,7 +11,7 @@ import { resolveOxlintBytePositions } from "../../packages/toolchain/dist/lint-c
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
-const binary = resolve(process.env.OXLINT_BIN ?? join(root, "target/release/oxc-tsrx"));
+const binary = resolve(process.env.OXLINT_BIN ?? join(root, "target/release/oxc-tsui"));
 // pnpm installs `oxlint-current` under the package that declares it, so it is
 // resolved from this file's own package instead of from a hoisted
 // repository-root `node_modules`.
@@ -20,8 +20,8 @@ const stock = join(
   "bin/oxlint",
 );
 const companion = resolve(join(root, "packages/toolchain/bin/oxlint"));
-// The `oxc-tsrx` command itself: providers, status, and the standard flags.
-const provider = resolve(join(root, "packages/toolchain/bin/oxc-tsrx"));
+// The `oxc-tsui` command itself: providers, status, and the standard flags.
+const provider = resolve(join(root, "packages/toolchain/bin/oxc-tsui"));
 
 function run(cwd, args, executable = binary, environment = process.env) {
   return new Promise((resolvePromise, reject) => {
@@ -44,7 +44,7 @@ function run(cwd, args, executable = binary, environment = process.env) {
 function runCompanion(cwd, args) {
   return run(cwd, [companion, ...args], process.execPath, {
     ...process.env,
-    OXC_TSRX_LINT_BIN: binary,
+    OXC_TSUI_LINT_BIN: binary,
   });
 }
 
@@ -56,7 +56,7 @@ function json(result) {
 }
 
 // Stock Oxlint prints a diagnostic filename relative to its working directory
-// whenever the linted file sits under it, while the TSRX binary echoes back the
+// whenever the linted file sits under it, while the TSUI binary echoes back the
 // path it was handed. Passing `base` compares the two spellings as the same
 // file instead of as the same string. macOS hides the difference because
 // `mkdtemp` returns a symlinked `/var/folders/...` path that Oxlint cannot
@@ -162,7 +162,7 @@ test("Oxlint byte-position resolver handles CR, LF, CRLF, EOF, duplicates, and b
   const positions = resolveOxlintBytePositions(
     bytes,
     [12, 0, 5, 6, 2, 1, 10, 4, 11, 6],
-    "edge.tsrx",
+    "edge.tsui",
   );
   assert.deepEqual(
     Object.fromEntries(positions),
@@ -180,20 +180,20 @@ test("Oxlint byte-position resolver handles CR, LF, CRLF, EOF, duplicates, and b
   );
   for (const offset of [-1, 1.5, bytes.length + 1, Number.MAX_SAFE_INTEGER]) {
     assert.throws(
-      () => resolveOxlintBytePositions(bytes, [offset], "edge.tsrx"),
+      () => resolveOxlintBytePositions(bytes, [offset], "edge.tsui"),
       /invalid diagnostic byte offset/u,
     );
   }
   for (const offset of [3, 7, 8, 9]) {
     assert.throws(
-      () => resolveOxlintBytePositions(bytes, [offset], "edge.tsrx"),
+      () => resolveOxlintBytePositions(bytes, [offset], "edge.tsui"),
       /splits UTF-8/u,
     );
   }
 });
 
 test("npm wrapper matches canonical Oxlint line and UTF-8 byte columns after Unicode", async () => {
-  const cwd = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsrx-lint-unicode-location-")));
+  const cwd = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsui-lint-unicode-location-")));
   const unicode = [
     "export function View() @{",
     '  const prior = "π";',
@@ -207,7 +207,7 @@ test("npm wrapper matches canonical Oxlint line and UTF-8 byte columns after Uni
     { name: "ascii", source: unicode.replace("π", "p").replace("🍄", "m") },
   ];
   for (const fixture of cases) {
-    fixture.sourcePath = join(cwd, `${fixture.name}.tsrx`);
+    fixture.sourcePath = join(cwd, `${fixture.name}.tsui`);
     fixture.controlPath = join(cwd, `${fixture.name}.tsx`);
     fixture.controlFilename = `${fixture.name}.tsx`;
     await writeFile(fixture.sourcePath, fixture.source);
@@ -264,7 +264,7 @@ test("npm wrapper matches canonical Oxlint line and UTF-8 byte columns after Uni
         // position in the same place, whichever reporter this environment
         // selects. The merged report must too. See the fidelity test below.
         diagnosticPattern(composedReporter, {
-          file: `${fixture.name}.tsrx`,
+          file: `${fixture.name}.tsui`,
           line: controlSpan.line,
           column: controlSpan.column,
           severity: "error",
@@ -277,8 +277,8 @@ test("npm wrapper matches canonical Oxlint line and UTF-8 byte columns after Uni
 });
 
 test("npm wrapper matches canonical Oxlint across CR, LF, and CRLF line starts", async () => {
-  const cwd = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsrx-lint-line-endings-")));
-  const sourcePath = join(cwd, "lines.tsrx");
+  const cwd = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsui-lint-line-endings-")));
+  const sourcePath = join(cwd, "lines.tsui");
   const controlPath = join(cwd, "lines.tsx");
   const source =
     'export function Lines() @{ void "π";\rdebugger;\r\nvar value = 0;\nvoid value;\r}';
@@ -307,14 +307,14 @@ test("npm wrapper matches canonical Oxlint across CR, LF, and CRLF line starts",
 });
 
 test("discovers one JSONC Oxlint config and applies rules, severities, and per-file overrides", async () => {
-  const cwd = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsrx-lint-config-")));
-  const tsrx = join(cwd, "view.tsrx");
+  const cwd = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsui-lint-config-")));
+  const tsui = join(cwd, "view.tsui");
   const tsx = join(cwd, "view.tsx");
   const config = join(cwd, ".oxlintrc.jsonc");
   await writeFile(
     config,
     `{
-      // The same config governs TSRX and ordinary TSX.
+      // The same config governs TSUI and ordinary TSX.
       "plugins": ["react"],
       "rules": {
         "no-debugger": "error",
@@ -333,37 +333,37 @@ test("discovers one JSONC Oxlint config and applies rules, severities, and per-f
     }\n`,
   );
   await writeFile(
-    tsrx,
-    "export function Tsrx(value: unknown) @{ debugger; console.log(window, projectGlobal, missingGlobal, value == null); <Missing />; }\n",
+    tsui,
+    "export function Tsui(value: unknown) @{ debugger; console.log(window, projectGlobal, missingGlobal, value == null); <Missing />; }\n",
   );
   await writeFile(
     tsx,
     "export function Tsx(value: unknown) { debugger; console.log(value == null); return <Missing />; }\n",
   );
 
-  const result = await run(cwd, ["--format=json", tsrx, tsx]);
+  const result = await run(cwd, ["--format=json", tsui, tsx]);
   assert.equal(result.code, 1, result.stderr || result.stdout);
   const output = json(result);
 
-  assert.equal(diagnostic(output, tsrx, "no-debugger")?.severity, "error");
-  assert.equal(diagnostic(output, tsrx, "no-console")?.severity, "warning");
-  assert.equal(diagnostic(output, tsrx, "eqeqeq")?.severity, "error");
+  assert.equal(diagnostic(output, tsui, "no-debugger")?.severity, "error");
+  assert.equal(diagnostic(output, tsui, "no-console")?.severity, "warning");
+  assert.equal(diagnostic(output, tsui, "eqeqeq")?.severity, "error");
   const undefinedDiagnostics = output.diagnostics.filter(
-    (item) => item.filename === tsrx && item.rule === "no-undef",
+    (item) => item.filename === tsui && item.rule === "no-undef",
   );
   assert.ok(undefinedDiagnostics.some((item) => /missingGlobal/.test(item.message)));
   assert.ok(undefinedDiagnostics.every((item) => !/window|projectGlobal/.test(item.message)));
-  assert.equal(diagnostic(output, tsrx, "jsx-no-undef")?.severity, "error");
+  assert.equal(diagnostic(output, tsui, "jsx-no-undef")?.severity, "error");
   assert.equal(diagnostic(output, tsx, "jsx-no-undef")?.severity, "error");
   assert.equal(diagnostic(output, tsx, "no-debugger"), undefined);
   assert.equal(diagnostic(output, tsx, "no-console")?.severity, "warning");
   assert.equal(diagnostic(output, tsx, "eqeqeq")?.severity, "error");
   assert.equal(output.number_of_files, 2);
-  assert.equal(output.oxcTsrx.files.tsrx, 1);
-  assert.equal(output.oxcTsrx.files.standard, 1);
-  assert.equal(output.oxcTsrx.parseCount, 2);
-  assert.equal(output.oxcTsrx.configLoads, 1);
-  assert.equal(output.oxcTsrx.configPath, await realpath(config));
+  assert.equal(output.oxcTsui.files.tsui, 1);
+  assert.equal(output.oxcTsui.files.standard, 1);
+  assert.equal(output.oxcTsui.parseCount, 2);
+  assert.equal(output.oxcTsui.configLoads, 1);
+  assert.equal(output.oxcTsui.configPath, await realpath(config));
 
   const stockTsxResult = await run(cwd, ["--format=json", tsx], stock);
   assert.equal(stockTsxResult.code, 1, stockTsxResult.stderr || stockTsxResult.stdout);
@@ -378,14 +378,14 @@ test("discovers one JSONC Oxlint config and applies rules, severities, and per-f
     assert.equal(candidate?.labels[0]?.span.length, control?.labels[0]?.span.length, rule);
   }
 
-  const stockTsrxResult = await run(cwd, ["--format=json", tsrx], stock);
-  assert.equal(stockTsrxResult.code, 1);
-  assert.equal(json(stockTsrxResult).number_of_files, 0);
+  const stockTsuiResult = await run(cwd, ["--format=json", tsui], stock);
+  assert.equal(stockTsuiResult.code, 1);
+  assert.equal(json(stockTsuiResult).number_of_files, 0);
 });
 
 test("explicit config extends files and CLI filters override configured severities", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsrx-lint-extends-"));
-  const source = join(cwd, "source.tsrx");
+  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsui-lint-extends-"));
+  const source = join(cwd, "source.tsui");
   const base = join(cwd, "base.json");
   const config = join(cwd, "lint.json");
   await writeFile(base, '{ "rules": { "no-var": "error", "no-debugger": "off" } }\n');
@@ -424,22 +424,22 @@ test("explicit config extends files and CLI filters override configured severiti
 });
 
 test("a materialized Vite config keeps object extends, overrides, and ignores rooted at its authored base", async () => {
-  const cwd = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsrx-lint-materialized-base-")));
+  const cwd = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsui-lint-materialized-base-")));
   const materialized = await realpath(
-    await mkdtemp(join(tmpdir(), "oxc-tsrx-lint-materialized-config-")),
+    await mkdtemp(join(tmpdir(), "oxc-tsui-lint-materialized-config-")),
   );
   await mkdir(join(cwd, "src"), { recursive: true });
-  const active = join(cwd, "src/active.tsrx");
-  const ignored = join(cwd, "src/ignored.tsrx");
+  const active = join(cwd, "src/active.tsui");
+  const ignored = join(cwd, "src/ignored.tsui");
   const config = join(materialized, ".oxlintrc.json");
   await writeFile(
     config,
     JSON.stringify({
       extends: [{ rules: { "no-debugger": "error" } }],
-      ignorePatterns: ["src/ignored.tsrx"],
+      ignorePatterns: ["src/ignored.tsui"],
       overrides: [
         {
-          files: ["src/**/*.tsrx"],
+          files: ["src/**/*.tsui"],
           rules: { "no-console": "error" },
         },
       ],
@@ -474,37 +474,37 @@ test("a materialized Vite config keeps object extends, overrides, and ignores ro
   );
 });
 
-test("ignorePatterns filter a batch and configured safe fixes reparse both TSRX and TSX", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsrx-lint-fix-config-"));
-  const tsrx = join(cwd, "fix.tsrx");
+test("ignorePatterns filter a batch and configured safe fixes reparse both TSUI and TSX", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsui-lint-fix-config-"));
+  const tsui = join(cwd, "fix.tsui");
   const tsx = join(cwd, "fix.tsx");
-  const ignored = join(cwd, "ignored.tsrx");
+  const ignored = join(cwd, "ignored.tsui");
   await writeFile(
     join(cwd, ".oxlintrc.json"),
     `{
-      "ignorePatterns": ["ignored.tsrx"],
+      "ignorePatterns": ["ignored.tsui"],
       "rules": { "no-var": "error", "no-debugger": "error" }
     }\n`,
   );
-  await writeFile(tsrx, "export function Tsrx() @{ var value = 1; void value; }\n");
+  await writeFile(tsui, "export function Tsui() @{ var value = 1; void value; }\n");
   await writeFile(tsx, "export function Tsx() { var value = 1; void value; }\n");
   await writeFile(ignored, "export function Ignored() @{ debugger; }\n");
 
-  const result = await run(cwd, ["--format=json", "--fix", tsrx, tsx, ignored]);
+  const result = await run(cwd, ["--format=json", "--fix", tsui, tsx, ignored]);
   assert.equal(result.code, 0, result.stderr || result.stdout);
   const output = json(result);
   assert.equal(output.number_of_files, 2);
   assert.equal(output.diagnostics.length, 0);
-  assert.equal(output.oxcTsrx.fixes.applied, 2);
-  assert.equal(output.oxcTsrx.reparseCount, 2);
-  assert.doesNotMatch(await readFile(tsrx, "utf8"), /\bvar\b/);
+  assert.equal(output.oxcTsui.fixes.applied, 2);
+  assert.equal(output.oxcTsui.reparseCount, 2);
+  assert.doesNotMatch(await readFile(tsui, "utf8"), /\bvar\b/);
   assert.doesNotMatch(await readFile(tsx, "utf8"), /\bvar\b/);
   assert.match(await readFile(ignored, "utf8"), /debugger/);
 });
 
 test("denyWarnings and maxWarnings preserve Oxlint warning exit policy", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsrx-lint-warning-policy-"));
-  const source = join(cwd, "source.tsrx");
+  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsui-lint-warning-policy-"));
+  const source = join(cwd, "source.tsui");
   const denyWarnings = join(cwd, "deny-warnings.json");
   const maxWarnings = join(cwd, "max-warnings.json");
   await writeFile(source, "export function View() @{ debugger; }\n");
@@ -547,8 +547,8 @@ test("unsupported JS plugins, type-aware mode, and JS config modules fail before
   ];
 
   for (const fixture of cases) {
-    const cwd = await mkdtemp(join(tmpdir(), `oxc-tsrx-lint-${fixture.name}-`));
-    const source = join(cwd, "source.tsrx");
+    const cwd = await mkdtemp(join(tmpdir(), `oxc-tsui-lint-${fixture.name}-`));
+    const source = join(cwd, "source.tsui");
     await writeFile(join(cwd, fixture.configName), fixture.config);
     await writeFile(source, "export function View() @{ debugger; }\n");
     const result = await run(cwd, ["--format=json", source]);
@@ -558,33 +558,33 @@ test("unsupported JS plugins, type-aware mode, and JS config modules fail before
   }
 });
 
-// The three tests below pin one property: composing a `.tsrx` file into a batch
+// The three tests below pin one property: composing a `.tsui` file into a batch
 // must leave the report a report. Each of them reproduces a specific way the
 // merged output stopped being one.
 
-/** A project with one ordinary file, one TSRX file, and one unparseable TSRX file. */
+/** A project with one ordinary file, one TSUI file, and one unparseable TSUI file. */
 async function mixedProject(name) {
-  const cwd = await realpath(await mkdtemp(join(tmpdir(), `oxc-tsrx-lint-${name}-`)));
+  const cwd = await realpath(await mkdtemp(join(tmpdir(), `oxc-tsui-lint-${name}-`)));
   await mkdir(join(cwd, "src"), { recursive: true });
   await writeFile(
     join(cwd, "src/util.ts"),
     "export function total() {\n  let unusedTotal = 0;\n  debugger;\n}\n",
   );
   await writeFile(
-    join(cwd, "src/Counter.tsrx"),
+    join(cwd, "src/Counter.tsui"),
     "export function Counter() @{\n  var legacy = 1;\n  <div>hi</div>\n}\n",
   );
   await writeFile(
-    join(cwd, "src/Broken.tsrx"),
+    join(cwd, "src/Broken.tsui"),
     "export function Broken() @{\n  let x = 1;\n  <main>\n    <h1>hi</h1>\n}\n",
   );
   return cwd;
 }
 
-test("a .tsrx file in the batch leaves ordinary diagnostics byte-identical to canonical Oxlint", async () => {
+test("a .tsui file in the batch leaves ordinary diagnostics byte-identical to canonical Oxlint", async () => {
   const cwd = await mixedProject("report-fidelity");
 
-  // The control is what the user saw before they adopted TSRX: canonical Oxlint
+  // The control is what the user saw before they adopted TSUI: canonical Oxlint
   // on the ordinary file alone, in this environment's own reporter.
   const control = await run(cwd, [...controlFormat, "src/util.ts"], stock);
   assert.equal(control.code, 0, control.stderr || control.stdout);
@@ -604,27 +604,27 @@ test("a .tsrx file in the batch leaves ordinary diagnostics byte-identical to ca
     `the control lost its own code separator, position, or help text:\n${control.stdout}`,
   );
 
-  const merged = await runCompanion(cwd, ["src/util.ts", "src/Counter.tsrx"]);
+  const merged = await runCompanion(cwd, ["src/util.ts", "src/Counter.tsui"]);
   assert.equal(merged.code, 0, merged.stderr || merged.stdout);
   assert.equal(
     reporterOf(merged.stdout),
     composedReporter,
-    `adding a .tsrx file changed which reporter answered:\n${merged.stdout}`,
+    `adding a .tsui file changed which reporter answered:\n${merged.stdout}`,
   );
   const mergedLines = merged.stdout.split("\n");
   for (const line of controlLines) {
     assert.ok(
       mergedLines.includes(line),
-      `adding a .tsrx file changed an ordinary file's diagnostic.\nexpected line: ${line}\ngot:\n${merged.stdout}`,
+      `adding a .tsui file changed an ordinary file's diagnostic.\nexpected line: ${line}\ngot:\n${merged.stdout}`,
     );
   }
-  // The TSRX half has no help text of its own to print yet, but it must still
+  // The TSUI half has no help text of its own to print yet, but it must still
   // carry its position and separate its code from its message the way every
   // other diagnostic in the same report does.
   assert.match(
     merged.stdout,
     diagnosticPattern(composedReporter, {
-      file: "src/Counter.tsrx",
+      file: "src/Counter.tsui",
       line: 2,
       column: 7,
       severity: "warning",
@@ -635,7 +635,7 @@ test("a .tsrx file in the batch leaves ordinary diagnostics byte-identical to ca
   assert.match(merged.stdout, /Variable 'legacy'/u, merged.stdout);
 });
 
-test("a .tsrx syntax error is a positioned diagnostic that leaves the rest of the batch reporting", async () => {
+test("a .tsui syntax error is a positioned diagnostic that leaves the rest of the batch reporting", async () => {
   const cwd = await mixedProject("report-syntax-error");
 
   const control = await run(cwd, [...controlFormat, "src/util.ts"], stock);
@@ -643,10 +643,10 @@ test("a .tsrx syntax error is a positioned diagnostic that leaves the rest of th
   const controlLines = diagnosticLines(control.stdout);
 
   // The invocation that used to be the worst case: a good ordinary file, a good
-  // `.tsrx` file, and one `.tsrx` file that cannot be projected. It exited 2 with
+  // `.tsui` file, and one `.tsui` file that cannot be projected. It exited 2 with
   // empty stdout and a bare stderr line naming no file, so one typo discarded
   // every other file's diagnostics.
-  const result = await runCompanion(cwd, ["src/util.ts", "src/Counter.tsrx", "src/Broken.tsrx"]);
+  const result = await runCompanion(cwd, ["src/util.ts", "src/Counter.tsui", "src/Broken.tsui"]);
   // Exit 1 is canonical Oxlint's "diagnostics were found", the code a `.ts`
   // parse error already produced. Exit 2 stays reserved for the tool failing.
   assert.equal(result.code, 1, result.stderr || result.stdout);
@@ -664,12 +664,12 @@ test("a .tsrx syntax error is a positioned diagnostic that leaves the rest of th
       `the batch dropped an ordinary file's diagnostic.\nexpected line: ${line}\ngot:\n${result.stdout}`,
     );
   }
-  // The good `.tsrx` file's own diagnostics survive its broken sibling too. This
+  // The good `.tsui` file's own diagnostics survive its broken sibling too. This
   // is the half no wrapper change could ever have reached.
   assert.match(
     result.stdout,
     diagnosticPattern(composedReporter, {
-      file: "src/Counter.tsrx",
+      file: "src/Counter.tsui",
       line: 2,
       column: 7,
       severity: "warning",
@@ -683,7 +683,7 @@ test("a .tsrx syntax error is a positioned diagnostic that leaves the rest of th
   // expected position from the byte offset the native leaf emitted rather than
   // hardcoding it, so this fails if the offset ever stops being an authored
   // UTF-8 index.
-  const brokenPath = join(cwd, "src/Broken.tsrx");
+  const brokenPath = join(cwd, "src/Broken.tsui");
   const native = await run(cwd, ["--format=json", brokenPath]);
   assert.equal(native.code, 1, native.stderr || native.stdout);
   const failures = json(native).diagnostics;
@@ -706,11 +706,11 @@ test("a .tsrx syntax error is a positioned diagnostic that leaves the rest of th
     result.stdout,
     composedReporter === "github"
       ? new RegExp(
-          `^::error file=src/Broken\\.tsrx,line=${position.line},endLine=\\d+,col=${position.column},endColumn=\\d+,title=oxlint::.*unterminated`,
+          `^::error file=src/Broken\\.tsui,line=${position.line},endLine=\\d+,col=${position.column},endColumn=\\d+,title=oxlint::.*unterminated`,
           "mu",
         )
       : new RegExp(
-          `^src/Broken\\.tsrx:${position.line}:${position.column}: error: .*unterminated`,
+          `^src/Broken\\.tsui:${position.line}:${position.column}: error: .*unterminated`,
           "mu",
         ),
     `the syntax error did not render as a positioned diagnostic:\n${result.stdout}`,
@@ -733,18 +733,18 @@ test("a .tsrx syntax error is a positioned diagnostic that leaves the rest of th
   assert.doesNotMatch(result.stdout, /warning\(s\)|error\(s\)/u, result.stdout);
 });
 
-test("a batch of nothing but .tsrx files still closes with both summary lines", async () => {
-  const cwd = await mixedProject("report-tsrx-only");
+test("a batch of nothing but .tsui files still closes with both summary lines", async () => {
+  const cwd = await mixedProject("report-tsui-only");
 
   // The invocation shape that kept the second summary line missing after the
-  // rest of it was fixed. Every positional a `.tsrx` path is the one shape that
+  // rest of it was fixed. Every positional a `.tsui` path is the one shape that
   // never starts canonical Oxlint, and canonical Oxlint was the only half
   // reporting a thread count, so this batch printed its counts and stopped -
   // which is exactly the missing line Vite+ answers with `error: Linting could
   // not start`. It is also the shape a `staged: {'*': 'vp check --fix'}`
-  // pre-commit hook produces on a commit that stages only `.tsrx` files, so it
+  // pre-commit hook produces on a commit that stages only `.tsui` files, so it
   // is the shape the fix mattered most on and the one it reached last.
-  const result = await runCompanion(cwd, ["src/Counter.tsrx"]);
+  const result = await runCompanion(cwd, ["src/Counter.tsui"]);
   assert.equal(result.code, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /^Found 1 warning and 0 errors\.$/mu, result.stdout);
   const finished =
@@ -753,7 +753,7 @@ test("a batch of nothing but .tsrx files still closes with both summary lines", 
     );
   assert.ok(
     finished,
-    `a batch of nothing but .tsrx files stopped after the counts:\n${result.stdout}`,
+    `a batch of nothing but .tsui files stopped after the counts:\n${result.stdout}`,
   );
   // The count comes from the native leaf, which counts the threads it really
   // linted on. Any positive integer is that measurement working; what must
@@ -761,12 +761,12 @@ test("a batch of nothing but .tsrx files still closes with both summary lines", 
   // that the leaf never took.
   assert.ok(
     Number.parseInt(finished[1], 10) >= 1,
-    `the .tsrx-only batch reported an unmeasured thread count:\n${result.stdout}`,
+    `the .tsui-only batch reported an unmeasured thread count:\n${result.stdout}`,
   );
   assert.doesNotMatch(result.stdout, /warning\(s\)|error\(s\)/u, result.stdout);
 });
 
-test("a nonexistent .tsrx positional reports canonical Oxlint's unmatched-pattern error", async () => {
+test("a nonexistent .tsui positional reports canonical Oxlint's unmatched-pattern error", async () => {
   const cwd = await mixedProject("report-unmatched");
 
   // Canonical Oxlint on a nonexistent ordinary file is the precedent: this
@@ -805,11 +805,11 @@ test("a nonexistent .tsrx positional reports canonical Oxlint's unmatched-patter
   assert.equal(control.code, 1, control.stderr || control.stdout);
   assert.match(control.stdout, /No files found to lint/u, control.stdout);
 
-  const missing = await runCompanion(cwd, ["src/Missing.tsrx"]);
+  const missing = await runCompanion(cwd, ["src/Missing.tsui"]);
   assert.equal(
     missing.code,
     control.code,
-    `a mistyped .tsrx filename exited ${missing.code} with stdout:\n${missing.stdout}`,
+    `a mistyped .tsui filename exited ${missing.code} with stdout:\n${missing.stdout}`,
   );
   assert.equal(messageOf(missing.stdout), messageOf(control.stdout));
   assert.deepEqual(
@@ -825,7 +825,7 @@ test("a nonexistent .tsrx positional reports canonical Oxlint's unmatched-patter
     stock,
   );
   assert.equal(controlAllowed.code, 0, controlAllowed.stderr || controlAllowed.stdout);
-  const allowed = await runCompanion(cwd, ["--no-error-on-unmatched-pattern", "src/Missing.tsrx"]);
+  const allowed = await runCompanion(cwd, ["--no-error-on-unmatched-pattern", "src/Missing.tsui"]);
   assert.equal(allowed.code, controlAllowed.code, allowed.stderr || allowed.stdout);
   assert.equal(messageOf(allowed.stdout), messageOf(controlAllowed.stdout));
   assert.deepEqual(
@@ -837,7 +837,7 @@ test("a nonexistent .tsrx positional reports canonical Oxlint's unmatched-patter
   // Canonical Oxlint only errors when the whole invocation matched nothing, so a
   // batch that still has work to do must keep exiting on that work alone.
   const controlMixed = await run(cwd, ["src/Missing.ts", "src/util.ts"], stock);
-  const mixed = await runCompanion(cwd, ["src/Missing.tsrx", "src/util.ts"]);
+  const mixed = await runCompanion(cwd, ["src/Missing.tsui", "src/util.ts"]);
   assert.equal(controlMixed.code, 0, controlMixed.stderr || controlMixed.stdout);
   assert.equal(mixed.code, controlMixed.code, mixed.stderr || mixed.stdout);
   assert.match(
@@ -859,22 +859,22 @@ test("a nonexistent .tsrx positional reports canonical Oxlint's unmatched-patter
 // fixture, never from a sentence written into this file, so the day canonical
 // Oxlint rewords one of them these fail instead of silently drifting.
 
-test("a flag canonical Oxlint does not know reads as unknown beside a .tsrx path too", async () => {
+test("a flag canonical Oxlint does not know reads as unknown beside a .tsui path too", async () => {
   const cwd = await mixedProject("unknown-option");
 
   // The control: the same bogus flag on the ordinary path a user would have
-  // typed before adopting TSRX.
+  // typed before adopting TSUI.
   const control = await run(cwd, ["--frobnicate", "src/util.ts"], stock);
   assert.equal(control.code, 1, control.stderr || control.stdout);
   assert.match(control.stderr, /--frobnicate/u, control.stderr);
   assert.doesNotMatch(control.stderr, /not yet supported/u, control.stderr);
 
-  const tsrx = await runCompanion(cwd, ["--frobnicate", "src/Counter.tsrx"]);
-  assert.equal(tsrx.stderr, control.stderr, `stderr diverged:\n${tsrx.stderr}`);
-  assert.equal(tsrx.code, control.code, tsrx.stderr || tsrx.stdout);
-  assert.equal(tsrx.stdout, "", tsrx.stdout);
+  const tsui = await runCompanion(cwd, ["--frobnicate", "src/Counter.tsui"]);
+  assert.equal(tsui.stderr, control.stderr, `stderr diverged:\n${tsui.stderr}`);
+  assert.equal(tsui.code, control.code, tsui.stderr || tsui.stdout);
+  assert.equal(tsui.stdout, "", tsui.stdout);
 
-  // A directory that happens to contain a `.tsrx` file must answer the same way.
+  // A directory that happens to contain a `.tsui` file must answer the same way.
   const directory = await runCompanion(cwd, ["--frobnicate", "src"]);
   assert.equal(directory.stderr, control.stderr, directory.stderr);
   assert.equal(directory.code, control.code, directory.stderr || directory.stdout);
@@ -882,7 +882,7 @@ test("a flag canonical Oxlint does not know reads as unknown beside a .tsrx path
   // An inline value names the option, not the whole token, exactly as the
   // control does.
   const controlInline = await run(cwd, ["--frobnicate=1", "src/util.ts"], stock);
-  const inline = await runCompanion(cwd, ["--frobnicate=1", "src/Counter.tsrx"]);
+  const inline = await runCompanion(cwd, ["--frobnicate=1", "src/Counter.tsui"]);
   assert.equal(inline.stderr, controlInline.stderr, inline.stderr);
   assert.equal(inline.code, controlInline.code, inline.stderr || inline.stdout);
 
@@ -893,7 +893,7 @@ test("a flag canonical Oxlint does not know reads as unknown beside a .tsrx path
   assert.equal(ordinary.code, control.code, ordinary.stderr || ordinary.stdout);
 });
 
-test("a real Oxlint flag the TSRX lane has not implemented still says so", async () => {
+test("a real Oxlint flag the TSUI lane has not implemented still says so", async () => {
   const cwd = await mixedProject("unsupported-option");
 
   // Prove against the live control that `--fix-suggestions` really is an Oxlint
@@ -906,26 +906,26 @@ test("a real Oxlint flag the TSRX lane has not implemented still says so", async
   assert.equal(control.code, 0, control.stderr || control.stdout);
   assert.doesNotMatch(control.stderr, /is not expected in this context/u, control.stderr);
 
-  const unsupported = await runCompanion(cwd, ["--fix-suggestions", "src/Counter.tsrx"]);
+  const unsupported = await runCompanion(cwd, ["--fix-suggestions", "src/Counter.tsui"]);
   assert.equal(unsupported.code, 2, unsupported.stderr || unsupported.stdout);
-  assert.match(unsupported.stderr, /--fix-suggestions is not yet supported for \.tsrx/u);
+  assert.match(unsupported.stderr, /--fix-suggestions is not yet supported for \.tsui/u);
   assert.doesNotMatch(unsupported.stderr, /is not expected in this context/u);
 });
 
 test("a native lint failure is attributed to the command the user ran", async () => {
   const cwd = await mixedProject("error-attribution");
 
-  const failure = await runCompanion(cwd, ["--config", "no-such-config.json", "src/Counter.tsrx"]);
+  const failure = await runCompanion(cwd, ["--config", "no-such-config.json", "src/Counter.tsui"]);
   assert.equal(failure.code, 2, failure.stdout);
-  // The leaf labels itself `oxc-tsrx:` because that is correct when it is run
+  // The leaf labels itself `oxc-tsui:` because that is correct when it is run
   // directly as the capability target. The user typed `oxlint`.
-  assert.doesNotMatch(failure.stderr, /^oxc-tsrx(?:-lint)?: /mu, failure.stderr);
-  assert.match(failure.stderr, /^oxlint \(oxc-tsrx\): /mu, failure.stderr);
+  assert.doesNotMatch(failure.stderr, /^oxc-tsui(?:-lint)?: /mu, failure.stderr);
+  assert.match(failure.stderr, /^oxlint \(oxc-tsui\): /mu, failure.stderr);
   assert.match(failure.stderr, /no-such-config\.json/u, failure.stderr);
 });
 
-test("oxc-tsrx accepts --help and --version instead of calling them unknown commands", async () => {
-  const cwd = await mixedProject("oxc-tsrx-flags");
+test("oxc-tsui accepts --help and --version instead of calling them unknown commands", async () => {
+  const cwd = await mixedProject("oxc-tsui-flags");
   const manifest = JSON.parse(
     await readFile(join(root, "packages/toolchain/package.json"), "utf8"),
   );
@@ -933,7 +933,7 @@ test("oxc-tsrx accepts --help and --version instead of calling them unknown comm
 
   const subcommand = await runProvider(["help"]);
   assert.equal(subcommand.code, 0, subcommand.stderr);
-  assert.match(subcommand.stdout, /^oxc-tsrx\n\nUsage:/u, subcommand.stdout);
+  assert.match(subcommand.stdout, /^oxc-tsui\n\nUsage:/u, subcommand.stdout);
 
   for (const flag of ["--help", "-h"]) {
     const result = await runProvider([flag]);
@@ -945,7 +945,7 @@ test("oxc-tsrx accepts --help and --version instead of calling them unknown comm
   for (const flag of ["--version", "-V"]) {
     const result = await runProvider([flag]);
     assert.equal(result.code, 0, `${flag}: ${result.stderr}`);
-    assert.equal(result.stdout, `oxc-tsrx ${manifest.version}\n`, flag);
+    assert.equal(result.stdout, `oxc-tsui ${manifest.version}\n`, flag);
     assert.equal(result.stderr, "", flag);
   }
 
@@ -960,23 +960,23 @@ test("the drop-in oxlint skips gitignored trees and survives a file list past th
   // hand every copy to the native leaf on the command line: hundreds of thousands of paths,
   // then spawn E2BIG. Discovery now walks with .gitignore honoured, and a long list travels in
   // a file, which is also what keeps a few hundred paths under Windows's 32 KiB command line.
-  const directory = await mkdtemp(join(tmpdir(), "oxc-tsrx-discovery-launcher-"));
+  const directory = await mkdtemp(join(tmpdir(), "oxc-tsui-discovery-launcher-"));
   await mkdir(join(directory, "src"), { recursive: true });
   await mkdir(join(directory, "ignored/copy"), { recursive: true });
   await mkdir(join(directory, "many"), { recursive: true });
   await writeFile(join(directory, ".gitignore"), "ignored/\n");
   await writeFile(join(directory, ".oxlintrc.json"), '{ "rules": { "no-debugger": "error" } }\n');
   const offending = "export function View() @{\n  debugger;\n  <p>hi</p>;\n}\n";
-  await writeFile(join(directory, "src/a.tsrx"), offending);
+  await writeFile(join(directory, "src/a.tsui"), offending);
   await writeFile(join(directory, "src/ordinary.ts"), "export const ordinary = 1;\n");
-  await writeFile(join(directory, "ignored/copy/b.tsrx"), offending);
+  await writeFile(join(directory, "ignored/copy/b.tsui"), offending);
   const count = 1500;
   await Promise.all(
     Array.from({ length: count }, (_, index) =>
-      writeFile(join(directory, "many", `component-number-${index}.tsrx`), "export function Ok() @{\n  <p>ok</p>;\n}\n"),
+      writeFile(join(directory, "many", `component-number-${index}.tsui`), "export function Ok() @{\n  <p>ok</p>;\n}\n"),
     ),
   );
-  const listBytes = count * (join(directory, "many", "component-number-0000.tsrx").length + 1);
+  const listBytes = count * (join(directory, "many", "component-number-0000.tsui").length + 1);
   assert.ok(listBytes > 24_000, `the list must exceed the inline budget (${listBytes} bytes)`);
 
   const result = await runCompanion(directory, ["--format=json", "."]);
@@ -985,20 +985,20 @@ test("the drop-in oxlint skips gitignored trees and survives a file list past th
   assert.equal(output.number_of_files, count + 2, "every discovered file, and nothing from ignored/");
   const files = new Set(output.diagnostics.map((item) => item.filename));
   assert.equal(files.size, 1);
-  assert.ok([...files][0].endsWith("src/a.tsrx"), [...files][0]);
+  assert.ok([...files][0].endsWith("src/a.tsui"), [...files][0]);
   await rm(directory, { recursive: true, force: true });
 });
 
 test("the drop-in oxlint names and positions a file OXC cannot parse and keeps the batch", async () => {
-  // tsrx-org/oxc#79: the whole run used to exit 2 with an unattributed parse failure.
-  const directory = await mkdtemp(join(tmpdir(), "oxc-tsrx-parse-failure-launcher-"));
+  // old report 79: the whole run used to exit 2 with an unattributed parse failure.
+  const directory = await mkdtemp(join(tmpdir(), "oxc-tsui-parse-failure-launcher-"));
   await mkdir(join(directory, "src"), { recursive: true });
   await writeFile(join(directory, ".oxlintrc.json"), '{ "rules": { "no-debugger": "error" } }\n');
   await writeFile(
-    join(directory, "src/Probe.tsrx"),
+    join(directory, "src/Probe.tsui"),
     "export function Probe() @{\n\tconst element = document.createElement('div');\n\tdocument./*completion*/;\n\t<div>{element.dataset}</div>\n}\n",
   );
-  await writeFile(join(directory, "src/Clean.tsrx"), "export function Clean() @{\n\tdebugger;\n\t<p>hi</p>\n}\n");
+  await writeFile(join(directory, "src/Clean.tsui"), "export function Clean() @{\n\tdebugger;\n\t<p>hi</p>\n}\n");
   await writeFile(join(directory, "src/ordinary.ts"), "export const ordinary = 1;\n");
 
   const result = await runCompanion(directory, ["."]);
@@ -1010,14 +1010,14 @@ test("the drop-in oxlint names and positions a file OXC cannot parse and keeps t
   assert.match(
     result.stdout,
     composedReporter === "github"
-      ? /^::error file=src\/Probe\.tsrx,line=3,endLine=\d+,col=\d+,endColumn=\d+,title=oxlint::src\/Probe\.tsrx:3:\d+: OXC parse failed: /mu
-      : /^src\/Probe\.tsrx:3:\d+: error: OXC parse failed: /mu,
+      ? /^::error file=src\/Probe\.tsui,line=3,endLine=\d+,col=\d+,endColumn=\d+,title=oxlint::src\/Probe\.tsui:3:\d+: OXC parse failed: /mu
+      : /^src\/Probe\.tsui:3:\d+: error: OXC parse failed: /mu,
     result.stdout,
   );
   assert.match(
     result.stdout,
     diagnosticPattern(composedReporter, {
-      file: "src/Clean.tsrx",
+      file: "src/Clean.tsui",
       line: 2,
       severity: "error",
       code: "eslint(no-debugger)",

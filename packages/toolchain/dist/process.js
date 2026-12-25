@@ -32,7 +32,7 @@ function traceRunEnd(trace, started, executable, args, status, signal) {
 }
 function runCaptured(executable, args, options = {}) {
 	return new Promise((resolveRun, rejectRun) => {
-		const trace = process.env.OXC_TSRX_TRACE_FILE;
+		const trace = process.env.OXC_TSUI_TRACE_FILE;
 		const started = Date.now();
 		if (trace) traceRunStart(trace, started, executable, args);
 		const child = spawn(executable, args, {
@@ -66,7 +66,7 @@ function runCaptured(executable, args, options = {}) {
 }
 function runPassthrough(executable, args, options = {}) {
 	return new Promise((resolveRun, rejectRun) => {
-		const trace = process.env.OXC_TSRX_TRACE_FILE;
+		const trace = process.env.OXC_TSUI_TRACE_FILE;
 		const started = Date.now();
 		if (trace) traceRunStart(trace, started, executable, args);
 		const child = spawn(executable, args, {

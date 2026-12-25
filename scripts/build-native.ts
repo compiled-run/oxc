@@ -2,20 +2,20 @@
 // Build the one multi-call native executable, then materialize the `argv[0]`
 // aliases it still answers to.
 //
-// `crates/oxc_tsrx_cli` used to produce three release binaries. They are now a
+// `crates/oxc_tsui_cli` used to produce three release binaries. They are now a
 // single busybox-style executable that picks its tool from `argv[0]` or from a
-// leading subcommand. Tools that spawn `target/release/oxc-tsrx` with a
+// leading subcommand. Tools that spawn `target/release/oxc-tsui` with a
 // subcommand need nothing extra, but a caller that can only name a file still
 // needs the old name to exist. `benchmarks/native-format/budgets.json` is one:
 // its `candidateBinary` is byte-frozen evidence (the file is SHA-256 pinned by
 // tests/acceptance/performance-contract.test.mjs and embedded in
 // docs/acceptance/performance-report.json), so the path has to be made valid
-// rather than edited. Pointing it at plain `oxc-tsrx` would silently benchmark
+// rather than edited. Pointing it at plain `oxc-tsui` would silently benchmark
 // the linter, because that is the no-tool default.
 //
 // The aliases are a local build convenience only. The published platform
 // package still ships exactly one binary: scripts/package-native.ts stages
-// `binaryStems = ["oxc-tsrx"]` and ignores everything else in the bin
+// `binaryStems = ["oxc-tsui"]` and ignores everything else in the bin
 // directory.
 //
 // They are rewritten from scratch on every build, and a plain copy is used
@@ -34,10 +34,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const executableSuffix = process.platform === "win32" ? ".exe" : "";
 
 // Only the names something in this repository actually spawns by file name.
-// `oxc-tsrx-lsp` is deliberately absent: every language-server caller here
-// passes the `lsp` subcommand to `oxc-tsrx`, and an alias nothing reads is an
+// `oxc-tsui-lsp` is deliberately absent: every language-server caller here
+// passes the `lsp` subcommand to `oxc-tsui`, and an alias nothing reads is an
 // unrebuilt file waiting to mislead someone.
-const aliases = ["oxc-tsrx-fmt"];
+const aliases = ["oxc-tsui-fmt"];
 
 const passthrough = process.argv.slice(2);
 const cargoArguments = [
@@ -45,7 +45,7 @@ const cargoArguments = [
   "--release",
   "--locked",
   "-p",
-  "oxc_tsrx_cli",
+  "oxc_tsui_cli",
   "--bins",
   ...passthrough,
 ];
@@ -65,7 +65,7 @@ const triple = targetIndex === -1 ? null : passthrough[targetIndex + 1];
 const binaryDirectory = triple
   ? join(root, "target", triple, "release")
   : join(root, "target", "release");
-const binary = join(binaryDirectory, `oxc-tsrx${executableSuffix}`);
+const binary = join(binaryDirectory, `oxc-tsui${executableSuffix}`);
 
 if (!existsSync(binary)) {
   console.error(`build:native: cargo did not produce ${binary}`);

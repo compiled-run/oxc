@@ -20,26 +20,26 @@ const NATIVE_PROTOCOL_VERSION = 2;
 const OXC_REVISION = "5a6e37e5cf895143a5b34050c50109c46e2ae96a";
 
 const ENVIRONMENTS = {
-  lint: "OXC_TSRX_LINT_BIN",
-  format: "OXC_TSRX_FORMAT_BIN",
-  server: "OXC_TSRX_LSP_BIN",
+  lint: "OXC_TSUI_LINT_BIN",
+  format: "OXC_TSUI_FORMAT_BIN",
+  server: "OXC_TSUI_LSP_BIN",
 };
 
 /**
  * Protocol 2 ships one multi-call native executable instead of three. A
- * platform package that carried `oxc-tsrx`, `oxc-tsrx-fmt`, and `oxc-tsrx-lsp`
+ * platform package that carried `oxc-tsui`, `oxc-tsui-fmt`, and `oxc-tsui-lsp`
  * linked the same oxc parser, linter, and formatter three times; one binary
  * that dispatches on `argv[0]` and on a leading subcommand is a little over
  * half the download.
  */
-const EXECUTABLE = process.platform === "win32" ? "oxc-tsrx.exe" : "oxc-tsrx";
+const EXECUTABLE = process.platform === "win32" ? "oxc-tsui.exe" : "oxc-tsui";
 
 /**
  * Arguments that select a tool inside the multi-call binary. Every JS caller
  * uses the explicit subcommand rather than the `argv[0]` form, because
  * `argv[0]` is not dependable across hosts: a Windows `.cmd` shim and anything
  * that resolves a symlink before exec both report the real file name. Linting
- * needs no subcommand, so `oxc-tsrx FILE...` is unchanged from protocol 1.
+ * needs no subcommand, so `oxc-tsui FILE...` is unchanged from protocol 1.
  */
 const SUBCOMMANDS = {
   lint: [],
@@ -73,28 +73,28 @@ function assertExecutable(path, source) {
   try {
     metadata = statSync(path);
   } catch {
-    throw new Error(`OXC for TSRX native artifact is missing at ${path} (${source})`);
+    throw new Error(`OXC for TSUI native artifact is missing at ${path} (${source})`);
   }
   if (!metadata.isFile()) {
-    throw new Error(`OXC for TSRX native artifact is not a file at ${path} (${source})`);
+    throw new Error(`OXC for TSUI native artifact is not a file at ${path} (${source})`);
   }
   if (process.platform !== "win32" && (metadata.mode & 0o111) === 0) {
-    throw new Error(`OXC for TSRX native artifact is not executable at ${path} (${source})`);
+    throw new Error(`OXC for TSUI native artifact is not executable at ${path} (${source})`);
   }
   return path;
 }
 
 function validateNativeManifest(manifest, packageName, executable) {
-  const metadata = manifest.oxcTsrx;
+  const metadata = manifest.oxcTsui;
   if (manifest.version !== runtimeManifest.version) {
     throw new Error(
-      `OXC for TSRX native package ${packageName} has version ${manifest.version}; ` +
+      `OXC for TSUI native package ${packageName} has version ${manifest.version}; ` +
         `runtime ${runtimeManifest.version} requires an exact match`,
     );
   }
   if (metadata?.nativeProtocolVersion !== NATIVE_PROTOCOL_VERSION) {
     throw new Error(
-      `OXC for TSRX native package ${packageName} has unsupported protocol ` +
+      `OXC for TSUI native package ${packageName} has unsupported protocol ` +
         `${metadata?.nativeProtocolVersion ?? "unknown"}; expected ${NATIVE_PROTOCOL_VERSION}`,
     );
   }
@@ -105,19 +105,19 @@ function validateNativeManifest(manifest, packageName, executable) {
   ).target;
   if (metadata.target !== expectedTarget) {
     throw new Error(
-      `OXC for TSRX native package ${packageName} targets ${metadata.target}; ` +
+      `OXC for TSUI native package ${packageName} targets ${metadata.target}; ` +
         `this process requires ${expectedTarget}`,
     );
   }
   if (metadata.oxcRevision !== OXC_REVISION) {
     throw new Error(
-      `OXC for TSRX native package ${packageName} pins OXC ${metadata.oxcRevision}; ` +
+      `OXC for TSUI native package ${packageName} pins OXC ${metadata.oxcRevision}; ` +
         `runtime ${runtimeManifest.version} requires ${OXC_REVISION}`,
     );
   }
   if (!Array.isArray(metadata.binaries) || !metadata.binaries.includes(executable)) {
     throw new Error(
-      `OXC for TSRX native package ${packageName} does not declare ${executable}`,
+      `OXC for TSUI native package ${packageName} does not declare ${executable}`,
     );
   }
 }
@@ -157,9 +157,9 @@ export function bundledTsgolintExecutable() {
 }
 
 function exportBundledTsgolint() {
-  if (process.env.OXC_TSRX_BUNDLED_TSGOLINT) return;
+  if (process.env.OXC_TSUI_BUNDLED_TSGOLINT) return;
   const executable = bundledTsgolintExecutable();
-  if (executable) process.env.OXC_TSRX_BUNDLED_TSGOLINT = executable;
+  if (executable) process.env.OXC_TSUI_BUNDLED_TSGOLINT = executable;
 }
 
 export function resolveNativeBinary(kind) {
@@ -182,7 +182,7 @@ export function resolveNativeBinary(kind) {
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(
-      `OXC for TSRX native package ${packageName} is unavailable; install it or set ${environment}. ${detail}`,
+      `OXC for TSUI native package ${packageName} is unavailable; install it or set ${environment}. ${detail}`,
     );
   }
   return assertExecutable(join(packageRoot, "bin", EXECUTABLE), packageName);
@@ -233,7 +233,7 @@ function strictConfigJson(config, field) {
   return JSON.stringify(config, function serialize(key, value) {
     if (typeof value === "function" || typeof value === "symbol" || typeof value === "bigint") {
       throw new TypeError(
-        `Vite+ ${field} config contains non-JSON value ${key || "<root>"}; the native TSRX lane requires serializable Oxlint/Oxfmt options`,
+        `Vite+ ${field} config contains non-JSON value ${key || "<root>"}; the native TSUI lane requires serializable Oxlint/Oxfmt options`,
       );
     }
     if (value && typeof value === "object") {
@@ -292,7 +292,7 @@ export async function prepareVitePlusConfig(field, cwd = process.cwd(), explicit
     throw new TypeError(`Vite+ ${field} config must resolve to an object`);
   }
 
-  const directory = await mkdtemp(join(tmpdir(), `oxc-tsrx-vite-plus-${field}-`));
+  const directory = await mkdtemp(join(tmpdir(), `oxc-tsui-vite-plus-${field}-`));
   const filename = field === "lint" ? ".oxlintrc.json" : ".oxfmtrc.json";
   const path = join(directory, filename);
   try {
@@ -372,9 +372,9 @@ function positionalIndices(args, valueOptions) {
   return indices;
 }
 
-export function removeExplicitTsrx(args, valueOptions) {
+export function removeExplicitTsui(args, valueOptions) {
   const positions = positionalIndices(args, valueOptions);
-  const removed = new Set(positions.filter((index) => args[index].split("?")[0].endsWith(".tsrx")));
+  const removed = new Set(positions.filter((index) => args[index].split("?")[0].endsWith(".tsui")));
   return {
     args: args.filter((_, index) => !removed.has(index)),
     hadPositionals: positions.length > 0,
@@ -398,12 +398,12 @@ async function classifyPattern(raw, cwd, positives, patterns, directories) {
     try {
       const metadata = await stat(absolute);
       if (metadata.isFile()) {
-        if (!negative && absolute.endsWith(".tsrx")) positives.add(absolute);
+        if (!negative && absolute.endsWith(".tsui")) positives.add(absolute);
         else if (negative) patterns.push(`!${slash(absolute)}`);
         return;
       }
       if (metadata.isDirectory()) {
-        if (negative) patterns.push(`!${slash(join(absolute, "**/*.tsrx"))}`);
+        if (negative) patterns.push(`!${slash(join(absolute, "**/*.tsui"))}`);
         else directories.push(absolute);
         return;
       }
@@ -443,7 +443,7 @@ async function classifyPatterns(inputs, cwd, positives, patterns, directories) {
 export async function pathArguments(files, budget = 24_000) {
   const bytes = files.reduce((total, file) => total + Buffer.byteLength(file) + 1, 0);
   if (bytes <= budget) return { args: [...files], cleanup: async () => {} };
-  const directory = await mkdtemp(join(tmpdir(), "oxc-tsrx-paths-"));
+  const directory = await mkdtemp(join(tmpdir(), "oxc-tsui-paths-"));
   const path = join(directory, "paths.txt");
   await writeFile(path, `${files.join("\n")}\n`);
   return {
@@ -472,10 +472,10 @@ async function walkWithNativeLeaf(directories, cwd, kind) {
   try {
     const result = await runCaptured(command.executable, [...command.args, ...paths.args], { cwd });
     if (result.status !== 0) {
-      throw new Error(`.tsrx discovery failed: ${(result.stderr || result.stdout).trim()}`);
+      throw new Error(`.tsui discovery failed: ${(result.stderr || result.stdout).trim()}`);
     }
     const report = JSON.parse(result.stdout);
-    if (!Array.isArray(report?.files)) throw new Error(".tsrx discovery returned no file list");
+    if (!Array.isArray(report?.files)) throw new Error(".tsui discovery returned no file list");
     return report.files.map((file) => resolve(file));
   } finally {
     await paths.cleanup();
@@ -486,7 +486,7 @@ async function walkWithNativeLeaf(directories, cwd, kind) {
  * `kind` names the leaf that walks directories, `lint` or `format`: both
  * answer `--discover` identically, and each command resolves its own binary.
  */
-export async function discoverTsrxFiles(positionals, cwd = process.cwd(), kind = "lint") {
+export async function discoverTsuiFiles(positionals, cwd = process.cwd(), kind = "lint") {
   const positives = new Set();
   const patterns = [];
   const directories = [];
@@ -499,7 +499,7 @@ export async function discoverTsrxFiles(positionals, cwd = process.cwd(), kind =
       ? await walkWithNativeLeaf(directories, cwd, kind)
       : null;
   if (walked === null) {
-    for (const directory of directories) patterns.push(slash(join(directory, "**/*.tsrx")));
+    for (const directory of directories) patterns.push(slash(join(directory, "**/*.tsui")));
   } else {
     for (const file of walked) positives.add(file);
   }
@@ -515,7 +515,7 @@ export async function discoverTsrxFiles(positionals, cwd = process.cwd(), kind =
       followSymbolicLinks: false,
       ignore: ["**/node_modules/**", "**/.git/**"],
     });
-    for (const match of matches) if (match.endsWith(".tsrx")) positives.add(resolve(match));
+    for (const match of matches) if (match.endsWith(".tsui")) positives.add(resolve(match));
   }
   return [...positives].sort();
 }
@@ -537,7 +537,7 @@ export function argumentValue(args, names) {
 export function ensureSupportedOutput(format, files) {
   if (files.length > 0 && format !== "default" && format !== "json") {
     throw new Error(
-      `OXC for TSRX currently combines default and json lint output; ${format} is unavailable for mixed .tsrx runs`,
+      `OXC for TSUI currently combines default and json lint output; ${format} is unavailable for mixed .tsui runs`,
     );
   }
 }

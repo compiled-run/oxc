@@ -79,7 +79,7 @@ pub(super) fn map_oxc_diagnostic(error: &OxcDiagnostic) -> EngineDiagnostic {
     }
 }
 
-/// A dynamic tag expression `@tsrx/core` reports, as the error its editor tooling shows: core's
+/// A dynamic tag expression the reference parser reports, as the error its editor tooling shows: core's
 /// code doubles as the rule name so an editor can name it, and its label addresses the linted
 /// projection like every other diagnostic here. It has no fix, since core offers none.
 pub(super) fn invalid_dynamic_tag_diagnostic(tag: &InvalidDynamicTag) -> EngineDiagnostic {

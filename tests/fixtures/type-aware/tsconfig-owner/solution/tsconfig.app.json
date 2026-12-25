@@ -11,5 +11,5 @@
     "target": "ESNext",
     "types": []
   },
-  "include": ["src/**/*.tsrx"]
+  "include": ["src/**/*.tsui"]
 }

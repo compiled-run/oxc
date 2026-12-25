@@ -109,11 +109,11 @@ impl fmt::Display for TsgolintError {
             ),
             Self::UnsupportedVersion { version } => write!(
                 formatter,
-                "unsupported tsgolint version {version}; OXC for TSRX requires oxlint-tsgolint {SUPPORTED_TSGOLINT_VERSION} or a later 7.0 release for protocol v2"
+                "unsupported tsgolint version {version}; OXC for TSUI requires oxlint-tsgolint {SUPPORTED_TSGOLINT_VERSION} or a later 7.0 release for protocol v2"
             ),
             Self::UnverifiableVersion { executable } => write!(
                 formatter,
-                "unable to verify tsgolint version for {}; use the oxlint-tsgolint npm package ({SUPPORTED_TSGOLINT_VERSION} or a later 7.0 release) or set OXC_TSRX_TSGOLINT_VERSION={SUPPORTED_TSGOLINT_VERSION} for a verified standalone binary",
+                "unable to verify tsgolint version for {}; use the oxlint-tsgolint npm package ({SUPPORTED_TSGOLINT_VERSION} or a later 7.0 release) or set OXC_TSUI_TSGOLINT_VERSION={SUPPORTED_TSGOLINT_VERSION} for a verified standalone binary",
                 executable.display()
             ),
             Self::TsconfigUnreadable { path } => write!(
@@ -138,7 +138,7 @@ impl fmt::Display for TsgolintError {
             Self::NoStdin => formatter.write_str("tsgolint did not expose stdin"),
             Self::NoStdout => formatter.write_str("tsgolint did not expose stdout"),
             Self::TransferSources(error) => {
-                write!(formatter, "unable to transfer in-memory TSRX sources: {error}")
+                write!(formatter, "unable to transfer in-memory TSUI sources: {error}")
             }
             Self::ReadFrame(error) => {
                 write!(formatter, "unable to read tsgolint protocol frame: {error}")

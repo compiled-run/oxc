@@ -1,11 +1,11 @@
 import { NATIVE_TARGETS, nativePackageName, nativeTargetForHost } from "./native-targets.js";
-import { isTsrxBinaryProgram, parseTrustedTsrxProgram, parseTsrxProgram } from "./tsrx-transfer.js";
+import { isTsuiBinaryProgram, parseTrustedTsuiProgram, parseTsuiProgram } from "./tsui-transfer.js";
 import { createRequire } from "node:module";
 //#region src/parser.ts
 const require = createRequire(import.meta.url);
 const PACKAGE_VERSION = "0.26.0";
 const parserManifest = Object.freeze({
-	name: "@tsrx/oxc",
+	name: "@markless/oxc",
 	version: PACKAGE_VERSION,
 	dependencies: Object.freeze({ "@oxc-project/types": "0.150.0" }),
 	optionalDependencies: Object.freeze(Object.fromEntries(NATIVE_TARGETS.map((target) => [nativePackageName(target), PACKAGE_VERSION])))
@@ -38,19 +38,19 @@ const LANGUAGES = Object.freeze([
 	"ts",
 	"tsx",
 	"dts",
-	"tsrx"
+	"tsui"
 ]);
 const ERROR_CODES = /* @__PURE__ */ new Set([
-	"ERR_TSRX_INVALID_ARGUMENT",
-	"ERR_TSRX_UNSUPPORTED_TARGET",
-	"ERR_TSRX_NATIVE_NOT_INSTALLED",
-	"ERR_TSRX_NATIVE_INTEGRITY",
-	"ERR_TSRX_NATIVE_VERSION",
-	"ERR_TSRX_CAPABILITY_RECOVERY",
-	"ERR_TSRX_CAPABILITY_CSS",
-	"ERR_TSRX_CAPABILITY_RAW_TRANSFER",
-	"ERR_TSRX_RESOURCE_EXHAUSTED",
-	"ERR_TSRX_CANCELLED"
+	"ERR_TSUI_INVALID_ARGUMENT",
+	"ERR_TSUI_UNSUPPORTED_TARGET",
+	"ERR_TSUI_NATIVE_NOT_INSTALLED",
+	"ERR_TSUI_NATIVE_INTEGRITY",
+	"ERR_TSUI_NATIVE_VERSION",
+	"ERR_TSUI_CAPABILITY_RECOVERY",
+	"ERR_TSUI_CAPABILITY_CSS",
+	"ERR_TSUI_CAPABILITY_RAW_TRANSFER",
+	"ERR_TSUI_RESOURCE_EXHAUSTED",
+	"ERR_TSUI_CANCELLED"
 ]);
 const ROUTE_INFER_ORDINARY = 0;
 const ROUTE_JAVASCRIPT = 1;
@@ -58,9 +58,9 @@ const ROUTE_JAVASCRIPT_REACT = 2;
 const ROUTE_TYPESCRIPT = 3;
 const ROUTE_TYPESCRIPT_REACT = 4;
 const ROUTE_TYPESCRIPT_DEFINITION = 5;
-const ROUTE_TSRX = 6;
-const ROUTE_TSRX_CORE_COMPAT = 7;
-const TSRX_CORE_COMPAT_EAGER = Symbol.for("@oxc-tsrx/parser/tsrx-core-compat-eager");
+const ROUTE_TSUI = 6;
+const ROUTE_TSUI_CORE_COMPAT = 7;
+const TSUI_CORE_COMPAT_EAGER = Symbol.for("@oxc-tsrx/parser/tsui-core-compat-eager");
 const ASCII_SOURCE = /^[\x00-\x7f]+$/u;
 const ROUTES = Object.freeze({
 	js: ROUTE_JAVASCRIPT,
@@ -68,7 +68,7 @@ const ROUTES = Object.freeze({
 	ts: ROUTE_TYPESCRIPT,
 	tsx: ROUTE_TYPESCRIPT_REACT,
 	dts: ROUTE_TYPESCRIPT_DEFINITION,
-	tsrx: ROUTE_TSRX
+	tsui: ROUTE_TSUI
 });
 var ParserOperationalError = class extends Error {
 	constructor(code, message, options) {
@@ -125,17 +125,17 @@ function operational(code, subject, expected, actual, cause) {
 function fail(code, subject, expected, actual, cause) {
 	throw operational(code, subject, expected, actual, cause);
 }
-function exactKeys(value, expected, subject, code = "ERR_TSRX_NATIVE_VERSION") {
+function exactKeys(value, expected, subject, code = "ERR_TSUI_NATIVE_VERSION") {
 	const actual = value !== null && typeof value === "object" ? Object.keys(value).sort() : typeof value;
 	const sortedExpected = [...expected].sort();
 	if (!Array.isArray(actual) || JSON.stringify(actual) !== JSON.stringify(sortedExpected)) fail(code, subject, sortedExpected, actual);
 }
-function exactValue(actual, expected, subject, code = "ERR_TSRX_NATIVE_VERSION") {
+function exactValue(actual, expected, subject, code = "ERR_TSUI_NATIVE_VERSION") {
 	const { isDeepStrictEqual } = require("node:util");
 	if (!isDeepStrictEqual(actual, expected)) fail(code, subject, expected, actual);
 }
 function requireBytes(contents, length, subject) {
-	if (contents.length < length) fail("ERR_TSRX_NATIVE_INTEGRITY", subject, `at least ${length} header bytes`, contents.length);
+	if (contents.length < length) fail("ERR_TSUI_NATIVE_INTEGRITY", subject, `at least ${length} header bytes`, contents.length);
 }
 function cpuName(value, format) {
 	return {
@@ -167,7 +167,7 @@ function inspectMachO(contents, magic) {
 	requireBytes(contents, 16, "Mach-O parser addon");
 	const readU32 = thin.endian === "little" ? contents.readUInt32LE.bind(contents) : contents.readUInt32BE.bind(contents);
 	const fileType = readU32(12);
-	if (fileType !== 6 && fileType !== 8) fail("ERR_TSRX_NATIVE_INTEGRITY", "Mach-O parser addon image kind", "MH_DYLIB or MH_BUNDLE", fileType);
+	if (fileType !== 6 && fileType !== 8) fail("ERR_TSUI_NATIVE_INTEGRITY", "Mach-O parser addon image kind", "MH_DYLIB or MH_BUNDLE", fileType);
 	return {
 		format: "mach-o",
 		imageKind: "dynamic-library",
@@ -181,12 +181,12 @@ function inspectElf(contents) {
 	requireBytes(contents, 20, "ELF parser addon");
 	const bits = contents[4] === 2 ? 64 : contents[4] === 1 ? 32 : null;
 	const endian = contents[5];
-	if (bits === null || endian !== 1 && endian !== 2) fail("ERR_TSRX_NATIVE_INTEGRITY", "ELF parser addon header", "supported class and byte order", {
+	if (bits === null || endian !== 1 && endian !== 2) fail("ERR_TSUI_NATIVE_INTEGRITY", "ELF parser addon header", "supported class and byte order", {
 		class: contents[4],
 		endian
 	});
 	const readU16 = endian === 1 ? contents.readUInt16LE.bind(contents) : contents.readUInt16BE.bind(contents);
-	if (readU16(16) !== 3) fail("ERR_TSRX_NATIVE_INTEGRITY", "ELF parser addon image kind", "ET_DYN", readU16(16));
+	if (readU16(16) !== 3) fail("ERR_TSUI_NATIVE_INTEGRITY", "ELF parser addon image kind", "ET_DYN", readU16(16));
 	return {
 		format: "elf",
 		imageKind: "dynamic-library",
@@ -200,9 +200,9 @@ function inspectPe(contents) {
 	requireBytes(contents, 64, "PE parser addon");
 	const header = contents.readUInt32LE(60);
 	requireBytes(contents, header + 26, "PE parser addon");
-	if (contents.subarray(header, header + 4).toString("hex") !== "50450000") fail("ERR_TSRX_NATIVE_INTEGRITY", "PE parser addon signature", "PE\\0\\0", "missing");
+	if (contents.subarray(header, header + 4).toString("hex") !== "50450000") fail("ERR_TSUI_NATIVE_INTEGRITY", "PE parser addon signature", "PE\\0\\0", "missing");
 	const characteristics = contents.readUInt16LE(header + 22);
-	if ((characteristics & 2) === 0 || (characteristics & 8192) === 0) fail("ERR_TSRX_NATIVE_INTEGRITY", "PE parser addon image kind", "executable DLL", `0x${characteristics.toString(16)}`);
+	if ((characteristics & 2) === 0 || (characteristics & 8192) === 0) fail("ERR_TSUI_NATIVE_INTEGRITY", "PE parser addon image kind", "executable DLL", `0x${characteristics.toString(16)}`);
 	return {
 		format: "pe",
 		imageKind: "dynamic-library",
@@ -215,7 +215,7 @@ function inspectAddon(contents, target) {
 	requireBytes(contents, 4, "parser addon");
 	const magic = contents.subarray(0, 4).toString("hex");
 	const object = inspectMachO(contents, magic) ?? inspectElf(contents) ?? inspectPe(contents);
-	if (object === null) fail("ERR_TSRX_NATIVE_INTEGRITY", "parser addon object format", "Mach-O, ELF, or PE", magic);
+	if (object === null) fail("ERR_TSUI_NATIVE_INTEGRITY", "parser addon object format", "Mach-O, ELF, or PE", magic);
 	return {
 		...object,
 		libc: target.libc ?? null
@@ -245,7 +245,7 @@ function expectedCapabilities() {
 	};
 }
 function expectedBinaries(target) {
-	return [`oxc-tsrx${target.os === "win32" ? ".exe" : ""}`];
+	return [`oxc-tsui${target.os === "win32" ? ".exe" : ""}`];
 }
 function validateAddonRecord(record, target, subject) {
 	exactKeys(record, [
@@ -264,9 +264,9 @@ function validateAddonRecord(record, target, subject) {
 	], `${subject} fields`);
 	exactValue(record.packageVersion, parserManifest.version, `${subject} package version`);
 	exactValue(record.target, target.target, `${subject} target`);
-	if (!Number.isSafeInteger(record.bytes) || record.bytes <= 0) fail("ERR_TSRX_NATIVE_INTEGRITY", `${subject} byte length`, "a positive safe integer", record.bytes);
-	if (!/^[0-9a-f]{64}$/u.test(record.sha256 ?? "")) fail("ERR_TSRX_NATIVE_INTEGRITY", `${subject} SHA-256`, "64 lowercase hex characters", record.sha256);
-	exactValue(record.object, expectedObject(target), `${subject} object identity`, "ERR_TSRX_NATIVE_INTEGRITY");
+	if (!Number.isSafeInteger(record.bytes) || record.bytes <= 0) fail("ERR_TSUI_NATIVE_INTEGRITY", `${subject} byte length`, "a positive safe integer", record.bytes);
+	if (!/^[0-9a-f]{64}$/u.test(record.sha256 ?? "")) fail("ERR_TSUI_NATIVE_INTEGRITY", `${subject} SHA-256`, "64 lowercase hex characters", record.sha256);
+	exactValue(record.object, expectedObject(target), `${subject} object identity`, "ERR_TSUI_NATIVE_INTEGRITY");
 	exactValue(record.nodeApi, NODE_API, `${subject} Node-API`);
 	exactValue(record.oxcRevision, OXC_REVISION, `${subject} OXC revision`);
 	exactValue(record.capabilities, expectedCapabilities(), `${subject} capabilities`);
@@ -279,14 +279,14 @@ function validateParserManifest(target) {
 	const expectedName = nativePackageName(target);
 	exactValue(parserManifest.optionalDependencies?.[expectedName], parserManifest.version, "parser optional native dependency version");
 	const dependencyNames = Object.keys(parserManifest.dependencies ?? {});
-	if (dependencyNames.some((name) => name.includes("compat"))) fail("ERR_TSRX_NATIVE_INTEGRITY", "parser dependency family", "no compatibility dependency", dependencyNames);
+	if (dependencyNames.some((name) => name.includes("compat"))) fail("ERR_TSUI_NATIVE_INTEGRITY", "parser dependency family", "no compatibility dependency", dependencyNames);
 }
 function readJson(path, subject) {
 	const { readFileSync } = require("node:fs");
 	try {
 		return JSON.parse(readFileSync(path, "utf8"));
 	} catch (cause) {
-		fail("ERR_TSRX_NATIVE_INTEGRITY", subject, "readable valid JSON", cause?.message, cause);
+		fail("ERR_TSUI_NATIVE_INTEGRITY", subject, "readable valid JSON", cause?.message, cause);
 	}
 }
 function loadAddon(path, target, expectedRecord = null) {
@@ -298,29 +298,29 @@ function loadAddon(path, target, expectedRecord = null) {
 		stat = lstatSync(path);
 		contents = readFileSync(path);
 	} catch (cause) {
-		fail("ERR_TSRX_NATIVE_INTEGRITY", "parser addon file", "a readable regular file", cause?.message, cause);
+		fail("ERR_TSUI_NATIVE_INTEGRITY", "parser addon file", "a readable regular file", cause?.message, cause);
 	}
-	if (!stat.isFile() || stat.isSymbolicLink()) fail("ERR_TSRX_NATIVE_INTEGRITY", "parser addon file kind", "a regular non-symbolic-link file", {
+	if (!stat.isFile() || stat.isSymbolicLink()) fail("ERR_TSUI_NATIVE_INTEGRITY", "parser addon file kind", "a regular non-symbolic-link file", {
 		file: stat.isFile(),
 		symlink: stat.isSymbolicLink()
 	});
-	exactValue(inspectAddon(contents, target), expectedObject(target), "parser addon object identity", "ERR_TSRX_NATIVE_INTEGRITY");
+	exactValue(inspectAddon(contents, target), expectedObject(target), "parser addon object identity", "ERR_TSUI_NATIVE_INTEGRITY");
 	if (expectedRecord !== null) {
-		exactValue(contents.length, expectedRecord.bytes, "parser addon byte length", "ERR_TSRX_NATIVE_INTEGRITY");
-		exactValue(createHash("sha256").update(contents).digest("hex"), expectedRecord.sha256, "parser addon SHA-256", "ERR_TSRX_NATIVE_INTEGRITY");
+		exactValue(contents.length, expectedRecord.bytes, "parser addon byte length", "ERR_TSUI_NATIVE_INTEGRITY");
+		exactValue(createHash("sha256").update(contents).digest("hex"), expectedRecord.sha256, "parser addon SHA-256", "ERR_TSUI_NATIVE_INTEGRITY");
 	}
 	let binding;
 	try {
 		binding = require(path);
 	} catch (cause) {
-		fail("ERR_TSRX_NATIVE_INTEGRITY", "parser addon load", "a loadable Node-API addon", cause?.message, cause);
+		fail("ERR_TSUI_NATIVE_INTEGRITY", "parser addon load", "a loadable Node-API addon", cause?.message, cause);
 	}
 	exactValue(Object.keys(binding).sort(), NATIVE_KEYS, "parser addon exports");
 	let actualNodeApi;
 	try {
 		actualNodeApi = binding.nodeApi();
 	} catch (cause) {
-		fail("ERR_TSRX_NATIVE_VERSION", "parser addon Node-API export", NODE_API, cause?.message, cause);
+		fail("ERR_TSUI_NATIVE_VERSION", "parser addon Node-API export", NODE_API, cause?.message, cause);
 	}
 	exactValue(actualNodeApi, NODE_API, "parser addon Node-API export");
 	return binding;
@@ -338,16 +338,16 @@ function validateNativePackage(packageName, manifestPath, target) {
 	exactValue(manifest.os, [target.os], "native package OS");
 	exactValue(manifest.cpu, [target.cpu], "native package CPU");
 	exactValue(manifest.libc, target.libc === void 0 ? void 0 : [target.libc], "native package libc");
-	exactValue(manifest.files, NATIVE_FILES, "native package files", "ERR_TSRX_NATIVE_INTEGRITY");
+	exactValue(manifest.files, NATIVE_FILES, "native package files", "ERR_TSUI_NATIVE_INTEGRITY");
 	for (const field of [
 		"dependencies",
 		"optionalDependencies",
 		"peerDependencies"
 	]) {
 		const names = Object.keys(manifest[field] ?? {});
-		if (names.length !== 0) fail("ERR_TSRX_NATIVE_INTEGRITY", `native package ${field}`, [], names);
+		if (names.length !== 0) fail("ERR_TSUI_NATIVE_INTEGRITY", `native package ${field}`, [], names);
 	}
-	const metadata = manifest.oxcTsrx;
+	const metadata = manifest.oxcTsui;
 	exactKeys(metadata, [
 		"schemaVersion",
 		"nativeProtocolVersion",
@@ -372,14 +372,14 @@ function validateNativePackage(packageName, manifestPath, target) {
 	exactValue(checksums.version, parserManifest.version, "native checksum package version");
 	exactValue(checksums.target, target.target, "native checksum Rust target");
 	exactValue(checksums.oxcRevision, OXC_REVISION, "native checksum OXC revision");
-	exactKeys(checksums.addons, [ADDON_FILE], "native checksum addon entries", "ERR_TSRX_NATIVE_INTEGRITY");
+	exactKeys(checksums.addons, [ADDON_FILE], "native checksum addon entries", "ERR_TSUI_NATIVE_INTEGRITY");
 	const checksumRecord = checksums.addons[ADDON_FILE];
 	validateAddonRecord(checksumRecord, target, "native checksum addon");
 	for (const field of [
 		"bytes",
 		"sha256",
 		"object"
-	]) exactValue(checksumRecord[field], metadata.addons[ADDON_FILE][field], `native addon ${field} metadata agreement`, "ERR_TSRX_NATIVE_INTEGRITY");
+	]) exactValue(checksumRecord[field], metadata.addons[ADDON_FILE][field], `native addon ${field} metadata agreement`, "ERR_TSUI_NATIVE_INTEGRITY");
 	for (const field of [
 		"packageVersion",
 		"target",
@@ -396,11 +396,11 @@ function validateNativePackage(packageName, manifestPath, target) {
 let nativeBinding;
 function binding() {
 	if (nativeBinding !== void 0) return nativeBinding;
-	if (hostTarget === null) fail("ERR_TSRX_UNSUPPORTED_TARGET", "parser host target", "one of the eight supported Node targets", `${process.platform}-${process.arch}${linuxLibc() ? `-${linuxLibc()}` : ""}`);
+	if (hostTarget === null) fail("ERR_TSUI_UNSUPPORTED_TARGET", "parser host target", "one of the eight supported Node targets", `${process.platform}-${process.arch}${linuxLibc() ? `-${linuxLibc()}` : ""}`);
 	const { existsSync } = require("node:fs");
 	const { dirname, join, resolve } = require("node:path");
 	const { fileURLToPath } = require("node:url");
-	const explicit = process.env.OXC_TSRX_PARSER_ADDON;
+	const explicit = process.env.OXC_TSUI_PARSER_ADDON;
 	if (explicit) {
 		nativeBinding = loadAdjacentAddon(resolve(explicit), hostTarget);
 		return nativeBinding;
@@ -416,7 +416,7 @@ function binding() {
 	try {
 		manifestPath = require.resolve(`${packageName}/package.json`);
 	} catch (cause) {
-		fail("ERR_TSRX_NATIVE_NOT_INSTALLED", "canonical parser native package", `${packageName}@${parserManifest.version}`, cause?.code ?? cause?.message, cause);
+		fail("ERR_TSUI_NATIVE_NOT_INSTALLED", "canonical parser native package", `${packageName}@${parserManifest.version}`, cause?.code ?? cause?.message, cause);
 	}
 	nativeBinding = validateNativePackage(packageName, manifestPath, hostTarget);
 	return nativeBinding;
@@ -424,17 +424,17 @@ function binding() {
 function translateNativeError(error) {
 	if (error instanceof ParserOperationalError) return error;
 	const message = typeof error?.message === "string" ? error.message : String(error);
-	const match = /\b(ERR_TSRX_[A-Z_]+):\s*([^\n]*)/u.exec(message);
+	const match = /\b(ERR_TSUI_[A-Z_]+):\s*([^\n]*)/u.exec(message);
 	if (match !== null && ERROR_CODES.has(match[1])) return new ParserOperationalError(match[1], match[2] || message, { cause: error });
 	return error;
 }
 function route(filename, options) {
-	if (options?.experimentalRawTransfer) fail("ERR_TSRX_CAPABILITY_RAW_TRANSFER", "experimental raw transfer capability", true, capabilities.rawTransfer);
-	if (options?.experimentalLazy) fail("ERR_TSRX_CAPABILITY_RAW_TRANSFER", "experimental lazy transport capability", true, capabilities.rawTransfer);
+	if (options?.experimentalRawTransfer) fail("ERR_TSUI_CAPABILITY_RAW_TRANSFER", "experimental raw transfer capability", true, capabilities.rawTransfer);
+	if (options?.experimentalLazy) fail("ERR_TSUI_CAPABILITY_RAW_TRANSFER", "experimental lazy transport capability", true, capabilities.rawTransfer);
 	const explicit = options?.lang;
 	const explicitRoute = ROUTES[explicit];
-	if (explicitRoute !== void 0) return explicitRoute === ROUTE_TSRX && options?.[TSRX_CORE_COMPAT_EAGER] === true ? ROUTE_TSRX_CORE_COMPAT : explicitRoute;
-	return typeof filename === "string" && filename.endsWith(".tsrx") ? options?.[TSRX_CORE_COMPAT_EAGER] === true ? ROUTE_TSRX_CORE_COMPAT : ROUTE_TSRX : ROUTE_INFER_ORDINARY;
+	if (explicitRoute !== void 0) return explicitRoute === ROUTE_TSUI && options?.[TSUI_CORE_COMPAT_EAGER] === true ? ROUTE_TSUI_CORE_COMPAT : explicitRoute;
+	return typeof filename === "string" && filename.endsWith(".tsui") ? options?.[TSUI_CORE_COMPAT_EAGER] === true ? ROUTE_TSUI_CORE_COMPAT : ROUTE_TSUI : ROUTE_INFER_ORDINARY;
 }
 function applyFix(program, path) {
 	let node = program;
@@ -467,7 +467,7 @@ function initializeResult(state, ready, property, convert) {
 }
 function programGetter() {
 	const state = this[RESULT_STATE];
-	return initializeResult(state, PROGRAM_READY, "program", state.ordinary ? parseOrdinaryProgram : parseTsrxProgram);
+	return initializeResult(state, PROGRAM_READY, "program", state.ordinary ? parseOrdinaryProgram : parseTsuiProgram);
 }
 function moduleGetter() {
 	return initializeResult(this[RESULT_STATE], MODULE_READY, "module", (value) => value);
@@ -521,8 +521,8 @@ function wrap(nativeResult, ordinary) {
 }
 function invoke(method, filename, sourceText, options, selectedRoute) {
 	const native = binding();
-	if (selectedRoute === ROUTE_TSRX || selectedRoute === ROUTE_TSRX_CORE_COMPAT) {
-		const nativeOptions = selectedRoute === ROUTE_TSRX_CORE_COMPAT ? void 0 : options;
+	if (selectedRoute === ROUTE_TSUI || selectedRoute === ROUTE_TSUI_CORE_COMPAT) {
+		const nativeOptions = selectedRoute === ROUTE_TSUI_CORE_COMPAT ? void 0 : options;
 		if (ASCII_SOURCE.test(sourceText)) return native[method](filename, sourceText, void 0, nativeOptions, selectedRoute);
 		return native[method](filename, "", sourceText, nativeOptions, selectedRoute);
 	}
@@ -532,14 +532,14 @@ function parseSync(filename, sourceText, options) {
 	try {
 		const selectedRoute = route(filename, options);
 		const nativeResult = invoke("parseSync", filename, sourceText, options, selectedRoute);
-		if (selectedRoute === ROUTE_TSRX_CORE_COMPAT) {
-			if (typeof nativeResult === "string" || isTsrxBinaryProgram(nativeResult)) return parseTrustedTsrxProgram(nativeResult, true);
+		if (selectedRoute === ROUTE_TSUI_CORE_COMPAT) {
+			if (typeof nativeResult === "string" || isTsuiBinaryProgram(nativeResult)) return parseTrustedTsuiProgram(nativeResult, true);
 			return {
-				program: parseTsrxProgram(nativeResult.program),
+				program: parseTsuiProgram(nativeResult.program),
 				errors: nativeResult.errors
 			};
 		}
-		return wrap(nativeResult, selectedRoute !== ROUTE_TSRX);
+		return wrap(nativeResult, selectedRoute !== ROUTE_TSUI);
 	} catch (error) {
 		throw translateNativeError(error);
 	}
@@ -547,8 +547,8 @@ function parseSync(filename, sourceText, options) {
 async function parse(filename, sourceText, options) {
 	try {
 		const routed = route(filename, options);
-		const selectedRoute = routed === ROUTE_TSRX_CORE_COMPAT ? ROUTE_TSRX : routed;
-		return wrap(await invoke("parse", filename, sourceText, options, selectedRoute), selectedRoute !== ROUTE_TSRX);
+		const selectedRoute = routed === ROUTE_TSUI_CORE_COMPAT ? ROUTE_TSUI : routed;
+		return wrap(await invoke("parse", filename, sourceText, options, selectedRoute), selectedRoute !== ROUTE_TSUI);
 	} catch (error) {
 		throw translateNativeError(error);
 	}

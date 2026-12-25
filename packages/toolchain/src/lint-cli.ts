@@ -3,12 +3,12 @@ import { relative } from "pathe";
 import {
   argumentValue,
   canonicalToolEnvironment,
-  discoverTsrxFiles,
+  discoverTsuiFiles,
   pathArguments,
   ensureSupportedOutput,
   isViteConfigPath,
   prepareVitePlusConfig,
-  removeExplicitTsrx,
+  removeExplicitTsui,
   replaceConfigArgument,
   resolveCanonicalOxlint,
   resolveNativeCommand,
@@ -26,7 +26,7 @@ import {
 import { jsPluginUnmappedNote, preparePluginLane } from "./lint-js-plugins.js";
 import { withTsgolintProxy } from "./tsgolint-proxy.js";
 
-// Mixed invocations need captured JSON so the canonical and TSRX diagnostics
+// Mixed invocations need captured JSON so the canonical and TSUI diagnostics
 // can be combined. Run the public, manifest-declared JavaScript launcher via
 // Node: this is stable across package layout changes and Windows does not have
 // to execute a POSIX shebang. Ordinary-only executable invocations never reach
@@ -47,15 +47,15 @@ const NATIVE_VALUE_OPTIONS = new Map([
   ["--tsconfig", "--tsconfig"],
 ]);
 // Canonical Oxlint's own wording for "every path you named matched nothing",
-// reproduced verbatim so a `.tsrx` positional reports it the same way a `.ts`
+// reproduced verbatim so a `.tsui` positional reports it the same way a `.ts`
 // positional already does.
 const UNMATCHED_PATTERN_MESSAGE =
   "No files found to lint. Please check your paths and ignore patterns.";
 
 // Canonical Oxlint's own wording for an option it has never heard of,
 // reproduced verbatim, on the same stream and with the same exit code. A flag
-// canonical Oxlint does not know is not a TSRX gap: telling the user it "is not
-// yet supported for .tsrx" sends them to the Oxlint docs looking for an option
+// canonical Oxlint does not know is not a TSUI gap: telling the user it "is not
+// yet supported for .tsui" sends them to the Oxlint docs looking for an option
 // that does not exist. Only a flag canonical Oxlint really does accept gets
 // that message.
 function unknownOptionMessage(name) {
@@ -92,11 +92,11 @@ function unknownCanonicalOption(args) {
 // wrapper passes on are re-labelled with the name they ran, using the same
 // prefix `bin/oxlint` already puts on its own errors.
 function attributeNativeErrors(stderr) {
-  return stderr.replace(/^oxc-tsrx(?:-lint)?: /gmu, "oxlint (oxc-tsrx): ");
+  return stderr.replace(/^oxc-tsui(?:-lint)?: /gmu, "oxlint (oxc-tsui): ");
 }
 
-function hasTsrxPositional(positionals) {
-  return positionals.some((argument) => argument.split("?")[0].endsWith(".tsrx"));
+function hasTsuiPositional(positionals) {
+  return positionals.some((argument) => argument.split("?")[0].endsWith(".tsui"));
 }
 
 const WRAPPER_OPTIONS = new Set([
@@ -144,7 +144,7 @@ function nativeArguments(args, files, resolvedConfig) {
     }
     if (WRAPPER_OPTIONS.has(name)) continue;
     throw new Error(
-      `${name} is not yet supported for .tsrx by the drop-in Oxlint command; canonical Oxlint still handles ordinary files`,
+      `${name} is not yet supported for .tsui by the drop-in Oxlint command; canonical Oxlint still handles ordinary files`,
     );
   }
   if (resolvedConfig) {
@@ -250,7 +250,7 @@ function parseJson(result, label, hint = "") {
  * A configuration this command could not parse is the one failure whose cause
  * is absent from the output: the rule really is unknown to the binary that read
  * it. Name that binary and where it came from, instead of leaving the user to
- * read about JSON composition they never asked about (tsrx-org/oxc#105).
+ * read about JSON composition they never asked about (old report 105).
  */
 function configRejectionHint(result, selected) {
   const output = `${result.stdout}${result.stderr}`;
@@ -258,14 +258,14 @@ function configRejectionHint(result, selected) {
   const origin =
     selected.source === "project"
       ? "this project's own Oxlint"
-      : "the Oxlint pinned by oxc-tsrx";
+      : "the Oxlint pinned by oxc-tsui";
   return ` ${origin}, version ${selected.version ?? "unknown"}, rejected this project's configuration.`;
 }
 
 // A half that exits above 1 still hands back whatever it had composed when it
 // failed, and this command forces `--format=json` on both halves internally
 // (`withOxlintOutputFormat(..., "json")` and `nativeArguments`). Writing that
-// stdout through untouched is what turns one `.tsrx` syntax error into a raw
+// stdout through untouched is what turns one `.tsui` syntax error into a raw
 // internal JSON dump in answer to a plain `oxlint src`. Split each half into the
 // report it did produce and any output that is not a report, so the failure path
 // can render through the same formatter the success path uses and only genuinely
@@ -287,18 +287,18 @@ function combine(upstream, native) {
     diagnostics: [...(upstream.diagnostics ?? []), ...(native.diagnostics ?? [])],
     number_of_files: (upstream.number_of_files ?? 0) + (native.number_of_files ?? 0),
     number_of_rules: Math.max(upstream.number_of_rules ?? 0, native.number_of_rules ?? 0),
-    // A batch whose every positional was a `.tsrx` path never starts canonical
+    // A batch whose every positional was a `.tsui` path never starts canonical
     // Oxlint, and canonical Oxlint used to be the only half reporting a thread
     // count - so that one shape lost the whole second summary line, and with it
     // lost `vp check` to `error: Linting could not start`. It is exactly the
     // shape a `staged: {'*': 'vp check --fix'}` pre-commit hook produces when a
-    // commit stages only `.tsrx` files. The native leaf now counts the threads
+    // commit stages only `.tsui` files. The native leaf now counts the threads
     // it really linted on, so this fallback is a measured number and not one
     // invented to fill the line. Canonical Oxlint still wins whenever it ran:
     // it owns the thread pool that did the work, which also leaves the mixed
     // and TypeScript-only shapes printing exactly what they printed before.
     threads_count: upstream.threads_count ?? native.threads_count,
-    oxcTsrx: native.oxcTsrx,
+    oxcTsui: native.oxcTsui,
   };
 }
 
@@ -389,8 +389,8 @@ function renderCompact(result, cwd, elapsedMilliseconds) {
     // `file:line:col: severity code: message help: help`, with the code omitted
     // (and its space with it) for a diagnostic that carries none, such as a
     // parse error. Composing a mixed batch must not cost the ordinary half the
-    // `:` separator or the `help:` suggestion it prints without a .tsrx file in
-    // the run; both are already in the JSON this function receives. TSRX
+    // `:` separator or the `help:` suggestion it prints without a .tsui file in
+    // the run; both are already in the JSON this function receives. TSUI
     // diagnostics carry `rule` and no `help`, so they render the same shape
     // minus the suggestion the native leaf does not emit yet.
     const code = diagnostic.code ?? diagnostic.rule ?? "";
@@ -569,11 +569,11 @@ export async function runCli(args, options: any = {}) {
   }
 
   const positions = parseOxlintInvocation(args).positionals;
-  const files = await discoverTsrxFiles(positions, cwd);
-  // Only this route answers for a `.tsrx` path. An ordinary-only invocation
+  const files = await discoverTsuiFiles(positions, cwd);
+  // Only this route answers for a `.tsui` path. An ordinary-only invocation
   // keeps reaching canonical Oxlint, which prints its own rejection itself, so
   // nothing here can drift from the tool it is reproducing on that path.
-  if (files.length > 0 || hasTsrxPositional(positions)) {
+  if (files.length > 0 || hasTsuiPositional(positions)) {
     const unknown = unknownCanonicalOption(args);
     if (unknown !== null) {
       process.stderr.write(`${unknownOptionMessage(unknown)}\n`);
@@ -583,7 +583,7 @@ export async function runCli(args, options: any = {}) {
   // Composing a batch takes the report away from canonical Oxlint's reporters,
   // so this route has to reach the same reporter canonical Oxlint would have
   // reached on its own. Otherwise `oxlint src` prints annotations on a runner
-  // when the directory holds no `.tsrx` file and compact text when it does.
+  // when the directory holds no `.tsui` file and compact text when it does.
   const format = effectiveOutputFormat(args);
   if (!COMPOSABLE_FORMATS.has(format)) ensureSupportedOutput(format, files);
   const explicitConfig = argumentValue(args, new Set(["-c", "--config"]));
@@ -597,7 +597,7 @@ export async function runCli(args, options: any = {}) {
         )
       : null;
 
-  // A project's own Oxlint JavaScript plugins run on `.tsrx` by linting each
+  // A project's own Oxlint JavaScript plugins run on `.tsui` by linting each
   // file's TSX projection with the published Oxlint binary. The lane is on by
   // default: a rule the user wrote and enabled has to run, and an opt-in flag
   // would just be a quieter way of not running it.
@@ -626,13 +626,13 @@ export async function runCli(args, options: any = {}) {
 
   let nativePaths = null;
   try {
-    const stripped = removeExplicitTsrx(args, VALUE_OPTIONS);
+    const stripped = removeExplicitTsui(args, VALUE_OPTIONS);
     const shouldRunUpstream = !stripped.hadPositionals || stripped.remainingPositionals > 0;
-    // Every positional was a `.tsrx` path and discovery matched none of them, so
+    // Every positional was a `.tsui` path and discovery matched none of them, so
     // neither half has anything to lint and neither would print. Canonical
     // Oxlint answers the same invocation over `.ts` with this line on stdout and
     // exit 1, and stays silent with exit 0 under
-    // `--no-error-on-unmatched-pattern`; a mistyped `.tsrx` filename must not be
+    // `--no-error-on-unmatched-pattern`; a mistyped `.tsui` filename must not be
     // the one path that reports a green CI run for work nobody did.
     if (!shouldRunUpstream && files.length === 0) {
       if (args.includes("--no-error-on-unmatched-pattern")) return 0;
@@ -732,9 +732,9 @@ export async function runCli(args, options: any = {}) {
       "canonical Oxlint",
       configRejectionHint(upstreamResult, selectCanonicalOxlint(import.meta.url, cwd)),
     );
-    const native = parseJson(nativeResult, "OXC for TSRX");
+    const native = parseJson(nativeResult, "OXC for TSUI");
     // The plugin half joins the native half before positions are resolved, so
-    // its line and column are counted in the authored `.tsrx` file rather than
+    // its line and column are counted in the authored `.tsui` file rather than
     // in the projection Oxlint actually read.
     if (laneOutcome.value !== null) {
       // A rule that threw comes back from Oxlint with no filename, no code, and no
@@ -742,7 +742,7 @@ export async function runCli(args, options: any = {}) {
       // there, a broken plugin looks exactly like a plugin that found nothing.
       for (const failure of laneOutcome.value.failures ?? []) {
         if (!args.includes("--silent")) {
-          process.stderr.write(`oxlint (oxc-tsrx): ${failure}\n`);
+          process.stderr.write(`oxlint (oxc-tsui): ${failure}\n`);
         }
       }
       // A plugin diagnostic that landed on text the projection inserted has no
@@ -754,8 +754,8 @@ export async function runCli(args, options: any = {}) {
         process.stderr.write(`${jsPluginUnmappedNote(unmapped)}\n`);
       }
       native.diagnostics = [...(native.diagnostics ?? []), ...laneOutcome.value.diagnostics];
-      if (native.oxcTsrx) {
-        native.oxcTsrx.jsPluginProjection = {
+      if (native.oxcTsui) {
+        native.oxcTsui.jsPluginProjection = {
           files: laneOutcome.value.files,
           extraParses: laneOutcome.value.extraParses,
           unmapped,
@@ -783,7 +783,7 @@ export async function runCli(args, options: any = {}) {
     const maximum = argumentValue(args, new Set(["--max-warnings"]));
     const exceedsMaximum = maximum !== null && warnings > Number.parseInt(maximum, 10);
     // Neither child process saw the plugin half, so its errors have to reach the
-    // exit code from here. A rule the project set to `error` firing on a `.tsrx`
+    // exit code from here. A rule the project set to `error` firing on a `.tsui`
     // file and still reporting a green run would be the same silent failure this
     // lane exists to remove, one step further down.
     const pluginErrors =

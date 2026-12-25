@@ -1,7 +1,7 @@
 //! Stable editor boundary over canonical OXC's language-server transport.
 //!
 //! Public types in this module deliberately contain no OXC or LSP framework types. A deliberate
-//! OXC upgrade can therefore change the private adapter without forcing the TSRX language or
+//! OXC upgrade can therefore change the private adapter without forcing the TSUI language or
 //! editor packages to follow upstream protocol implementation churn.
 
 use std::{

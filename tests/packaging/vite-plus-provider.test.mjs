@@ -156,16 +156,16 @@ async function writeOxlintProbe(directory, { version, label }) {
     "  vpVersion: process.env.VP_VERSION ?? null,",
     "  tsgolint: Boolean(process.env.OXLINT_TSGOLINT_PATH),",
     "};",
-    'appendFileSync(process.env.OXC_TSRX_PROBE_LOG, JSON.stringify(record) + "\\n");',
+    'appendFileSync(process.env.OXC_TSUI_PROBE_LOG, JSON.stringify(record) + "\\n");',
     'process.stdout.write("oxlint probe " + label + " handled: " + record.argv.join(" ") + "\\n");',
-    "process.exitCode = Number(process.env.OXC_TSRX_PROBE_EXIT ?? 0);",
+    "process.exitCode = Number(process.env.OXC_TSUI_PROBE_EXIT ?? 0);",
     "",
   ].join("\n");
   await writeFile(join(directory, "bin/oxlint"), source);
   await chmod(join(directory, "bin/oxlint"), 0o755);
 }
 
-/** A minimal, vendor-neutral language provider. Nothing here mentions TSRX. */
+/** A minimal, vendor-neutral language provider. Nothing here mentions TSUI. */
 async function writeProvider(modules) {
   const directory = join(modules, "acme-widget-lang");
   await mkdir(join(directory, "bin"), { recursive: true });
@@ -207,7 +207,7 @@ async function writeProvider(modules) {
 async function makeProject({ projectOxlint, nestedOxlint }) {
   // realpath, because macOS hands back /var/... while a spawned child reports
   // /private/var/..., and every assertion below compares absolute paths.
-  const project = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsrx-vp-provider-")));
+  const project = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsui-vp-provider-")));
   const modules = join(project, "node_modules");
   await mkdir(modules, { recursive: true });
 
@@ -299,7 +299,7 @@ async function runVp({ project, shim, probeLog }, args, extra = {}) {
       NO_COLOR: "1",
       CI: "1",
       NODE_PATH: shim,
-      OXC_TSRX_PROBE_LOG: probeLog,
+      OXC_TSUI_PROBE_LOG: probeLog,
       ...extra,
     },
   });
@@ -317,7 +317,7 @@ async function runVitePlusLspWrapper({ project, shim, probeLog }) {
         ...process.env,
         NO_COLOR: "1",
         NODE_PATH: shim,
-        OXC_TSRX_PROBE_LOG: probeLog,
+        OXC_TSUI_PROBE_LOG: probeLog,
       },
     },
   );
@@ -376,7 +376,7 @@ test(
 
       await t.test("vp lint propagates the wrapper's failing exit code", async () => {
         const result = await runVp(fixture, ["lint", "src/Widget.wdgt"], {
-          OXC_TSRX_PROBE_EXIT: "1",
+          OXC_TSUI_PROBE_EXIT: "1",
         });
         assert.equal(result.probe.length, 1, result.stderr || result.stdout);
         assert.equal(result.probe[0].label, "project-root");

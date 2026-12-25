@@ -7,7 +7,7 @@ import { posix, win32 } from "node:path";
  * the hoping. It replays the binary lookup that the official OXC extension
  * (`oxc.oxc-vscode` 1.59.0, `out/main.js`) performs, over a *fixture* tree that
  * the caller injects, so a test can ask "for this workspace topology, which
- * linter would the extension spawn, and does that binary know about `.tsrx`?"
+ * linter would the extension spawn, and does that binary know about `.tsui`?"
  * without an install, an editor, or a spawned process.
  *
  * Everything that touches the outside world is a parameter. There is no
@@ -54,7 +54,7 @@ const CONFIGURED_METACHARACTERS = Object.freeze([
 /** Yarn PnP loaders, in the order `re()` probes them. */
 const PNP_LOADERS = Object.freeze([".pnp.cjs", ".pnp.js"]);
 
-const TSRX_EXTENSION = ".tsrx";
+const TSUI_EXTENSION = ".tsui";
 
 function pathFor(platform) {
   return platform === "win32" ? win32 : posix;
@@ -160,7 +160,7 @@ async function searchWorkspace(context) {
     const resolved = context.requireResolve(context.name, { paths: context.workspaceFolders });
     const binary = await resolvePackageBin(context, resolved, context.name);
     // The extension does not stat this result; it trusts the manifest. The stat
-    // here only recovers the real path for the `tsrxAware` question and never
+    // here only recovers the real path for the `tsuiAware` question and never
     // changes which binary is chosen.
     return {
       source: "require-resolve",
@@ -259,7 +259,7 @@ async function searchPathEntries(context) {
 /**
  * The loader test from `se()`, and the only place the extension infers a loader
  * from the shape of a path. It matters that `<name>/bin/<name>` is checked with
- * the *package* name: the value `setup` writes ends in `@tsrx/oxc/bin/oxlint`,
+ * the *package* name: the value `setup` writes ends in `@markless/oxc/bin/oxlint`,
  * not `oxlint/bin/oxlint`, so it classifies as `native` and takes the shell
  * spawn route on Windows.
  */
@@ -310,21 +310,21 @@ export function isSpawnable(path, loader, platform) {
   return win32.extname(path) !== "";
 }
 
-function claimsTsrx(manifest) {
+function claimsTsui(manifest) {
   const languages = manifest?.oxc?.provider?.languages;
   if (!Array.isArray(languages)) return false;
   return languages.some(
     (language) =>
       Array.isArray(language?.extensions) &&
       language.extensions.some(
-        (extension) => String(extension).toLowerCase() === TSRX_EXTENSION,
+        (extension) => String(extension).toLowerCase() === TSUI_EXTENSION,
       ),
   );
 }
 
 /**
  * Does the binary that will actually run belong to a package that understands
- * `.tsrx`?
+ * `.tsui`?
  *
  * The question is asked of the *real* path, because the interesting failure is a
  * `node_modules/.bin/oxlint` that exists, stats fine, and is a text shim for
@@ -332,14 +332,14 @@ function claimsTsrx(manifest) {
  * enclosing `package.json` is consulted: walking further up would eventually
  * reach the consumer's own manifest, which is not the package being run.
  */
-async function isTsrxAware(context, file) {
+async function isTsuiAware(context, file) {
   if (!file) return false;
   let directory = context.path.dirname(file);
   for (;;) {
     const source = await readPackageSource(context, directory);
     if (source !== null) {
       try {
-        return claimsTsrx(JSON.parse(source));
+        return claimsTsui(JSON.parse(source));
       } catch {
         return false;
       }
@@ -356,7 +356,7 @@ function unresolved(source, reason, attempted = null): any {
     path: null,
     loader: null,
     spawnable: false,
-    tsrxAware: false,
+    tsuiAware: false,
     reason,
     realPath: null,
     attempted,
@@ -370,7 +370,7 @@ async function describe(context, found) {
     path: found.path,
     loader: found.loader,
     spawnable: isSpawnable(found.path, found.loader, context.platform),
-    tsrxAware: await isTsrxAware(context, realPath),
+    tsuiAware: await isTsuiAware(context, realPath),
     reason: "resolved",
     realPath,
     attempted: found.path,
@@ -451,7 +451,7 @@ async function resolveConfigured(context, configured) {
  *   symlink target, or the binary a text shim delegates to) and `content` lets
  *   `package.json` be read through the same seam.
  * @returns {Promise<{source: string|null, path: string|null, loader: string|null,
- *   spawnable: boolean, tsrxAware: boolean, reason: string, realPath: string|null,
+ *   spawnable: boolean, tsuiAware: boolean, reason: string, realPath: string|null,
  *   attempted: string|null, yarnPnpLoaderPath?: string}>}
  */
 export async function resolveEditorLinter({

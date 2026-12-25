@@ -6,7 +6,7 @@ import { join, relative, resolve } from "node:path";
 import test from "node:test";
 
 const root = resolve(import.meta.dirname, "../..");
-const packageRoot = join(root, "packages/tsrx-core-compat");
+const packageRoot = join(root, "packages/tsui-core-compat");
 const toolchainPackageRoot = join(root, "packages/toolchain");
 const expectedInventory = [
   "facade.js",
@@ -55,8 +55,8 @@ test(
       : `visible skip: tsdown 0.22.14 requires Node ^22.18.0 || >=24.11.0; running ${process.version}`,
   },
   async (context) => {
-    const fixture = await mkdtemp(join(tmpdir(), "oxc-tsrx-core-compat-build-"));
-    const fixturePackage = join(fixture, "tsrx-core-compat");
+    const fixture = await mkdtemp(join(tmpdir(), "oxc-tsui-core-compat-build-"));
+    const fixturePackage = join(fixture, "tsui-core-compat");
     context.after(() => rm(fixture, { recursive: true, force: true }));
 
     await cp(packageRoot, fixturePackage, {
@@ -94,12 +94,12 @@ test(
       assert.deepEqual(
         await readFile(join(fixturePackage, "dist", file)),
         committedBefore.get(file),
-        `packages/tsrx-core-compat/dist/${file} is stale; run pnpm run build:packages`,
+        `packages/tsui-core-compat/dist/${file} is stale; run pnpm run build:packages`,
       );
       assert.deepEqual(
         await readFile(join(packageRoot, "dist", file)),
         committedBefore.get(file),
-        `freshness check rewrote packages/tsrx-core-compat/dist/${file}`,
+        `freshness check rewrote packages/tsui-core-compat/dist/${file}`,
       );
     }
 
@@ -121,7 +121,7 @@ test(
       : `visible skip: tsdown 0.22.14 requires Node ^22.18.0 || >=24.11.0; running ${process.version}`,
   },
   async (context) => {
-    const fixture = await mkdtemp(join(tmpdir(), "oxc-tsrx-toolchain-build-"));
+    const fixture = await mkdtemp(join(tmpdir(), "oxc-tsui-toolchain-build-"));
     const fixturePackage = join(fixture, "toolchain");
     context.after(() => rm(fixture, { recursive: true, force: true }));
 
@@ -131,7 +131,7 @@ test(
     });
     await cp(
       join(packageRoot, "dist"),
-      join(fixture, "tsrx-core-compat", "dist"),
+      join(fixture, "tsui-core-compat", "dist"),
       { recursive: true },
     );
     await symlink(
@@ -150,12 +150,12 @@ test(
     const toolchainExpectedInventory = [
       ...authoredRuntime,
       ...toolchainDeclarationFiles,
-      "tsrx-core-compat/facade.js",
-      "tsrx-core-compat/index.d.ts",
-      "tsrx-core-compat/index.js",
-      "tsrx-core-compat/style.js",
-      "tsrx-core-compat/types/estree.d.ts",
-      "tsrx-core-compat/types/index.d.ts",
+      "tsui-core-compat/facade.js",
+      "tsui-core-compat/index.d.ts",
+      "tsui-core-compat/index.js",
+      "tsui-core-compat/style.js",
+      "tsui-core-compat/types/estree.d.ts",
+      "tsui-core-compat/types/index.d.ts",
     ].sort();
     const committedBefore = new Map(
       await Promise.all(
@@ -184,9 +184,9 @@ test(
       committedInventory.filter((file) => file.endsWith(".js")),
       [
         ...authoredRuntime,
-        "tsrx-core-compat/facade.js",
-        "tsrx-core-compat/index.js",
-        "tsrx-core-compat/style.js",
+        "tsui-core-compat/facade.js",
+        "tsui-core-compat/index.js",
+        "tsui-core-compat/style.js",
       ].sort(),
       "every authored toolchain runtime must have exactly one emitted JavaScript file",
     );

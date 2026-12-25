@@ -70,11 +70,11 @@ export function nativeTargetForHost(os, cpu, libc = undefined) {
   );
   if (target === undefined) {
     const identity = `${os}-${cpu}${libc ? `-${libc}` : ""}`;
-    throw new RangeError(`OXC for TSRX has no native package for ${identity}`);
+    throw new RangeError(`OXC for TSUI has no native package for ${identity}`);
   }
   return target;
 }
 
 export function nativePackageName(target) {
-  return `@tsrx/oxc-${target.packageSuffix}`;
+  return `@markless/oxc-${target.packageSuffix}`;
 }

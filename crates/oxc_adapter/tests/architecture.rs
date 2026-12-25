@@ -37,9 +37,9 @@ fn no_adapter_source_file_exceeds_the_layout_cap() {
 }
 
 /// `rustdoc` records the defining module of every foreign type a crate names in its own public
-/// API, and `tsrx_lint::LintSession`'s four constructors name `oxc_adapter::toolchain::RuleFilter`.
+/// API, and `tsui_lint::LintSession`'s four constructors name `oxc_adapter::toolchain::RuleFilter`.
 /// Moving `RuleFilter` (or the `RuleSeverity` its field is typed by) into a submodule was measured
-/// to rewrite those four lines of `tsrx_lint`'s frozen public surface while leaving `oxc_adapter`'s
+/// to rewrite those four lines of `tsui_lint`'s frozen public surface while leaving `oxc_adapter`'s
 /// own 672 items untouched, so no signature would have flagged it. Both types stay in the module
 /// root, which is why that root carries logic where the layout rules would rather it did not.
 #[test]
@@ -71,8 +71,8 @@ fn the_lint_engine_inherent_surface_stays_in_two_impl_blocks() {
 }
 
 /// The same `rustdoc` behaviour that pins `RuleFilter` also pins every error type a sibling crate
-/// names. `tsrx_lint::LintError` names `oxc_adapter::toolchain::config::ConfigError` and
-/// `oxc_adapter::toolchain::session::{LintError, TypeLintError}`; `tsrx_format::FormatError` names
+/// names. `tsui_lint::LintError` names `oxc_adapter::toolchain::config::ConfigError` and
+/// `oxc_adapter::toolchain::session::{LintError, TypeLintError}`; `tsui_format::FormatError` names
 /// `oxc_adapter::toolchain::format::FormatError`. Moving any of them to another module rewrites
 /// those lines of a sibling's public surface without changing one signature here, so each error
 /// type stays in the module whose failures it describes.

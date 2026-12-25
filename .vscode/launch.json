@@ -2,19 +2,19 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "TSRX: lint demo",
+      "name": "TSUI: lint demo",
       "type": "extensionHost",
       "request": "launch",
       "runtimeExecutable": "${execPath}",
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}/packages/vscode",
         "${workspaceFolder}/examples/vscode-lints",
-        "${workspaceFolder}/examples/vscode-lints/LintDemo.tsrx"
+        "${workspaceFolder}/examples/vscode-lints/LintDemo.tsui"
       ],
       "env": {
-        "OXC_TSRX_LSP_BIN": "${workspaceFolder}/target/release/oxc-tsrx"
+        "OXC_TSUI_LSP_BIN": "${workspaceFolder}/target/release/oxc-tsui"
       },
-      "preLaunchTask": "build TSRX lint demo"
+      "preLaunchTask": "build TSUI lint demo"
     }
   ]
 }

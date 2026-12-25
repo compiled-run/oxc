@@ -12,8 +12,8 @@ import { parseSync } from "../../packages/toolchain/dist/parser.js";
 
 function fixture(scale) {
   // A long run of blank lines makes the line index expensive, `let x; let x;`
-  // is one guaranteed parse diagnostic per statement block, and the TSRX
-  // function keeps the file on the projected `.tsrx` route.
+  // is one guaranteed parse diagnostic per statement block, and the TSUI
+  // function keeps the file on the projected `.tsui` route.
   return (
     "\n".repeat(scale * 1024) +
     "{ let x; let x; }\n".repeat(scale) +
@@ -24,8 +24,8 @@ function fixture(scale) {
 function parseTime(source) {
   const started = process.hrtime.bigint();
   // Redeclared `let` bindings are semantic early errors, so ask for them explicitly.
-  const result = parseSync("Scaling.tsrx", source, {
-    lang: "tsrx",
+  const result = parseSync("Scaling.tsui", source, {
+    lang: "tsui",
     sourceType: "module",
     showSemanticErrors: true,
   });

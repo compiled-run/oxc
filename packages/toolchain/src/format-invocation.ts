@@ -4,7 +4,7 @@ import { resolve } from "pathe";
 export { importDeclaredPackageBinary } from "./package-binary.js";
 
 // This small front router intentionally recognizes only the options supported
-// by the pinned Oxfmt CLI. Unknown future syntax falls back to the TSRX-aware
+// by the pinned Oxfmt CLI. Unknown future syntax falls back to the TSUI-aware
 // bridge instead of risking a false ordinary-only classification.
 export const VALUE_OPTIONS = new Set([
   "-c",
@@ -87,13 +87,13 @@ export function canRunCanonicalOxfmt(args, cwd = process.cwd()) {
   if (invocation.stdinFilepath !== null) {
     return (
       invocation.stdinFilepath.length > 0 &&
-      !invocation.stdinFilepath.split("?")[0].endsWith(".tsrx")
+      !invocation.stdinFilepath.split("?")[0].endsWith(".tsui")
     );
   }
   if (invocation.positionals.length === 0) return false;
 
   return invocation.positionals.every((argument) => {
-    if (argument.split("?")[0].endsWith(".tsrx")) return false;
+    if (argument.split("?")[0].endsWith(".tsui")) return false;
     try {
       return statSync(resolve(cwd, argument)).isFile();
     } catch {

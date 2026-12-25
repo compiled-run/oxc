@@ -29,7 +29,7 @@ pub enum FormatError {
     Print { detail: String },
     /// One of the caller's Oxfmt options is not usable.
     Options(FormatOptionError),
-    /// The TSRX dynamic-tag scaffold did not survive the parse.
+    /// The TSUI dynamic-tag scaffold did not survive the parse.
     DynamicTags(DynamicTagError),
 }
 
@@ -119,12 +119,12 @@ pub struct FormatRequest<'a> {
     pub source_kind: SourceKind,
     pub dynamic_tags: Option<DynamicTagContract<'a>>,
     pub options: Option<&'a FormatOptions>,
-    /// The source is a TSRX projection, so the grammar diagnostics the TSRX parser accepts do not
+    /// The source is a TSUI projection, so the grammar diagnostics the TSUI parser accepts do not
     /// stop formatting.
-    pub tsrx: bool,
+    pub tsui: bool,
 }
 
-/// Oxfmt-compatible options that affect JavaScript, TypeScript, JSX, and TSRX output.
+/// Oxfmt-compatible options that affect JavaScript, TypeScript, JSX, and TSUI output.
 ///
 /// This project-owned representation keeps revision-specific OXC option types inside this adapter.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -356,7 +356,7 @@ pub struct EngineFormatResult {
 ///
 /// When the formatter breaks an object that was written flat, the next pass reads that break as
 /// an authored expansion, and an enclosing `best_fitting!` (a member chain, hugged arguments)
-/// measures it differently and can pick another layout (tsrx-org/oxc#93,
+/// measures it differently and can pick another layout (old report 93,
 /// oxc-project/oxc#23852). An expanded object never collapses under `preserve`, so formatted
 /// output can drift only when this count is higher for the output than for the input. One
 /// parse; the caller decides when the output is worth checking.
@@ -367,23 +367,23 @@ pub struct EngineFormatResult {
 pub fn count_expanded_objects(
     source: &str,
     source_kind: SourceKind,
-    tsrx: bool,
+    tsui: bool,
 ) -> Result<u32, FormatError> {
     let allocator = Allocator::default();
     let parsed = parse_for_format(&allocator, source, source_kind.source_type());
-    reject_parse_diagnostics(source, &parsed.diagnostics, tsrx)?;
+    reject_parse_diagnostics(source, &parsed.diagnostics, tsui)?;
     Ok(expanded_objects(&parsed.program, source))
 }
 
-/// Fails on any parse diagnostic, except that a TSRX projection keeps the TypeScript grammar
-/// diagnostics the TSRX parser also accepts, such as TS1147 for an `import` in a `module` block.
+/// Fails on any parse diagnostic, except that a TSUI projection keeps the TypeScript grammar
+/// diagnostics the TSUI parser also accepts, such as TS1147 for an `import` in a `module` block.
 fn reject_parse_diagnostics(
     source: &str,
     diagnostics: &[OxcDiagnostic],
-    tsrx: bool,
+    tsui: bool,
 ) -> Result<(), FormatError> {
     let mut retained = diagnostics.iter().filter(|diagnostic| {
-        !tsrx || !crate::is_tsrx_compatible_grammar_diagnostic(source, diagnostic)
+        !tsui || !crate::is_tsui_compatible_grammar_diagnostic(source, diagnostic)
     });
     let Some(first) = retained.next() else {
         return Ok(());
@@ -434,7 +434,7 @@ fn expanded_objects(program: &Program<'_>, source: &str) -> u32 {
 /// Formats one legal JavaScript/TypeScript projection with canonical Oxfmt.
 ///
 /// This deliberately calls [`parse_for_format`] once and [`format_program`] once. Keeping this
-/// sequence here prevents revision-specific OXC APIs from leaking into the TSRX language crates
+/// sequence here prevents revision-specific OXC APIs from leaking into the TSUI language crates
 /// and makes the one-parse invariant directly inspectable.
 ///
 /// # Errors
@@ -447,8 +447,8 @@ pub fn format(request: &FormatRequest<'_>) -> Result<EngineFormatResult, FormatE
 
     let started = Instant::now();
     let parsed = parse_for_format(&allocator, request.parse_source, source_type);
-    reject_parse_diagnostics(request.parse_source, &parsed.diagnostics, request.tsrx)?;
-    // `@tsrx/core` formatters format a file whose dynamic tag expressions it only reports, so
+    reject_parse_diagnostics(request.parse_source, &parsed.diagnostics, request.tsui)?;
+    // The reference parser formatters format a file whose dynamic tag expressions it only reports, so
     // only a broken scaffold contract stops formatting; the lint lane reports the expressions.
     find_invalid_dynamic_tags(&parsed.program, request.dynamic_tags)?;
     let parse_ns = elapsed_ns(started);
@@ -536,7 +536,7 @@ fn js_format_options(options: &FormatOptions) -> Result<JsFormatOptions, FormatO
     }
     // `embeddedLanguageFormatting` is no longer a formatter-crate option: canonical Oxfmt
     // implements it with an application-level embedded-language dispatcher this adapter does
-    // not carry, and the TSRX formatter rejects the option before reaching this point.
+    // not carry, and the TSUI formatter rejects the option before reaching this point.
     if let Some(value) = &options.html_whitespace_sensitivity {
         resolved.html_whitespace_sensitivity_ignore = match value.as_str() {
             "ignore" => true,
@@ -779,7 +779,7 @@ fn jsdoc_options(setting: &JsdocSetting) -> Result<Option<JsdocOptions>, FormatO
 /// Since Oxfmt 0.60 the check report colours each differing path with the diagnostics theme's
 /// warning style, and detects colour support the same way its graphical report handler does:
 /// `CI` or `FORCE_COLOR` forces colour, a non-terminal gets none, and `NO_COLOR` strips it. The
-/// merged wrapper report interleaves canonical lines with TSRX lines, so both halves must make
+/// merged wrapper report interleaves canonical lines with TSUI lines, so both halves must make
 /// the same decision from the same environment; delegating to the pinned theme keeps them
 /// byte-identical without restating its rules here. `--list-different` output stays unstyled.
 pub fn write_check_report_path(output: &mut String, path: &str) {
@@ -808,7 +808,7 @@ mod tests {
                 original_offsets: &original_offsets,
             }),
             options: None,
-            tsrx: false,
+            tsui: false,
         })
         .map(|result| result.code)
     }
@@ -835,7 +835,7 @@ mod tests {
 
     #[test]
     fn dynamic_tag_validator_formats_expressions_core_only_reports() {
-        // `@tsrx/core` reports these without failing the parse, and its formatters still format
+        // The reference parser reports these without failing the parse, and its formatters still format
         // the file, so the scaffold validator must accept them.
         for expression in [
             "/x/",

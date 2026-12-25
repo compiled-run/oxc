@@ -65,12 +65,12 @@ function nativeTargetForHost(os, cpu, libc = void 0) {
 	const target = NATIVE_TARGETS.find((candidate) => candidate.os === os && candidate.cpu === cpu && (candidate.os !== "linux" || candidate.libc === libc));
 	if (target === void 0) {
 		const identity = `${os}-${cpu}${libc ? `-${libc}` : ""}`;
-		throw new RangeError(`OXC for TSRX has no native package for ${identity}`);
+		throw new RangeError(`OXC for TSUI has no native package for ${identity}`);
 	}
 	return target;
 }
 function nativePackageName(target) {
-	return `@tsrx/oxc-${target.packageSuffix}`;
+	return `@markless/oxc-${target.packageSuffix}`;
 }
 //#endregion
 export { NATIVE_TARGETS, nativePackageName, nativeTargetForHost };

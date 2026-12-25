@@ -14,16 +14,16 @@ path only, so it cannot pass a subcommand. `budgets.json` is frozen evidence:
 `tests/acceptance/performance-contract.test.mjs` pins its SHA-256 and
 `docs/acceptance/performance-report.json` embeds its exact bytes, so the
 `candidateBinary` path is made valid instead of edited. It also cannot simply
-point at `target/release/oxc-tsrx`, because with no tool in `argv[0]` and no
+point at `target/release/oxc-tsui`, because with no tool in `argv[0]` and no
 subcommand that binary runs the linter, which would silently measure the wrong
 tool.
 
 `scripts/build-native.ts` therefore rebuilds a fresh copy at
-`target/release/oxc-tsrx-fmt` after every build and checks that it reports
-`oxc-tsrx-fmt --version` before it is used. It is a copy rather than a hardlink
+`target/release/oxc-tsui-fmt` after every build and checks that it reports
+`oxc-tsui-fmt --version` before it is used. It is a copy rather than a hardlink
 because cargo replaces the binary with a new inode, so a link made once would
 serve a stale build forever. The copy is a local build convenience only: the
-published platform package still ships exactly one `bin/oxc-tsrx`.
+published platform package still ships exactly one `bin/oxc-tsui`.
 
 Schema 2 records raw latency/RSS arrays, hardware/toolchain/OXC identity,
 corpus hashes, sample policy, summaries, and every assertion in a timestamped
@@ -45,17 +45,17 @@ a like-for-like 10× speedup claim. P04 also measures complete default-thread
 multi-file `--check` and
 an isolated configured session that must load once, parse two files exactly
 twice, and visibly apply its quote/semicolon options.
-P05 compares fresh project TSRX stdin with official Oxfmt on equivalent TSX.
-P07 compares complete-output RSS for TSRX and canonical TSX in the same Rust
+P05 compares fresh project TSUI stdin with official Oxfmt on equivalent TSX.
+P07 compares complete-output RSS for TSUI and canonical TSX in the same Rust
 binary.
 
 The harness rejects weakened limits. Existing gates remain: ordinary median
 and p95 overhead ≤1.25×/1.35× (re-baselined from 1.05×/1.08× on 2026-09-19 with
-the formatter's settling pass, tsrx-org/oxc#93: a file the first pass changed is
+the formatter's settling pass, compiled-run/oxc#93: a file the first pass changed is
 parsed once more to decide whether a second pass is needed, and this corpus is
 unformatted, so every sample pays that parse against the single-pass canonical
 control; observed 1.15×/1.26×),
-sequential TSRX ≥15 MiB/s and ≥16.6 MiB/s (10× the historical incumbent floor),
+sequential TSUI ≥15 MiB/s and ≥16.6 MiB/s (10× the historical incumbent floor),
 batch p95 throughput ≥100 MiB/s, stdin p95 ≤110 ms and ≤1.25× official Oxfmt,
 and RSS ≤1.30× canonical TSX (re-baselined from 1.15× with the OXC crates
 v0.150.0 upgrade: stock Oxfmt 0.68.0 lowered its own peak RSS from ~182 MiB to

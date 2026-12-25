@@ -5,7 +5,7 @@ use oxc_syntax::module_record::{
     self, ExportExportName, ExportImportName, ExportLocalName, ImportImportName, ModuleRecord,
 };
 use rustc_hash::FxHashMap;
-use tsrx_tape_schema::{
+use tsui_tape_schema::{
     CommentTable, DiagnosticPhase, DiagnosticSeverity, DiagnosticTable, DynamicImportRecord,
     ExportExportNameKind, ExportImportNameKind, ExportLocalNameKind, ImportNameKind,
     ModuleNameRecord, ModuleTable, OptionalStringRange, OptionalTapeSpan, OptionalValueSpanRecord,
@@ -447,7 +447,7 @@ fn span_key(span: oxc_span::Span) -> (u32, u32) {
 mod tests {
     use oxc_diagnostics::OxcDiagnostic;
     use oxc_span::Span;
-    use tsrx_tape_schema::{DiagnosticPhase, DiagnosticSeverity, DiagnosticTable};
+    use tsui_tape_schema::{DiagnosticPhase, DiagnosticSeverity, DiagnosticTable};
 
     use super::append_diagnostics;
 
@@ -474,7 +474,7 @@ mod tests {
         assert_eq!(table.optional_string(record.url), Some("https://example.invalid"));
         let labels = table.labels(record.labels).expect("labels");
         assert_eq!(labels.len(), 1);
-        assert_eq!(labels[0].span, tsrx_tape_schema::TapeSpan::new(2, 5));
+        assert_eq!(labels[0].span, tsui_tape_schema::TapeSpan::new(2, 5));
         assert!(labels[0].primary);
         assert_eq!(table.optional_string(labels[0].message), Some("primary"));
     }

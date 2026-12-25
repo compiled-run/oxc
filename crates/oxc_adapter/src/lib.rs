@@ -1,4 +1,4 @@
-//! The only revision-specific boundary between OXC for TSRX and canonical OXC crates.
+//! The only revision-specific boundary between OXC for TSUI and canonical OXC crates.
 
 use std::{error::Error, fmt, path::Path};
 
@@ -22,10 +22,10 @@ pub use dynamic_tags::{
 pub(crate) use dynamic_tags::validate_dynamic_tags_with_synthetic_calls;
 
 #[cfg(any(feature = "parser", feature = "toolchain"))]
-mod tsrx_grammar;
+mod tsui_grammar;
 
 #[cfg(any(feature = "parser", feature = "toolchain"))]
-pub(crate) use tsrx_grammar::is_tsrx_compatible_grammar_diagnostic;
+pub(crate) use tsui_grammar::is_tsui_compatible_grammar_diagnostic;
 
 #[cfg(feature = "toolchain")]
 pub(crate) use dynamic_tags::find_invalid_dynamic_tags;
@@ -114,7 +114,7 @@ impl SourceKind {
     }
 }
 
-/// Collision-free scaffold contract for validating TSRX dynamic names in an existing OXC AST.
+/// Collision-free scaffold contract for validating TSUI dynamic names in an existing OXC AST.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DynamicTagContract<'a> {
     pub prefix: &'a str,

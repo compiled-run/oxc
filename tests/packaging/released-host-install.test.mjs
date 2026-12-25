@@ -13,7 +13,7 @@ import { scriptNode } from "../helpers/script-node.mjs";
 import { startLocalRegistry } from "./local-registry.mjs";
 
 /**
- * The path a real developer takes: `npm install @tsrx/oxc`, and nothing else.
+ * The path a real developer takes: `npm install @markless/oxc`, and nothing else.
  *
  * `provider-discovery.test.mjs` and the install-only VS Code session deliberately
  * delete `node_modules/.bin` and shadow `PATH`, because they isolate static
@@ -23,19 +23,19 @@ import { startLocalRegistry } from "./local-registry.mjs";
  * links `oxlint` and `oxfmt` there, and released `oxc.oxc-vscode` probes
  * `<folder>/node_modules/.bin/oxlint` before anything else.
  *
- * So here `.bin` stays, `PATH` is the ambient one, no `oxc-tsrx setup` runs, and
+ * So here `.bin` stays, `PATH` is the ambient one, no `oxc-tsui setup` runs, and
  * the assertions record what released hosts do — including the two things a
  * plain install must never do: change what the official `oxlint`/`oxfmt` a
  * project pinned does, and depend on which package won the `.bin` race.
  *
  * Measured limits this file pins deliberately, so a change to either is visible:
  *   - Vite+ 1.10.0 resolves the *package* named `oxlint`, which a bin cannot
- *     satisfy, so `vp lint` and `vp check` never see `.tsrx`. They keep working
- *     for ordinary files. Reaching `.tsrx` through Vite+ needs the
- *     `oxc-tsrx setup` compatibility bridge; nothing this package ships in an
+ *     satisfy, so `vp lint` and `vp check` never see `.tsui`. They keep working
+ *     for ordinary files. Reaching `.tsui` through Vite+ needs the
+ *     `oxc-tsui setup` compatibility bridge; nothing this package ships in an
  *     install can substitute for it.
  *   - A project that directly declares official `oxlint`/`oxfmt` gets that
- *     package for those command names, so `.tsrx` is not served through them.
+ *     package for those command names, so `.tsui` is not served through them.
  */
 
 const root = resolve(import.meta.dirname, "../..");
@@ -251,7 +251,7 @@ function consumerEnvironment(consumer, registry) {
   for (const key of Object.keys(environment)) {
     if (
       key === "NODE_PATH" ||
-      key.startsWith("OXC_TSRX_") ||
+      key.startsWith("OXC_TSUI_") ||
       key.startsWith("OXLINT_TSGOLINT")
     ) {
       delete environment[key];
@@ -280,7 +280,7 @@ async function writeSources(consumer) {
       join(consumer, ".oxfmtrc.json"),
       `${JSON.stringify({ singleQuote: true, semi: true }, null, 2)}\n`,
     ),
-    writeFile(join(consumer, "View.tsrx"), `export function View( ) @{var count=0;<button>{count}</button>}`),
+    writeFile(join(consumer, "View.tsui"), `export function View( ) @{var count=0;<button>{count}</button>}`),
     writeFile(join(consumer, "ordinary.tsx"), `export var ordinary={value:1}\n`),
   ]);
 }
@@ -354,7 +354,7 @@ test(
   "a plain install serves released hosts and changes nothing a project already pinned",
   { timeout: 1_800_000 },
   async (context) => {
-    const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-released-host-"));
+    const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-released-host-"));
     const artifacts = join(temporary, "artifacts");
     const cache = join(artifacts, ".npm-cache");
     let registry;
@@ -391,10 +391,10 @@ test(
 
     /** Install a consumer the ordinary way and leave everything else alone. */
     const install = async (name, dependencies, manager = "npm") => {
-      const consumer = await mkdtemp(join(tmpdir(), `oxc-tsrx-${name}-`));
+      const consumer = await mkdtemp(join(tmpdir(), `oxc-tsui-${name}-`));
       await writeFile(
         join(consumer, "package.json"),
-        `${JSON.stringify({ name: `oxc-tsrx-${name}`, private: true, type: "module", dependencies }, null, 2)}\n`,
+        `${JSON.stringify({ name: `oxc-tsui-${name}`, private: true, type: "module", dependencies }, null, 2)}\n`,
       );
       const environment = consumerEnvironment(consumer, registry.url);
       if (manager === "npm") {
@@ -420,7 +420,7 @@ test(
     await context.test(
       "the default install path: node_modules/.bin intact, PATH untouched, no setup",
       async () => {
-        const { consumer, environment, bin } = await install("default", { "@tsrx/oxc": "0.26.0" });
+        const { consumer, environment, bin } = await install("default", { "@markless/oxc": "0.26.0" });
 
         // Nothing ran but the install, so none of the compatibility bridge's
         // package-name facades can exist.
@@ -428,56 +428,56 @@ test(
           assert.equal(
             await exists(join(consumer, "node_modules", facade)),
             false,
-            `${facade} exists without oxc-tsrx setup`,
+            `${facade} exists without oxc-tsui setup`,
           );
         }
 
         // The installer's own bin links are the whole mechanism, and they are
         // this package's launchers.
         const links = await readdir(join(consumer, "node_modules/.bin"));
-        for (const binary of ["oxlint", "oxfmt", "oxc-tsrx", "oxc-tsrx-lint", "oxc-tsrx-fmt", "oxc-tsrx-lsp"]) {
+        for (const binary of ["oxlint", "oxfmt", "oxc-tsui", "oxc-tsui-lint", "oxc-tsui-fmt", "oxc-tsui-lsp"]) {
           for (const name of binNames(binary)) {
             assert.equal(links.includes(name), true, `node_modules/.bin/${name} is missing`);
           }
           assert.equal(
             await binTarget(consumer, binary),
-            await realpath(join(consumer, "node_modules/@tsrx/oxc/bin", binary)),
+            await realpath(join(consumer, "node_modules/@markless/oxc/bin", binary)),
             binary,
           );
         }
 
-        // `npx oxlint` over a mixed set: the authored TSRX file is parsed and
+        // `npx oxlint` over a mixed set: the authored TSUI file is parsed and
         // linted, and the ordinary file is linted exactly as before.
-        const lint = await run(bin("oxlint"), ["--format=json", "View.tsrx", "ordinary.tsx"], {
+        const lint = await run(bin("oxlint"), ["--format=json", "View.tsui", "ordinary.tsx"], {
           cwd: consumer,
           env: environment,
         });
         assert.equal(lint.status, 1, lint.stderr || lint.stdout);
         const report = JSON.parse(lint.stdout);
-        assert.equal(report.oxcTsrx.parseCount, 1);
-        assert.ok(report.diagnostics.some((entry) => entry.filename.endsWith("View.tsrx")));
+        assert.equal(report.oxcTsui.parseCount, 1);
+        assert.ok(report.diagnostics.some((entry) => entry.filename.endsWith("View.tsui")));
         assert.ok(report.diagnostics.some((entry) => entry.filename.endsWith("ordinary.tsx")));
 
         // `npx oxfmt` over the same set: check, write, check.
-        const before = await run(bin("oxfmt"), ["--check", "View.tsrx", "ordinary.tsx"], {
+        const before = await run(bin("oxfmt"), ["--check", "View.tsui", "ordinary.tsx"], {
           cwd: consumer,
           env: environment,
         });
         assert.equal(before.status, 1, before.stderr || before.stdout);
-        await mustRun(bin("oxfmt"), ["--write", "View.tsrx", "ordinary.tsx"], {
+        await mustRun(bin("oxfmt"), ["--write", "View.tsui", "ordinary.tsx"], {
           cwd: consumer,
           env: environment,
         });
-        await mustRun(bin("oxfmt"), ["--check", "View.tsrx", "ordinary.tsx"], {
+        await mustRun(bin("oxfmt"), ["--check", "View.tsui", "ordinary.tsx"], {
           cwd: consumer,
           env: environment,
         });
-        assert.match(await readFile(join(consumer, "View.tsrx"), "utf8"), /export function View\(\) @\{/u);
+        assert.match(await readFile(join(consumer, "View.tsui"), "utf8"), /export function View\(\) @\{/u);
 
         // Released `oxc.oxc-vscode` 1.59.0 probes exactly this path first, then
         // spawns it with `--lsp`. Driving the same command proves the editor
         // route exists from the install alone: the session answers `initialize`,
-        // and then registers `**/*.tsrx` as a routed document selector.
+        // and then registers `**/*.tsui` as a routed document selector.
         const session = await initializeSession(
           bin("oxlint"),
           ["--lsp"],
@@ -489,7 +489,7 @@ test(
           (registration) => registration.registerOptions.documentSelector,
         );
         for (const selector of selectors) {
-          assert.deepEqual(selector, [{ scheme: "file", pattern: "**/*.tsrx" }]);
+          assert.deepEqual(selector, [{ scheme: "file", pattern: "**/*.tsui" }]);
         }
 
         // The install stayed an install: the bin directory was not consumed and
@@ -497,16 +497,16 @@ test(
         assert.equal(await exists(join(consumer, "node_modules/.bin/oxlint")), true);
         assert.deepEqual(
           JSON.parse(await readFile(join(consumer, "package.json"), "utf8")).dependencies,
-          { "@tsrx/oxc": "0.26.0" },
+          { "@markless/oxc": "0.26.0" },
         );
       },
     );
 
     await context.test(
-      "Vite+ keeps working on ordinary files and still cannot see .tsrx",
+      "Vite+ keeps working on ordinary files and still cannot see .tsui",
       async () => {
         const { consumer, environment, bin } = await install("vite-plus", {
-          "@tsrx/oxc": "0.26.0",
+          "@markless/oxc": "0.26.0",
           "vite-plus": VITE_PLUS,
         });
         await writeFile(
@@ -520,9 +520,9 @@ test(
           await readFile(join(consumer, "node_modules/oxlint/package.json"), "utf8"),
         );
         assert.equal(resolved.name, "oxlint");
-        assert.equal(resolved.oxcTsrxCompatibility, undefined);
+        assert.equal(resolved.oxcTsuiCompatibility, undefined);
 
-        const vpLint = await run(bin("vp"), ["lint", "View.tsrx", "ordinary.tsx"], {
+        const vpLint = await run(bin("vp"), ["lint", "View.tsui", "ordinary.tsx"], {
           cwd: consumer,
           env: environment,
         });
@@ -531,32 +531,32 @@ test(
         assert.match(vpLintOutput, /ordinary\.tsx/u, "Vite+ must keep linting ordinary files");
         assert.doesNotMatch(
           vpLintOutput,
-          /View\.tsrx/u,
-          "measured limit: Vite+ 1.10.0 silently skips .tsrx without the compatibility bridge",
+          /View\.tsui/u,
+          "measured limit: Vite+ 1.10.0 silently skips .tsui without the compatibility bridge",
         );
 
-        const vpCheck = await run(bin("vp"), ["check", "View.tsrx", "ordinary.tsx"], {
+        const vpCheck = await run(bin("vp"), ["check", "View.tsui", "ordinary.tsx"], {
           cwd: consumer,
           env: environment,
         });
         const vpCheckOutput = vpCheck.stdout + vpCheck.stderr;
         assert.equal(vpCheck.status, 1, vpCheckOutput);
         assert.match(vpCheckOutput, /ordinary\.tsx/u);
-        assert.doesNotMatch(vpCheckOutput, /View\.tsrx/u);
+        assert.doesNotMatch(vpCheckOutput, /View\.tsui/u);
 
         // A transitive official `oxlint` is not a statement about the command
-        // name, so `npx oxlint` in the same project still serves TSRX.
+        // name, so `npx oxlint` in the same project still serves TSUI.
         assert.equal(
           await binTarget(consumer, "oxlint"),
-          await realpath(join(consumer, "node_modules/@tsrx/oxc/bin/oxlint")),
+          await realpath(join(consumer, "node_modules/@markless/oxc/bin/oxlint")),
         );
-        const lint = await run(bin("oxlint"), ["--format=json", "View.tsrx", "ordinary.tsx"], {
+        const lint = await run(bin("oxlint"), ["--format=json", "View.tsui", "ordinary.tsx"], {
           cwd: consumer,
           env: environment,
         });
         assert.equal(lint.status, 1, lint.stderr || lint.stdout);
         assert.ok(
-          JSON.parse(lint.stdout).diagnostics.some((entry) => entry.filename.endsWith("View.tsrx")),
+          JSON.parse(lint.stdout).diagnostics.some((entry) => entry.filename.endsWith("View.tsui")),
         );
       },
     );
@@ -612,36 +612,36 @@ test(
       });
       assert.deepEqual(viaCommandSession.initialize, viaPinnedSession.initialize, manager);
 
-      // Asking those command names about a `.tsrx` file never lints it. When
+      // Asking those command names about a `.tsui` file never lints it. When
       // this package's launcher is the one the installer linked, it says so and
       // names the command to run instead; when the pinned package holds the
       // link, the developer sees exactly the silence they had before.
       const launcherOwnsLink =
         (await binTarget(consumer, "oxlint")) ===
-        (await realpath(join(consumer, "node_modules/@tsrx/oxc/bin/oxlint")));
-      const provided = await run(bin("oxlint"), ["--format=json", "View.tsrx", "ordinary.tsx"], {
+        (await realpath(join(consumer, "node_modules/@markless/oxc/bin/oxlint")));
+      const provided = await run(bin("oxlint"), ["--format=json", "View.tsui", "ordinary.tsx"], {
         cwd: consumer,
         env: environment,
       });
       if (launcherOwnsLink) {
-        assert.match(provided.stderr, /View\.tsrx/u, manager);
-        assert.match(provided.stderr, /npx oxc-tsrx-lint/u, manager);
+        assert.match(provided.stderr, /View\.tsui/u, manager);
+        assert.match(provided.stderr, /npx oxc-tsui-lint/u, manager);
       } else {
         assert.equal(provided.stderr, "", manager);
       }
       assert.equal(
-        JSON.parse(provided.stdout).diagnostics.some((entry) => entry.filename.endsWith("View.tsrx")),
+        JSON.parse(provided.stdout).diagnostics.some((entry) => entry.filename.endsWith("View.tsui")),
         false,
       );
 
-      // TSRX itself is still one command away, under its own name.
-      const leaf = await run(bin("oxc-tsrx-lint"), ["--format=json", "View.tsrx"], {
+      // TSUI itself is still one command away, under its own name.
+      const leaf = await run(bin("oxc-tsui-lint"), ["--format=json", "View.tsui"], {
         cwd: consumer,
         env: environment,
       });
       assert.equal(leaf.status, 1, leaf.stderr || leaf.stdout);
       assert.ok(
-        JSON.parse(leaf.stdout).diagnostics.some((entry) => entry.filename.endsWith("View.tsrx")),
+        JSON.parse(leaf.stdout).diagnostics.some((entry) => entry.filename.endsWith("View.tsui")),
       );
 
       // No node_modules slot was rewritten to make any of that true.
@@ -649,7 +649,7 @@ test(
         const manifest = JSON.parse(
           await readFile(join(consumer, "node_modules", slot, "package.json"), "utf8"),
         );
-        assert.equal(manifest.oxcTsrxCompatibility, undefined, slot);
+        assert.equal(manifest.oxcTsuiCompatibility, undefined, slot);
       }
       return launcherOwnsLink;
     };
@@ -657,7 +657,7 @@ test(
     let npmWinner;
     await context.test("a project that also pins official oxlint and oxfmt keeps them", async () => {
       const consumer = await install("collision", {
-        "@tsrx/oxc": "0.26.0",
+        "@markless/oxc": "0.26.0",
         oxlint: OFFICIAL_OXLINT,
         oxfmt: OFFICIAL_OXFMT,
       });
@@ -673,7 +673,7 @@ test(
         }
         const consumer = await install(
           "collision-pnpm",
-          { "@tsrx/oxc": "0.26.0", oxlint: OFFICIAL_OXLINT, oxfmt: OFFICIAL_OXFMT },
+          { "@markless/oxc": "0.26.0", oxlint: OFFICIAL_OXLINT, oxfmt: OFFICIAL_OXFMT },
           "pnpm",
         );
         const pnpmWinner = await assertPinnedToolsUnchanged(consumer, "pnpm");
@@ -688,7 +688,7 @@ test(
 
     await context.test("a declared but uninstalled official package fails loudly", async () => {
       const { consumer, environment, bin } = await install("declared-missing", {
-        "@tsrx/oxc": "0.26.0",
+        "@markless/oxc": "0.26.0",
       });
       const manifest = JSON.parse(await readFile(join(consumer, "package.json"), "utf8"));
       manifest.dependencies.oxlint = OFFICIAL_OXLINT;

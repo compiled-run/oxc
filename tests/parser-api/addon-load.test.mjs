@@ -13,24 +13,24 @@ import { nativeTargetForHost } from "../../packages/toolchain/dist/native-target
 // defect that shipped 0.1.0 with `parser.node` missing from all eight packages.
 //
 // So this suite deliberately does the opposite: it builds nothing, and it
-// honours `OXC_TSRX_PARSER_ADDON` instead of setting it. The caller names the
+// honours `OXC_TSUI_PARSER_ADDON` instead of setting it. The caller names the
 // addon it wants exercised, and this asserts that that exact file loads through
 // the shipped loader and produces real parser output on this host.
 //
 // A missing override is a failure rather than a skip. If it silently fell back
 // the loader would open whatever sits beside `packages/toolchain/dist`, and the
 // lane would report success for an addon nobody asked about.
-const requested = process.env.OXC_TSRX_PARSER_ADDON;
+const requested = process.env.OXC_TSUI_PARSER_ADDON;
 
 function linuxLibc() {
   if (process.platform !== "linux") return undefined;
   return process.report?.getReport?.().header?.glibcVersionRuntime ? "glibc" : "musl";
 }
 
-test("the addon named by OXC_TSRX_PARSER_ADDON loads and parses on this host", async () => {
+test("the addon named by OXC_TSUI_PARSER_ADDON loads and parses on this host", async () => {
   assert.ok(
     requested,
-    "OXC_TSRX_PARSER_ADDON must name the parser addon this lane is meant to exercise",
+    "OXC_TSUI_PARSER_ADDON must name the parser addon this lane is meant to exercise",
   );
   const addon = resolve(requested);
   const addonStat = await stat(addon).catch(() => null);
@@ -63,7 +63,7 @@ test("the addon named by OXC_TSRX_PARSER_ADDON loads and parses on this host", a
     const matcher = /addon\/load/gi;
     function View() @{ <main>{bytes}</main> }
   `;
-  const result = parser.parseSync("AddonLoad.tsrx", source);
+  const result = parser.parseSync("AddonLoad.tsui", source);
   const program = result.program;
   assert.equal(program.type, "Program");
   // Lazy identity: the second read must hand back the same materialized graph
@@ -75,8 +75,8 @@ test("the addon named by OXC_TSRX_PARSER_ADDON loads and parses on this host", a
 
   // Real diagnostics come out of the same addon, not out of a JavaScript
   // fallback. A parse that only ever succeeds cannot tell the two apart.
-  const broken = parser.parseSync("AddonLoad.tsrx", "function View() @{ <main> }\n");
+  const broken = parser.parseSync("AddonLoad.tsui", "function View() @{ <main> }\n");
   assert.ok(Array.isArray(broken.errors));
-  assert.ok(broken.errors.length > 0, "a malformed TSRX view must produce a diagnostic");
+  assert.ok(broken.errors.length > 0, "a malformed TSUI view must produce a diagnostic");
   console.log(`parser addon diagnostic: ${broken.errors[0].message}`);
 });

@@ -9,7 +9,7 @@ import test from 'node:test';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
-const binary = process.env.OXLINT_BIN ?? join(root, 'target/release/oxc-tsrx');
+const binary = process.env.OXLINT_BIN ?? join(root, 'target/release/oxc-tsui');
 // `oxlint-current` is declared by tests/package.json, so it is resolved from
 // this file rather than from a hoisted repository-root `node_modules`. pnpm
 // installs it under tests/node_modules and nowhere else.
@@ -17,7 +17,7 @@ const stockBinary = join(
   dirname(createRequire(import.meta.url).resolve('oxlint-current/package.json')),
   'bin/oxlint',
 );
-const tsrxFixture = join(root, 'tests/fixtures/lint/native-lint.tsrx');
+const tsuiFixture = join(root, 'tests/fixtures/lint/native-lint.tsui');
 const tsxFixture = join(root, 'tests/fixtures/lint/ordinary.tsx');
 
 function run(args) {
@@ -68,15 +68,15 @@ function comparableDiagnostics(output) {
   }));
 }
 
-test('runs real OXC rules once and reports original TSRX byte spans', async () => {
-  const source = await readFile(tsrxFixture, 'utf8');
+test('runs real OXC rules once and reports original TSUI byte spans', async () => {
+  const source = await readFile(tsuiFixture, 'utf8');
   const result = await run([
     '--format=json',
     '--deny',
     'no-debugger',
     '--deny',
     'no-unused-vars',
-    tsrxFixture,
+    tsuiFixture,
   ]);
 
   assert.equal(result.signal, null);
@@ -85,7 +85,7 @@ test('runs real OXC rules once and reports original TSRX byte spans', async () =
 
   const debuggerDiagnostic = diagnosticFor(output, 'no-debugger');
   assert.ok(debuggerDiagnostic, result.stdout);
-  assert.equal(debuggerDiagnostic.filename, tsrxFixture);
+  assert.equal(debuggerDiagnostic.filename, tsuiFixture);
   assert.equal(debuggerDiagnostic.severity, 'error');
   assert.deepEqual(debuggerDiagnostic.labels[0].span, {
     offset: byteOffset(source, 'debugger;\n    <main'),
@@ -94,7 +94,7 @@ test('runs real OXC rules once and reports original TSRX byte spans', async () =
 
   const unusedDiagnostic = diagnosticFor(output, 'no-unused-vars');
   assert.ok(unusedDiagnostic, result.stdout);
-  assert.equal(unusedDiagnostic.filename, tsrxFixture);
+  assert.equal(unusedDiagnostic.filename, tsuiFixture);
   assert.equal(
     unusedDiagnostic.labels.some((label) =>
       label.span.offset === byteOffset(source, 'unused = 1')),
@@ -102,20 +102,20 @@ test('runs real OXC rules once and reports original TSRX byte spans', async () =
     result.stdout,
   );
 
-  assert.equal(output.oxcTsrx.native, true);
-  assert.equal(output.oxcTsrx.engine, 'oxc_linter');
-  assert.equal(output.oxcTsrx.oxcRevision, '5a6e37e5cf895143a5b34050c50109c46e2ae96a');
-  assert.equal(output.oxcTsrx.parseCount, 1);
-  assert.equal(output.oxcTsrx.files.tsrx, 1);
+  assert.equal(output.oxcTsui.native, true);
+  assert.equal(output.oxcTsui.engine, 'oxc_linter');
+  assert.equal(output.oxcTsui.oxcRevision, '5a6e37e5cf895143a5b34050c50109c46e2ae96a');
+  assert.equal(output.oxcTsui.parseCount, 1);
+  assert.equal(output.oxcTsui.files.tsui, 1);
   for (const field of ['scanNs', 'projectionNs', 'parseNs', 'semanticNs', 'lintNs']) {
-    assert.equal(typeof output.oxcTsrx.timings[field], 'number');
+    assert.equal(typeof output.oxcTsui.timings[field], 'number');
   }
 });
 
-test('applies only an identity-mapped no-var fix and reparses TSRX', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-t011-'));
-  const file = join(directory, 'native-lint.tsrx');
-  await copyFile(tsrxFixture, file);
+test('applies only an identity-mapped no-var fix and reparses TSUI', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-t011-'));
+  const file = join(directory, 'native-lint.tsui');
+  await copyFile(tsuiFixture, file);
   const before = await readFile(file, 'utf8');
 
   const result = await run(['--format=json', '--fix', '--deny', 'no-var', file]);
@@ -129,17 +129,17 @@ test('applies only an identity-mapped no-var fix and reparses TSRX', async () =>
   assert.match(after, /export function View\(\{ ready \}: Props\) @\{/);
   assert.match(after, /const contact = "@if@example\.com";/);
   assert.match(after, /\/\/ @if \(false\) \{ debugger; \}/);
-  assert.equal(output.oxcTsrx.fixes.applied, 1);
-  assert.equal(output.oxcTsrx.fixes.rejected, 0);
-  assert.equal(output.oxcTsrx.reparseCount, 1);
+  assert.equal(output.oxcTsui.fixes.applied, 1);
+  assert.equal(output.oxcTsui.fixes.rejected, 0);
+  assert.equal(output.oxcTsui.reparseCount, 1);
 });
 
-test('an unprojectable .tsrx becomes its own diagnostic and the rest of the batch still reports', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-batch-continues-'));
+test('an unprojectable .tsui becomes its own diagnostic and the rest of the batch still reports', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-batch-continues-'));
   const goodSource = 'export function Good() @{\n  var legacy = 1;\n  <div>hi</div>\n}\n';
   const brokenSource = 'export function Broken() @{\n  let x = 1;\n  <main>\n    <h1>hi</h1>\n}\n';
-  const good = join(directory, 'Good.tsrx');
-  const broken = join(directory, 'Broken.tsrx');
+  const good = join(directory, 'Good.tsui');
+  const broken = join(directory, 'Broken.tsui');
   await writeFile(good, goodSource);
   await writeFile(broken, brokenSource);
 
@@ -188,7 +188,7 @@ test('an unprojectable .tsrx becomes its own diagnostic and the rest of the batc
 test('the report carries the number of threads the run really linted on', async () => {
   // Canonical Oxlint closes every report with `Finished in <t> on <n> files
   // with <r> rules using <threads> threads.`, and the tools that read Oxlint
-  // want that line. A batch of nothing but `.tsrx` files never reaches
+  // want that line. A batch of nothing but `.tsui` files never reaches
   // canonical Oxlint at all, so this leaf is the only half that can supply the
   // thread count for it - which is why the field is here and why the wrapper
   // stopped after the counts without it.
@@ -198,7 +198,7 @@ test('the report carries the number of threads the run really linted on', async 
   // a real measurement rather than the literal 1 today's sequential walk
   // produces, because a future parallel walk reporting 8 would be this field
   // working, not this test failing.
-  for (const files of [[tsrxFixture], [tsrxFixture, tsxFixture]]) {
+  for (const files of [[tsuiFixture], [tsuiFixture, tsxFixture]]) {
     const result = await run(['--format=json', ...files]);
     const output = parseJsonOutput(result);
     assert.equal(output.number_of_files, files.length, result.stdout);
@@ -209,20 +209,20 @@ test('the report carries the number of threads the run really linted on', async 
   }
 });
 
-test('ordinary TSX bypasses the TSRX scan and projection allocation', async () => {
+test('ordinary TSX bypasses the TSUI scan and projection allocation', async () => {
   const result = await run(['--format=json', '--deny', 'no-debugger', tsxFixture]);
   assert.equal(result.code, 1, result.stderr || result.stdout);
   const output = parseJsonOutput(result);
   assert.ok(diagnosticFor(output, 'no-debugger'), result.stdout);
-  assert.equal(output.oxcTsrx.mode, 'direct');
-  assert.equal(output.oxcTsrx.files.standard, 1);
-  assert.equal(output.oxcTsrx.timings.scanNs, 0);
-  assert.equal(output.oxcTsrx.timings.projectionNs, 0);
-  assert.equal(output.oxcTsrx.projectionBytes, 0);
+  assert.equal(output.oxcTsui.mode, 'direct');
+  assert.equal(output.oxcTsui.files.standard, 1);
+  assert.equal(output.oxcTsui.timings.scanNs, 0);
+  assert.equal(output.oxcTsui.timings.projectionNs, 0);
+  assert.equal(output.oxcTsui.projectionBytes, 0);
 });
 
-test('ordinary JS, JSX, TS, and TSX match canonical Oxlint and bypass every TSRX stage', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-direct-lint-'));
+test('ordinary JS, JSX, TS, and TSX match canonical Oxlint and bypass every TSUI stage', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-direct-lint-'));
   const cases = {
     'ordinary.js': 'export function run() { debugger; return 1; }\n',
     'ordinary.jsx': 'export function View() { debugger; return <main>{1}</main>; }\n',
@@ -255,11 +255,11 @@ test('ordinary JS, JSX, TS, and TSX match canonical Oxlint and bypass every TSRX
     const candidate = parseJsonOutput(candidateResult);
     const stock = parseJsonOutput(stockResult);
     assert.deepEqual(comparableDiagnostics(candidate), comparableDiagnostics(stock), name);
-    assert.equal(candidate.oxcTsrx.mode, 'direct', name);
-    assert.equal(candidate.oxcTsrx.files.standard, 1, name);
-    assert.equal(candidate.oxcTsrx.timings.scanNs, 0, name);
-    assert.equal(candidate.oxcTsrx.timings.projectionNs, 0, name);
-    assert.equal(candidate.oxcTsrx.projectionBytes, 0, name);
+    assert.equal(candidate.oxcTsui.mode, 'direct', name);
+    assert.equal(candidate.oxcTsui.files.standard, 1, name);
+    assert.equal(candidate.oxcTsui.timings.scanNs, 0, name);
+    assert.equal(candidate.oxcTsui.timings.projectionNs, 0, name);
+    assert.equal(candidate.oxcTsui.projectionBytes, 0, name);
   }
 });
 
@@ -283,8 +283,8 @@ test('the lint leaf answers --help in the shape its formatter sibling already do
 
     const firstLine = (text) => text.split('\n', 1)[0];
     const shape = (text) => ({
-      titled: /^OXC for TSRX \w+$/u.test(firstLine(text)),
-      usage: /^Usage: oxc-tsrx-\w+ /mu.test(text),
+      titled: /^OXC for TSUI \w+$/u.test(firstLine(text)),
+      usage: /^Usage: oxc-tsui-\w+ /mu.test(text),
       help: /^ {4}-h, --help {2,}\S/mu.test(text),
       version: /^ {4}-V, --version {2,}\S/mu.test(text),
       trailingNewline: text.endsWith('\n'),
@@ -312,29 +312,29 @@ test('--discover walks with .gitignore honoured and --paths-file carries a list 
   // gitignored copies of itself the old Node-side walk handed over every copy and the
   // command line overflowed (spawn E2BIG). The leaf now walks on the same `ignore`
   // crate canonical Oxlint uses, and takes a list from a file.
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-discover-'));
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-discover-'));
   await mkdir(join(directory, 'src/deep'), { recursive: true });
   await mkdir(join(directory, 'ignored/copy'), { recursive: true });
   await mkdir(join(directory, 'node_modules/dep'), { recursive: true });
   await writeFile(join(directory, '.gitignore'), 'ignored/\n');
   const component = 'export function View() @{\n  debugger;\n  <p>hi</p>;\n}\n';
-  await writeFile(join(directory, 'src/a.tsrx'), component);
-  await writeFile(join(directory, 'src/deep/b.tsrx'), component);
+  await writeFile(join(directory, 'src/a.tsui'), component);
+  await writeFile(join(directory, 'src/deep/b.tsui'), component);
   await writeFile(join(directory, 'src/c.ts'), 'export const c = 1;\n');
-  await writeFile(join(directory, 'ignored/copy/d.tsrx'), component);
-  await writeFile(join(directory, 'node_modules/dep/e.tsrx'), component);
+  await writeFile(join(directory, 'ignored/copy/d.tsui'), component);
+  await writeFile(join(directory, 'node_modules/dep/e.tsui'), component);
 
   const discovered = await run(['--discover', directory]);
   assert.equal(discovered.code, 0, discovered.stderr || discovered.stdout);
   const files = JSON.parse(discovered.stdout).files.map((file) => file.slice(directory.length + 1));
-  assert.deepEqual(files.sort(), ['src/a.tsrx', 'src/deep/b.tsrx']);
+  assert.deepEqual(files.sort(), ['src/a.tsui', 'src/deep/b.tsui']);
 
   // A file named outright is kept even inside an ignored directory, as canonical Oxlint keeps it.
-  const named = await run(['--discover', join(directory, 'ignored/copy/d.tsrx')]);
+  const named = await run(['--discover', join(directory, 'ignored/copy/d.tsui')]);
   assert.equal(JSON.parse(named.stdout).files.length, 1);
 
   const list = join(directory, 'paths.txt');
-  await writeFile(list, `${join(directory, 'src/a.tsrx')}\r\n\n${join(directory, 'src/deep/b.tsrx')}\n`);
+  await writeFile(list, `${join(directory, 'src/a.tsui')}\r\n\n${join(directory, 'src/deep/b.tsui')}\n`);
   const linted = await run(['--paths-file', list]);
   assert.equal(linted.code, 0, linted.stderr || linted.stdout);
   const report = JSON.parse(linted.stdout);
@@ -344,18 +344,18 @@ test('--discover walks with .gitignore honoured and --paths-file carries a list 
 });
 
 test('a file OXC cannot parse is a named, positioned error and the rest of the batch still reports', async () => {
-  // tsrx-org/oxc#79: an editor-completion probe with an incomplete member access used to abort
+  // old report 79: an editor-completion probe with an incomplete member access used to abort
   // the whole batch with "OXC parse failed: Unexpected token" and no file name.
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-parse-failure-'));
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-parse-failure-'));
   const probe = "export function Probe() @{\n\tconst element = document.createElement('div');\n\tdocument./*completion*/;\n\t<div>{element.dataset}</div>\n}\n";
-  await writeFile(join(directory, 'probe.tsrx'), probe);
-  await writeFile(join(directory, 'clean.tsrx'), "export function Clean() @{\n\tdebugger;\n\t<p>hi</p>\n}\n");
-  const result = await run([join(directory, 'probe.tsrx'), join(directory, 'clean.tsrx')]);
+  await writeFile(join(directory, 'probe.tsui'), probe);
+  await writeFile(join(directory, 'clean.tsui'), "export function Clean() @{\n\tdebugger;\n\t<p>hi</p>\n}\n");
+  const result = await run([join(directory, 'probe.tsui'), join(directory, 'clean.tsui')]);
   // Error diagnostics exit 1, as for any lint error; the tool-failure exit 2 is what went away.
   assert.equal(result.code, 1, result.stderr || result.stdout);
   const report = JSON.parse(result.stdout);
   assert.equal(report.number_of_files, 2);
-  const failures = report.diagnostics.filter((item) => item.filename.endsWith('probe.tsrx'));
+  const failures = report.diagnostics.filter((item) => item.filename.endsWith('probe.tsui'));
   assert.equal(failures.length, 1, JSON.stringify(report.diagnostics));
   assert.equal(failures[0].severity, 'error');
   assert.match(failures[0].message, /^OXC parse failed: /u);
@@ -363,6 +363,6 @@ test('a file OXC cannot parse is a named, positioned error and the rest of the b
   const lineEnd = probe.indexOf('\n', lineStart);
   const offset = failures[0].labels[0]?.span.offset;
   assert.ok(offset >= lineStart && offset <= lineEnd, `offset ${offset} not on the authored line ${lineStart}..${lineEnd}`);
-  assert.ok(report.diagnostics.some((item) => item.filename.endsWith('clean.tsrx') && item.code.includes('no-debugger')), 'the other file still reports');
+  assert.ok(report.diagnostics.some((item) => item.filename.endsWith('clean.tsui') && item.code.includes('no-debugger')), 'the other file still reports');
   await rm(directory, { recursive: true, force: true });
 });

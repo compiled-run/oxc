@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 // One multi-call native binary carries the linter, the formatter, and the
 // language server. `fmt` selects the formatter.
-const binary = process.env.OXFMT_BIN ?? join(root, 'target/release/oxc-tsrx');
+const binary = process.env.OXFMT_BIN ?? join(root, 'target/release/oxc-tsui');
 // `oxfmt-current` is declared by tests/package.json, so it is resolved from
 // this file rather than from a hoisted repository-root `node_modules`. pnpm
 // installs it under tests/node_modules and nowhere else.
@@ -56,10 +56,10 @@ async function fixture(name) {
   return readFile(join(fixtures, name), 'utf8');
 }
 
-test('formats a Markless-derived TSRX component from stdin and is idempotent', async () => {
-  const source = await fixture('markless-counter.unformatted.tsrx');
-  const expected = await fixture('markless-counter.formatted.tsrx');
-  const first = await runFormat(['--stdin-filepath=Counter.tsrx'], source);
+test('formats a Markless-derived TSUI component from stdin and is idempotent', async () => {
+  const source = await fixture('markless-counter.unformatted.tsui');
+  const expected = await fixture('markless-counter.formatted.tsui');
+  const first = await runFormat(['--stdin-filepath=Counter.tsui'], source);
 
   assert.equal(first.signal, null);
   assert.equal(first.code, 0, first.stderr || first.stdout);
@@ -67,15 +67,15 @@ test('formats a Markless-derived TSRX component from stdin and is idempotent', a
   assert.equal(first.stderr, '');
   assert.match(first.stdout, /export function Counter\(\) @\{/);
 
-  const second = await runFormat(['--stdin-filepath=Counter.tsrx'], first.stdout);
+  const second = await runFormat(['--stdin-filepath=Counter.tsui'], first.stdout);
   assert.equal(second.code, 0, second.stderr || second.stdout);
   assert.equal(second.stdout, first.stdout);
 });
 
 test('preserves lexical @ text while formatting nested statement control flow', async () => {
-  const source = await fixture('conditional.unformatted.tsrx');
-  const expected = await fixture('conditional.formatted.tsrx');
-  const result = await runFormat(['--stdin-filepath', 'conditional.tsrx'], source);
+  const source = await fixture('conditional.unformatted.tsui');
+  const expected = await fixture('conditional.formatted.tsui');
+  const result = await runFormat(['--stdin-filepath', 'conditional.tsui'], source);
 
   assert.equal(result.code, 0, result.stderr || result.stdout);
   assert.equal(result.stdout, expected);
@@ -88,11 +88,11 @@ test('preserves lexical @ text while formatting nested statement control flow', 
   assert.equal((result.stdout.match(/@else \{/g) ?? []).length, 1);
 });
 
-// tsrx-org/oxc#93. With the default `objectWrap: "preserve"`, the first formatter pass over
+// old report 93. With the default `objectWrap: "preserve"`, the first formatter pass over
 // this source breaks the object argument, and a second pass over that output reads the
 // break it introduced as authored and collapses the outer optional chain. The native
 // formatter settles the output before returning it, so one write leaves nothing for check
-// to find, on the projected `.tsrx` route and the direct `.ts` route alike.
+// to find, on the projected `.tsui` route and the direct `.ts` route alike.
 test('settles a member chain whose object argument breaks on the first pass (#93)', async () => {
   const source = [
     'const params = new URLSearchParams(location.search);',
@@ -102,11 +102,11 @@ test('settles a member chain whose object argument breaks on the first pass (#93
     ').catch((error) => console.error(error)));',
     '',
   ].join('\n');
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-format-settle-'));
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-format-settle-'));
   const configPath = join(directory, '.oxfmtrc.json');
   await writeFile(configPath, '{ "printWidth": 100 }\n');
 
-  for (const name of ['repro.tsrx', 'repro.ts']) {
+  for (const name of ['repro.tsui', 'repro.ts']) {
     const first = await runFormat([`--config=${configPath}`, `--stdin-filepath=${name}`], source);
     assert.equal(first.code, 0, first.stderr || first.stdout);
     assert.match(first.stdout, /^document\.querySelector\("#load"\)\?\.addEventListener\("click", \(\) =>\n {2}service\n/mu, name);
@@ -115,7 +115,7 @@ test('settles a member chain whose object argument breaks on the first pass (#93
     assert.equal(second.stdout, first.stdout, name);
   }
 
-  const path = join(directory, 'repro.tsrx');
+  const path = join(directory, 'repro.tsui');
   await writeFile(path, source);
   const write = await runFormat([`--config=${configPath}`, '--write', path]);
   assert.equal(write.code, 0, write.stderr || write.stdout);
@@ -124,10 +124,10 @@ test('settles a member chain whose object argument breaks on the first pass (#93
 });
 
 test('check and write converge without touching an unformatted file during check', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-format-'));
-  const path = join(directory, 'Counter.tsrx');
-  const before = await fixture('markless-counter.unformatted.tsrx');
-  const expected = await fixture('markless-counter.formatted.tsrx');
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-format-'));
+  const path = join(directory, 'Counter.tsui');
+  const before = await fixture('markless-counter.unformatted.tsui');
+  const expected = await fixture('markless-counter.formatted.tsui');
   await writeFile(path, before);
 
   const checkBefore = await runFormat(['--check', path]);
@@ -143,11 +143,11 @@ test('check and write converge without touching an unformatted file during check
   assert.equal(checkAfter.code, 0, checkAfter.stderr || checkAfter.stdout);
 });
 
-test('a multi-file write is fail-atomic when one file contains malformed TSRX', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-format-atomic-'));
-  const validPath = join(directory, 'valid.tsrx');
-  const malformedPath = join(directory, 'malformed.tsrx');
-  const validBefore = await fixture('markless-counter.unformatted.tsrx');
+test('a multi-file write is fail-atomic when one file contains malformed TSUI', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-format-atomic-'));
+  const validPath = join(directory, 'valid.tsui');
+  const malformedPath = join(directory, 'malformed.tsui');
+  const validBefore = await fixture('markless-counter.unformatted.tsui');
   const malformedBefore = 'export function List() @{ <style>p { color: red } }\n';
   await writeFile(validPath, validBefore);
   await writeFile(malformedPath, malformedBefore);
@@ -159,19 +159,19 @@ test('a multi-file write is fail-atomic when one file contains malformed TSRX', 
   assert.equal(await readFile(malformedPath, 'utf8'), malformedBefore);
 });
 
-test('invalid TSRX returns no formatted output', async () => {
+test('invalid TSUI returns no formatted output', async () => {
   const source = 'export function Broken() @{ const value = ; }\n';
-  const result = await runFormat(['--stdin-filepath=broken.tsrx'], source);
+  const result = await runFormat(['--stdin-filepath=broken.tsui'], source);
   assert.equal(result.code, 2, result.stderr || result.stdout);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /parse|expected|unexpected/i);
 });
 
-test('a jsdoc config reflows JSDoc in .tsrx and matches canonical Oxfmt on ordinary TS', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-format-jsdoc-'));
+test('a jsdoc config reflows JSDoc in .tsui and matches canonical Oxfmt on ordinary TS', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-format-jsdoc-'));
   const configPath = join(directory, '.oxfmtrc.json');
   const doc = ['/**', '*   counts   things', '*  @param {number}   start   the first value', '*/'];
-  const tsrx = `${doc.join('\n')}\nexport function View({start}:{start:number}) @{<p>{start}</p>}\n`;
+  const tsui = `${doc.join('\n')}\nexport function View({start}:{start:number}) @{<p>{start}</p>}\n`;
   const ts = `${doc.join('\n')}\nexport function view(start:number){return start+1}\n`;
   // The reflowed comment canonical Oxfmt produces for that source: the description is
   // capitalized, the runs of spaces collapse, and a blank line opens the tag group.
@@ -185,7 +185,7 @@ test('a jsdoc config reflows JSDoc in .tsrx and matches canonical Oxfmt on ordin
 
   await writeFile(configPath, '{ "semi": false, "jsdoc": true }\n');
   const [component, control, stock] = await Promise.all([
-    runFormat([`--config=${configPath}`, '--stdin-filepath=View.tsrx'], tsrx),
+    runFormat([`--config=${configPath}`, '--stdin-filepath=View.tsui'], tsui),
     runFormat([`--config=${configPath}`, '--stdin-filepath=view.ts'], ts),
     run(stockBinary, [`--config=${configPath}`, '--stdin-filepath=view.ts'], ts),
   ]);
@@ -193,12 +193,12 @@ test('a jsdoc config reflows JSDoc in .tsrx and matches canonical Oxfmt on ordin
   assert.equal(component.stderr, '');
   assert.ok(component.stdout.startsWith(`${reflowed}\n`), component.stdout);
   // Under `semi: false` the markup statement carries no ASI guard: a line-leading markup
-  // opening is a statement boundary in TSRX (tsrx-org/oxc#64).
+  // opening is a statement boundary in TSUI (old report 64).
   assert.match(component.stdout, /@\{\n {2}<p>\{start\}<\/p>\n\}/);
   assert.equal(stock.code, 0, stock.stderr || stock.stdout);
   assert.equal(control.stdout, stock.stdout);
 
-  const again = await runFormat([`--config=${configPath}`, '--stdin-filepath=View.tsrx'], component.stdout);
+  const again = await runFormat([`--config=${configPath}`, '--stdin-filepath=View.tsui'], component.stdout);
   assert.equal(again.code, 0, again.stderr || again.stdout);
   assert.equal(again.stdout, component.stdout);
 
@@ -207,28 +207,28 @@ test('a jsdoc config reflows JSDoc in .tsrx and matches canonical Oxfmt on ordin
     configPath,
     '{ "jsdoc": { "commentLineStrategy": "multiline", "descriptionWithDot": true } }\n',
   );
-  const object = await runFormat([`--config=${configPath}`, '--stdin-filepath=View.tsrx'], tsrx);
+  const object = await runFormat([`--config=${configPath}`, '--stdin-filepath=View.tsui'], tsui);
   assert.equal(object.code, 0, object.stderr || object.stdout);
   assert.ok(object.stdout.startsWith('/**\n * Counts things.\n'), object.stdout);
   assert.match(object.stdout, /@param \{number\} start The first value\./);
 
   // A value the pinned formatter cannot use is still refused, in its own wording.
   await writeFile(configPath, '{ "jsdoc": { "lineWrappingStyle": "wrap" } }\n');
-  const rejected = await runFormat([`--config=${configPath}`, '--stdin-filepath=View.tsrx'], tsrx);
+  const rejected = await runFormat([`--config=${configPath}`, '--stdin-filepath=View.tsui'], tsui);
   assert.equal(rejected.code, 2, rejected.stderr || rejected.stdout);
   assert.equal(rejected.stdout, '');
   assert.match(rejected.stderr, /jsdoc lineWrappingStyle `wrap`/);
 });
 
-test('a sortImports config orders imports in .tsrx and matches canonical Oxfmt on ordinary TS', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-format-sort-imports-'));
+test('a sortImports config orders imports in .tsui and matches canonical Oxfmt on ordinary TS', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-format-sort-imports-'));
   const configPath = join(directory, '.oxfmtrc.json');
   const imports = [
     'import {B} from "Beta";',
     'import {a} from "alpha";',
     'import {readFile} from "node:fs";',
   ].join('\n');
-  const tsrx = `${imports}\nexport function Card() @{<p>{a}{B}{readFile}</p>}\n`;
+  const tsui = `${imports}\nexport function Card() @{<p>{a}{B}{readFile}</p>}\n`;
   const ts = `${imports}\nexport function view(){return a+B+readFile}\n`;
   // The order canonical Oxfmt produces for that source with the default groups: the Node built-in
   // leads its own group, then the two external packages sort together, case-insensitively.
@@ -241,21 +241,21 @@ test('a sortImports config orders imports in .tsrx and matches canonical Oxfmt o
 
   await writeFile(configPath, '{ "sortImports": true }\n');
   const [component, control, stock] = await Promise.all([
-    runFormat([`--config=${configPath}`, '--stdin-filepath=Card.tsrx'], tsrx),
+    runFormat([`--config=${configPath}`, '--stdin-filepath=Card.tsui'], tsui),
     runFormat([`--config=${configPath}`, '--stdin-filepath=view.ts'], ts),
     run(stockBinary, [`--config=${configPath}`, '--stdin-filepath=view.ts'], ts),
   ]);
   assert.equal(component.code, 0, component.stderr || component.stdout);
   assert.equal(component.stderr, '');
   // The refusal this option used to get is gone.
-  assert.doesNotMatch(component.stderr, /not available for TSRX/i);
+  assert.doesNotMatch(component.stderr, /not available for TSUI/i);
   assert.ok(component.stdout.startsWith(`${sorted}\n`), component.stdout);
   assert.match(component.stdout, /export function Card\(\) @\{\n {2}<p>/);
   assert.equal(stock.code, 0, stock.stderr || stock.stdout);
   assert.equal(control.stdout, stock.stdout);
 
   const again = await runFormat(
-    [`--config=${configPath}`, '--stdin-filepath=Card.tsrx'],
+    [`--config=${configPath}`, '--stdin-filepath=Card.tsui'],
     component.stdout,
   );
   assert.equal(again.code, 0, again.stderr || again.stdout);
@@ -274,7 +274,7 @@ test('a sortImports config orders imports in .tsrx and matches canonical Oxfmt o
     })}\n`,
   );
   const [object, objectControl, objectStock] = await Promise.all([
-    runFormat([`--config=${configPath}`, '--stdin-filepath=Card.tsrx'], tsrx),
+    runFormat([`--config=${configPath}`, '--stdin-filepath=Card.tsui'], tsui),
     runFormat([`--config=${configPath}`, '--stdin-filepath=view.ts'], ts),
     run(stockBinary, [`--config=${configPath}`, '--stdin-filepath=view.ts'], ts),
   ]);
@@ -295,8 +295,8 @@ test('a sortImports config orders imports in .tsrx and matches canonical Oxfmt o
   // Canonical Oxfmt's original spelling of this option reaches the same engine.
   await writeFile(configPath, '{ "experimentalSortImports": true }\n');
   const aliased = await runFormat(
-    [`--config=${configPath}`, '--stdin-filepath=Card.tsrx'],
-    tsrx,
+    [`--config=${configPath}`, '--stdin-filepath=Card.tsui'],
+    tsui,
   );
   assert.equal(aliased.code, 0, aliased.stderr || aliased.stdout);
   assert.ok(aliased.stdout.startsWith(`${sorted}\n`), aliased.stdout);
@@ -304,8 +304,8 @@ test('a sortImports config orders imports in .tsrx and matches canonical Oxfmt o
   // A group name nothing defines is still refused, in canonical Oxfmt's own wording.
   await writeFile(configPath, '{ "sortImports": { "groups": ["nope"] } }\n');
   const rejectedGroup = await runFormat(
-    [`--config=${configPath}`, '--stdin-filepath=Card.tsrx'],
-    tsrx,
+    [`--config=${configPath}`, '--stdin-filepath=Card.tsui'],
+    tsui,
   );
   assert.equal(rejectedGroup.code, 2, rejectedGroup.stderr || rejectedGroup.stdout);
   assert.equal(rejectedGroup.stdout, '');
@@ -330,7 +330,7 @@ test('ordinary JS, JSX, TS, and TSX take the canonical format path byte-for-byte
   }
 });
 
-test('Unicode decorator identifiers format identically through TSRX and canonical TSX paths', async () => {
+test('Unicode decorator identifiers format identically through TSUI and canonical TSX paths', async () => {
   const cases = {
     'raw-unicode': '@ifπ\nclass Decorated{method( ){return 1}}\n',
     'escaped-unicode': '@for\\u03c0\nclass Decorated{method( ){return 1}}\n',
@@ -338,41 +338,41 @@ test('Unicode decorator identifiers format identically through TSRX and canonica
   };
 
   for (const [name, source] of Object.entries(cases)) {
-    const [tsrx, tsx] = await Promise.all([
-      runFormat([`--stdin-filepath=${name}.tsrx`], source),
+    const [tsui, tsx] = await Promise.all([
+      runFormat([`--stdin-filepath=${name}.tsui`], source),
       runFormat([`--stdin-filepath=${name}.tsx`], source),
     ]);
     assert.equal(tsx.code, 0, tsx.stderr || tsx.stdout);
-    assert.equal(tsrx.code, 0, tsrx.stderr || tsrx.stdout);
-    assert.equal(tsrx.stdout, tsx.stdout, name);
-    assert.equal(tsrx.stderr, '');
+    assert.equal(tsui.code, 0, tsui.stderr || tsui.stdout);
+    assert.equal(tsui.stdout, tsx.stdout, name);
+    assert.equal(tsui.stderr, '');
   }
 });
 
 test('a semi: false config prints no ASI guard before a line-leading markup statement', async () => {
-  // tsrx-org/oxc#64. The projection writes a `;` wherever TSRX read a statement boundary that
-  // legal TSX cannot, and Oxfmt keeps it as a guard under `semi: false`. TSRX has no hazard
+  // old report 64. The projection writes a `;` wherever TSUI read a statement boundary that
+  // legal TSX cannot, and Oxfmt keeps it as a guard under `semi: false`. TSUI has no hazard
   // there, so the lift removes exactly those guards; `;[` and `;(` stay.
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-format-semi-false-'));
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-format-semi-false-'));
   const configPath = join(directory, '.oxfmtrc.json');
   await writeFile(configPath, '{ "semi": false, "useTabs": true, "tabWidth": 2, "singleQuote": true }\n');
-  const source = await fixture('semi-false.unformatted.tsrx');
-  const expected = await fixture('semi-false.formatted.tsrx');
+  const source = await fixture('semi-false.unformatted.tsui');
+  const expected = await fixture('semi-false.formatted.tsui');
   assert.equal((source.match(/^\s*;</gm) ?? []).length, 4);
   assert.equal((expected.match(/^\s*;</gm) ?? []).length, 0);
 
-  const first = await runFormat([`--config=${configPath}`, '--stdin-filepath=Controls.tsrx'], source);
+  const first = await runFormat([`--config=${configPath}`, '--stdin-filepath=Controls.tsui'], source);
   assert.equal(first.code, 0, first.stderr || first.stdout);
   assert.equal(first.stderr, '');
   assert.equal(first.stdout, expected);
 
-  const again = await runFormat([`--config=${configPath}`, '--stdin-filepath=Controls.tsrx'], first.stdout);
+  const again = await runFormat([`--config=${configPath}`, '--stdin-filepath=Controls.tsui'], first.stdout);
   assert.equal(again.code, 0, again.stderr || again.stdout);
   assert.equal(again.stdout, expected);
 
   // `--check` agrees with `--write`: the guard-free form is the clean one, and the guarded
   // form is what needs fixing.
-  const cleanPath = join(directory, 'Controls.tsrx');
+  const cleanPath = join(directory, 'Controls.tsui');
   await writeFile(cleanPath, expected);
   const check = await runFormat([`--config=${configPath}`, '--check', cleanPath]);
   assert.equal(check.code, 0, check.stderr || check.stdout);
@@ -382,10 +382,10 @@ test('a semi: false config prints no ASI guard before a line-leading markup stat
 });
 
 test('a semi: false config lifts guards inside nested markup statements and under every line ending', async () => {
-  // tsrx-org/oxc#64 follow-ups from review: a markup statement nested in a callback that is a
+  // old report 64 follow-ups from review: a markup statement nested in a callback that is a
   // child of another markup statement (the guard list must stay in source order), and CR-only
   // output (the guard pass must treat a bare CR as a line terminator, like the scanner does).
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-format-semi-false-nested-'));
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-format-semi-false-nested-'));
   const nested = [
     'export function Outer() @{',
     '  <div>',
@@ -404,7 +404,7 @@ test('a semi: false config lifts guards inside nested markup statements and unde
   for (const [endOfLine, terminator] of [['lf', '\n'], ['crlf', '\r\n'], ['cr', '\r']]) {
     const configPath = join(directory, `${endOfLine}.oxfmtrc.json`);
     await writeFile(configPath, `{ "semi": false, "endOfLine": "${endOfLine}" }\n`);
-    const first = await runFormat([`--config=${configPath}`, '--stdin-filepath=Outer.tsrx'], nested);
+    const first = await runFormat([`--config=${configPath}`, '--stdin-filepath=Outer.tsui'], nested);
     assert.equal(first.code, 0, `${endOfLine}: ${first.stderr || first.stdout}`);
     assert.equal(first.stderr, '', endOfLine);
     assert.doesNotMatch(first.stdout, /;</, endOfLine);
@@ -415,20 +415,20 @@ test('a semi: false config lifts guards inside nested markup statements and unde
     // independent of guards, so only LF and CRLF output is asked to converge here; the CR guard
     // itself is covered above and by the sibling-element case in the Rust suite.
     if (endOfLine === 'cr') continue;
-    const again = await runFormat([`--config=${configPath}`, '--stdin-filepath=Outer.tsrx'], first.stdout);
+    const again = await runFormat([`--config=${configPath}`, '--stdin-filepath=Outer.tsui'], first.stdout);
     assert.equal(again.code, 0, `${endOfLine}: ${again.stderr || again.stdout}`);
     assert.equal(again.stdout, first.stdout, endOfLine);
   }
 });
 
 test('--paths-file carries a file list the command line could not', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-format-paths-'));
-  await writeFile(join(directory, 'a.tsrx'), 'export function A(){<p>a</p>}\n');
-  await writeFile(join(directory, 'b.tsrx'), 'export function B(){<p>b</p>}\n');
-  await writeFile(join(directory, 'paths.txt'), `${join(directory, 'a.tsrx')}\r\n\n${join(directory, 'b.tsrx')}\n`);
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-format-paths-'));
+  await writeFile(join(directory, 'a.tsui'), 'export function A(){<p>a</p>}\n');
+  await writeFile(join(directory, 'b.tsui'), 'export function B(){<p>b</p>}\n');
+  await writeFile(join(directory, 'paths.txt'), `${join(directory, 'a.tsui')}\r\n\n${join(directory, 'b.tsui')}\n`);
   const result = await runFormat(['--check', '--paths-file', join(directory, 'paths.txt')]);
   assert.equal(result.code, 1, result.stderr || result.stdout);
-  assert.match(result.stdout, /a\.tsrx/);
-  assert.match(result.stdout, /b\.tsrx/);
+  assert.match(result.stdout, /a\.tsui/);
+  assert.match(result.stdout, /b\.tsui/);
   assert.match(result.stdout, /on 2 files/);
 });

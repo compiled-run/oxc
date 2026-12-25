@@ -3,11 +3,11 @@ import { isAbsolute, relative } from "node:path";
 import {
   argumentValue,
   canonicalToolEnvironment,
-  discoverTsrxFiles,
+  discoverTsuiFiles,
   pathArguments,
   isViteConfigPath,
   prepareVitePlusConfig,
-  removeExplicitTsrx,
+  removeExplicitTsui,
   replaceConfigArgument,
   resolveNativeCommand,
   resolvePackageBinary,
@@ -18,8 +18,8 @@ import { VALUE_OPTIONS, parseOxfmtInvocation, parseOxfmtOption } from "./format-
 
 // Canonical Oxfmt's own wording for an option it has never heard of, reproduced
 // verbatim, on the same stream and with the same exit code. A flag canonical
-// Oxfmt does not know is not a TSRX gap: telling the user it "is not yet
-// supported for .tsrx" sends them to the Oxfmt docs looking for an option that
+// Oxfmt does not know is not a TSUI gap: telling the user it "is not yet
+// supported for .tsui" sends them to the Oxfmt docs looking for an option that
 // does not exist. Only a flag canonical Oxfmt really does accept gets that
 // message.
 function unknownOptionMessage(name) {
@@ -56,11 +56,11 @@ function unknownCanonicalOption(args) {
 // passes on are re-labelled with the name they ran, using the same prefix
 // `bin/oxfmt` already puts on its own errors.
 function attributeNativeErrors(stderr) {
-  return stderr.replace(/^oxc-tsrx-fmt: /gmu, "oxfmt (oxc-tsrx): ");
+  return stderr.replace(/^oxc-tsui-fmt: /gmu, "oxfmt (oxc-tsui): ");
 }
 
-function hasTsrxPositional(positionals) {
-  return positionals.some((argument) => argument.split("?")[0].endsWith(".tsrx"));
+function hasTsuiPositional(positionals) {
+  return positionals.some((argument) => argument.split("?")[0].endsWith(".tsui"));
 }
 
 const NATIVE_VALUE_OPTIONS = new Map([
@@ -95,7 +95,7 @@ function nativeArguments(args, files, resolvedConfig) {
     }
     if (WRAPPER_OPTIONS.has(name)) continue;
     throw new Error(
-      `${name} is not yet supported for .tsrx by the drop-in Oxfmt command; canonical Oxfmt still handles ordinary files`,
+      `${name} is not yet supported for .tsui by the drop-in Oxfmt command; canonical Oxfmt still handles ordinary files`,
     );
   }
   if (resolvedConfig) {
@@ -125,7 +125,7 @@ function withCwdRelativePaths(files, cwd) {
 // Canonical Oxfmt has no machine-readable output, so a mixed run is rebuilt
 // from the two rendered halves rather than concatenated. Concatenating printed
 // one half's "All matched files use the correct format." directly above the
-// other half's failing paths, and a file count that excluded every `.tsrx`
+// other half's failing paths, and a file count that excluded every `.tsui`
 // file in the run.
 //
 // The shape both halves emit, verified against the pinned stock binary:
@@ -305,11 +305,11 @@ export async function runCli(args, options: any = {}) {
 
   const requestedStdin = invocation.stdinFilepath;
   if (requestedStdin !== null) {
-    // The executable bridge owns stdin for TSRX. Keep bytes as a Buffer so the
+    // The executable bridge owns stdin for TSUI. Keep bytes as a Buffer so the
     // native formatter receives the exact input without a UTF-8 decode/re-encode
     // round trip. Programmatic callers can still provide an explicit input.
     const input = options.input ?? readFileSync(0);
-    if (!requestedStdin.split("?")[0].endsWith(".tsrx")) return delegate(args, cwd, input);
+    if (!requestedStdin.split("?")[0].endsWith(".tsui")) return delegate(args, cwd, input);
     const unknownStdinOption = unknownCanonicalOption(args);
     if (unknownStdinOption !== null) {
       process.stderr.write(`${unknownOptionMessage(unknownStdinOption)}\n`);
@@ -344,11 +344,11 @@ export async function runCli(args, options: any = {}) {
   }
 
   const positions = invocation.positionals;
-  const files = await discoverTsrxFiles(positions, cwd, "format");
-  // Only this route answers for a `.tsrx` path. An ordinary-only invocation
+  const files = await discoverTsuiFiles(positions, cwd, "format");
+  // Only this route answers for a `.tsui` path. An ordinary-only invocation
   // keeps reaching canonical Oxfmt, which prints its own rejection itself, so
   // nothing here can drift from the tool it is reproducing on that path.
-  if (files.length > 0 || hasTsrxPositional(positions)) {
+  if (files.length > 0 || hasTsuiPositional(positions)) {
     const unknown = unknownCanonicalOption(args);
     if (unknown !== null) {
       process.stderr.write(`${unknownOptionMessage(unknown)}\n`);
@@ -367,7 +367,7 @@ export async function runCli(args, options: any = {}) {
       : null;
   let nativePaths = null;
   try {
-    const stripped = removeExplicitTsrx(args, VALUE_OPTIONS);
+    const stripped = removeExplicitTsui(args, VALUE_OPTIONS);
     const shouldRunUpstream = !stripped.hadPositionals || stripped.remainingPositionals > 0;
     const upstream = resolvePackageBinary("oxfmt-current", "oxfmt", import.meta.url);
     const useMaterializedUpstreamConfig = Boolean(viteConfig && !viteConfig.requiresAuthoredBase);
@@ -378,7 +378,7 @@ export async function runCli(args, options: any = {}) {
     const nativeArgs = nativePaths ? nativeArguments(args, nativePaths.args, viteConfig) : null;
     // Resolve and validate every artifact before either tool can mutate a mixed batch.
     // In particular, a missing platform package must not let canonical Oxfmt
-    // rewrite ordinary files before the TSRX lane fails.
+    // rewrite ordinary files before the TSUI lane fails.
     const nativeCommand = nativeArgs ? resolveNativeCommand("format", nativeArgs) : null;
     const [upstreamResult, nativeResult] = await Promise.all([
       shouldRunUpstream

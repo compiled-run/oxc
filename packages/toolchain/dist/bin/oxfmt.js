@@ -17,7 +17,7 @@ try {
 		}
 	}
 } catch (error) {
-	console.error(`oxfmt (oxc-tsrx): ${error instanceof Error ? error.message : String(error)}`);
+	console.error(`oxfmt (oxc-tsui): ${error instanceof Error ? error.message : String(error)}`);
 	process.exitCode = 2;
 }
 //#endregion

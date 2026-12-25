@@ -8,10 +8,10 @@ import test from 'node:test';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
-const binary = process.env.OXLINT_BIN ?? join(root, 'target/release/oxc-tsrx');
-const fixture = join(root, 'tests/fixtures/control/control-lint.tsrx');
-const advancedFixture = join(root, 'tests/fixtures/control/control-lint-advanced.tsrx');
-const dynamicStyleFixture = join(root, 'tests/fixtures/control/dynamic-style-lint.tsrx');
+const binary = process.env.OXLINT_BIN ?? join(root, 'target/release/oxc-tsui');
+const fixture = join(root, 'tests/fixtures/control/control-lint.tsui');
+const advancedFixture = join(root, 'tests/fixtures/control/control-lint-advanced.tsui');
+const dynamicStyleFixture = join(root, 'tests/fixtures/control/dynamic-style-lint.tsui');
 
 function run(args) {
   return new Promise((resolvePromise, reject) => {
@@ -76,15 +76,15 @@ test('maps descendant diagnostics through expanded JSX control projection', asyn
     result.stdout,
   );
 
-  assert.equal(output.oxcTsrx.parseCount, 1);
-  assert.equal(output.oxcTsrx.mode, 'mapped_projection');
-  assert.ok(output.oxcTsrx.projectionBytes > Buffer.byteLength(source));
-  assert.equal(typeof output.oxcTsrx.diagnosticsSuppressed, 'number');
+  assert.equal(output.oxcTsui.parseCount, 1);
+  assert.equal(output.oxcTsui.mode, 'mapped_projection');
+  assert.ok(output.oxcTsui.projectionBytes > Buffer.byteLength(source));
+  assert.equal(typeof output.oxcTsui.diagnosticsSuppressed, 'number');
 });
 
-test('translates an identity-only no-var fix and validates the original TSRX', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-control-lint-'));
-  const path = join(directory, 'control-lint.tsrx');
+test('translates an identity-only no-var fix and validates the original TSUI', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-control-lint-'));
+  const path = join(directory, 'control-lint.tsui');
   await copyFile(fixture, path);
   const before = await readFile(path, 'utf8');
 
@@ -97,8 +97,8 @@ test('translates an identity-only no-var fix and validates the original TSRX', a
   assert.equal(after.replace(/(?:let|const) legacy/, 'var legacy'), before);
   assert.match(after, /@if \(ready\)/);
   assert.match(after, /@else \{/);
-  assert.equal(output.oxcTsrx.fixes.applied, 1);
-  assert.equal(output.oxcTsrx.reparseCount, 1);
+  assert.equal(output.oxcTsui.fixes.applied, 1);
+  assert.equal(output.oxcTsui.reparseCount, 1);
 });
 
 test('maps diagnostics through switch and source-order try clauses', async () => {
@@ -121,13 +121,13 @@ test('maps diagnostics through switch and source-order try clauses', async () =>
   for (const needle of ['debugger;', 'catchUnused = error']) {
     assert.equal(labelOffsets.includes(byteOffset(source, needle)), true, `${needle}\n${result.stdout}`);
   }
-  assert.equal(output.oxcTsrx.parseCount, 1);
-  assert.equal(output.oxcTsrx.mode, 'mapped_projection');
+  assert.equal(output.oxcTsui.parseCount, 1);
+  assert.equal(output.oxcTsui.mode, 'mapped_projection');
 });
 
 test('applies identity-only no-var fixes inside switch and try bodies', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-advanced-control-lint-'));
-  const path = join(directory, 'control-lint-advanced.tsrx');
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-advanced-control-lint-'));
+  const path = join(directory, 'control-lint-advanced.tsui');
   await copyFile(advancedFixture, path);
   const before = await readFile(path, 'utf8');
 
@@ -141,8 +141,8 @@ test('applies identity-only no-var fixes inside switch and try bodies', async ()
   assert.match(after, /@switch \(status\)/);
   assert.match(after, /@pending \{/);
   assert.match(after, /@catch \(error, reset\)/);
-  assert.equal(output.oxcTsrx.fixes.applied, 2);
-  assert.equal(output.oxcTsrx.reparseCount, 1);
+  assert.equal(output.oxcTsui.fixes.applied, 2);
+  assert.equal(output.oxcTsui.reparseCount, 1);
 });
 
 test('maps dynamic-tag descendants while keeping raw style synthetic', async () => {
@@ -164,13 +164,13 @@ test('maps dynamic-tag descendants while keeping raw style synthetic', async () 
     offset: byteOffset(source, 'debugger;'),
     length: Buffer.byteLength('debugger;'),
   });
-  assert.equal(output.oxcTsrx.parseCount, 1);
-  assert.equal(output.oxcTsrx.mode, 'mapped_projection');
+  assert.equal(output.oxcTsui.parseCount, 1);
+  assert.equal(output.oxcTsui.mode, 'mapped_projection');
 });
 
 test('applies an identity-only fix inside a dynamic tag and reparses style syntax', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsrx-dynamic-style-lint-'));
-  const path = join(directory, 'dynamic-style-lint.tsrx');
+  const directory = await mkdtemp(join(tmpdir(), 'oxc-tsui-dynamic-style-lint-'));
+  const path = join(directory, 'dynamic-style-lint.tsui');
   await copyFile(dynamicStyleFixture, path);
   const before = await readFile(path, 'utf8');
 
@@ -183,6 +183,6 @@ test('applies an identity-only fix inside a dynamic tag and reparses style synta
   assert.equal(after.replace(/(?:let|const) legacy/, 'var legacy'), before);
   assert.match(after, /<\{tag\}[\s\S]*class="card"/);
   assert.match(after, /<style>/);
-  assert.equal(output.oxcTsrx.fixes.applied, 1);
-  assert.equal(output.oxcTsrx.reparseCount, 1);
+  assert.equal(output.oxcTsui.fixes.applied, 1);
+  assert.equal(output.oxcTsui.reparseCount, 1);
 });

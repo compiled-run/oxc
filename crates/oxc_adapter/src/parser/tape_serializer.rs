@@ -4,7 +4,7 @@ use oxc_estree::{
     StructSerializer,
 };
 use rustc_hash::{FxBuildHasher, FxHashMap};
-use tsrx_tape_schema::{
+use tsui_tape_schema::{
     FieldRecord, FlatTape, ListRecord, ListValueRecord, ObjectRecord, RecordIndex, StringRange,
     TapeBuildError, ValueRef,
 };

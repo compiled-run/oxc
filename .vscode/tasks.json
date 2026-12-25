@@ -2,18 +2,18 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "check TSRX lint demo server",
+      "label": "check TSUI lint demo server",
       "type": "process",
       "command": "/usr/bin/test",
       "args": [
         "-x",
-        "${workspaceFolder}/target/release/oxc-tsrx"
+        "${workspaceFolder}/target/release/oxc-tsui"
       ],
       "problemMatcher": [],
       "group": "build"
     },
     {
-      "label": "check TSRX JavaScript-plugin host",
+      "label": "check TSUI JavaScript-plugin host",
       "type": "process",
       "command": "/usr/bin/test",
       "args": [
@@ -24,7 +24,7 @@
       "group": "build"
     },
     {
-      "label": "build TSRX lint demo extension",
+      "label": "build TSUI lint demo extension",
       "type": "process",
       "command": "npm",
       "args": [
@@ -35,12 +35,12 @@
       "group": "build"
     },
     {
-      "label": "build TSRX lint demo",
+      "label": "build TSUI lint demo",
       "dependsOrder": "parallel",
       "dependsOn": [
-        "check TSRX lint demo server",
-        "check TSRX JavaScript-plugin host",
-        "build TSRX lint demo extension"
+        "check TSUI lint demo server",
+        "check TSUI JavaScript-plugin host",
+        "build TSUI lint demo extension"
       ],
       "problemMatcher": []
     }

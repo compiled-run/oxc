@@ -24,14 +24,14 @@ const revision = "5a6e37e5cf895143a5b34050c50109c46e2ae96a";
 // One multi-call executable carries all three tools. Three separate binaries
 // linked the same oxc parser, linter, and formatter three times, so a platform
 // package was a little over twice the download it needed to be.
-const binaryStems = ["oxc-tsrx"];
+const binaryStems = ["oxc-tsui"];
 // Every tool the single binary still answers to, and the subcommand that
 // selects it. `--version` prints the old per-tool identity for each, so the
 // staged artifact is checked for all three before it is packed.
 const tools = [
-  { name: "oxc-tsrx", subcommand: [] },
-  { name: "oxc-tsrx-fmt", subcommand: ["fmt"] },
-  { name: "oxc-tsrx-lsp", subcommand: ["lsp"] },
+  { name: "oxc-tsui", subcommand: [] },
+  { name: "oxc-tsui-fmt", subcommand: ["fmt"] },
+  { name: "oxc-tsui-lsp", subcommand: ["lsp"] },
 ];
 
 function parseArguments(argv): any {
@@ -54,8 +54,8 @@ function parseArguments(argv): any {
   }
   // 0.1.0 shipped every native package without parser.node because this was
   // optional and the release never passed it. npm honoured the generated
-  // `files` list, dropped the addon from the tarball, and `oxc-tsrx/parser`
-  // then failed ERR_TSRX_NATIVE_INTEGRITY on every consumer machine. A package
+  // `files` list, dropped the addon from the tarball, and `oxc-tsui/parser`
+  // then failed ERR_TSUI_NATIVE_INTEGRITY on every consumer machine. A package
   // missing the addon is not installable, so refuse to build one by default.
   if (!options["parser-addon"] && !options["allow-missing-parser-addon"]) {
     throw new Error(
@@ -305,7 +305,7 @@ const packageName = nativePackageName(platform);
 const binDirectory = resolve(root, options["bin-dir"]);
 const outDirectory = resolve(root, options["out-dir"]);
 await mkdir(outDirectory, { recursive: true });
-const stage = await mkdtemp(join(tmpdir(), "oxc-tsrx-native-package-"));
+const stage = await mkdtemp(join(tmpdir(), "oxc-tsui-native-package-"));
 
 try {
   const rustc = await run("rustc", ["-vV"]);
@@ -334,7 +334,7 @@ try {
   }
 
   const host = rustHost(rustc.stdout);
-  const executable = join(stage, "bin", `oxc-tsrx${executableSuffix}`);
+  const executable = join(stage, "bin", `oxc-tsui${executableSuffix}`);
   if (host === platform.target) {
     for (const tool of tools) {
       const { stdout, stderr } = await run(executable, [...tool.subcommand, "--version"]);
@@ -405,16 +405,16 @@ try {
   const manifest = {
     name: packageName,
     version,
-    description: `OXC for TSRX native binaries${addonRecord ? " and parser addon" : ""} for ${platform.target}`,
+    description: `OXC for TSUI native binaries${addonRecord ? " and parser addon" : ""} for ${platform.target}`,
     license: "MIT",
     repository: {
       type: "git",
-      url: "git+https://github.com/tsrx-org/oxc.git",
+      url: "git+https://github.com/compiled-run/oxc.git",
       directory: "packages/native",
     },
-    homepage: "https://github.com/tsrx-org/oxc#readme",
-    bugs: { url: "https://github.com/tsrx-org/oxc/issues" },
-    keywords: ["oxc", "oxlint", "oxfmt", "tsrx", "native"],
+    homepage: "https://github.com/compiled-run/oxc#readme",
+    bugs: { url: "https://github.com/compiled-run/oxc/issues" },
+    keywords: ["oxc", "oxlint", "oxfmt", "tsui", "native"],
     files: [
       "bin",
       ...(addonRecord ? ["parser.node"] : []),
@@ -430,10 +430,10 @@ try {
     engines: { node: "^20.19.0 || >=22.12.0" },
     preferUnplugged: true,
     publishConfig: { access: "public", provenance: true },
-    oxcTsrx: {
+    oxcTsui: {
       schemaVersion: addonRecord ? 2 : 1,
       // Protocol 2 is the single multi-call executable. A protocol-1 consumer
-      // would spawn `bin/oxc-tsrx-fmt`, which no longer exists.
+      // would spawn `bin/oxc-tsui-fmt`, which no longer exists.
       nativeProtocolVersion: 2,
       target: platform.target,
       vscodeTarget: platform.vscodeTarget,
@@ -476,7 +476,7 @@ try {
   const tarball = join(outDirectory, packed.filename);
   // The language server is the multi-call binary under its `lsp` subcommand, so
   // the identity the VSIX and the release assembly cross-check is that binary.
-  const lsp = binaries[`oxc-tsrx${executableSuffix}`];
+  const lsp = binaries[`oxc-tsui${executableSuffix}`];
   process.stdout.write(
     `${JSON.stringify({
       packageName,

@@ -8,8 +8,8 @@ import { performance } from "node:perf_hooks";
 import { LspClient, pathToFileUri, SERVER_ARGUMENTS } from "../../tests/editor/lsp-client.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
-const server = join(root, "target/release/oxc-tsrx");
-const fixture = join(root, "tests/fixtures/editor/markless-arm-try-events.tsrx");
+const server = join(root, "target/release/oxc-tsui");
+const fixture = join(root, "tests/fixtures/editor/markless-arm-try-events.tsui");
 const budgets = JSON.parse(
   await readFile(join(root, "benchmarks/editor/budgets.json"), "utf8"),
 );
@@ -24,8 +24,8 @@ const samplePolicy = {
   codeActionSamples: 100,
   editSoak: 1_000,
 };
-const workspace = await mkdtemp(join(tmpdir(), "oxc-tsrx-editor-bench-"));
-const sourcePath = join(workspace, "App.tsrx");
+const workspace = await mkdtemp(join(tmpdir(), "oxc-tsui-editor-bench-"));
+const sourcePath = join(workspace, "App.tsui");
 await cp(fixture, sourcePath);
 await writeFile(
   join(workspace, ".oxlintrc.json"),
@@ -91,7 +91,7 @@ async function measureInitialOpenOnce() {
     probe.notify("textDocument/didOpen", {
       textDocument: {
         uri,
-        languageId: "markless-tsrx",
+        languageId: "markless-tsui",
         version: 1,
         text: withDebugger,
       },
@@ -128,7 +128,7 @@ try {
   client.notify("textDocument/didOpen", {
     textDocument: {
       uri,
-      languageId: "markless-tsrx",
+      languageId: "markless-tsui",
       version,
       text: current,
     },
@@ -215,11 +215,11 @@ try {
     },
     build: {
       profile: "release",
-      binary: "target/release/oxc-tsrx",
+      binary: "target/release/oxc-tsui",
       oxcRevision: "5a6e37e5cf895143a5b34050c50109c46e2ae96a",
     },
     server: {
-      binary: "target/release/oxc-tsrx",
+      binary: "target/release/oxc-tsui",
       name: initialized.serverInfo?.name,
       version: initialized.serverInfo?.version,
       transport: "canonical OXC language server over stdio",

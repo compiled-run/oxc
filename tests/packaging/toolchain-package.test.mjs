@@ -49,9 +49,9 @@ test("the public export map is backed by this package's own implementation", asy
   ]);
 
   assert.deepEqual(toolchain, {
-    name: "@tsrx/oxc",
-    language: "tsrx",
-    extensions: [".tsrx"],
+    name: "@markless/oxc",
+    language: "tsui",
+    extensions: [".tsui"],
     capabilities: ["parser", "lint", "format", "languageServer"],
   });
   assert.equal(Object.isFrozen(toolchain), true);
@@ -68,9 +68,9 @@ test("the public export map is backed by this package's own implementation", asy
 
   // The export map used to hand every capability to a separate first-party
   // package. Nothing here may re-acquire one: a user should never have to know
-  // any name but `@tsrx/oxc`.
+  // any name but `@markless/oxc`.
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
-  const wrappers = ["@oxc-tsrx/parser", "@oxc-tsrx/runtime", "oxlint-tsrx", "oxfmt-tsrx"];
+  const wrappers = ["@oxc-tsrx/parser", "@oxc-tsrx/runtime", "oxlint-tsui", "oxfmt-tsui"];
   for (const field of ["dependencies", "optionalDependencies", "peerDependencies"]) {
     for (const wrapper of wrappers) {
       assert.equal(manifest[field]?.[wrapper], undefined, `${field}.${wrapper}`);
@@ -96,7 +96,7 @@ test("the public export map is backed by this package's own implementation", asy
  * discovering host into a caller of another host: an adopting linter would
  * execute a linter, discover the same provider, and recurse without bound.
  */
-const GENERAL_HOST_BINS = ["oxlint", "oxfmt", "oxc-tsrx"];
+const GENERAL_HOST_BINS = ["oxlint", "oxfmt", "oxc-tsui"];
 
 /**
  * Markers that only a general host can legitimately carry. The contrast
@@ -112,7 +112,7 @@ const HOST_MARKERS = [
 /** Everything a leaf capability executor must not do. */
 const LEAF_FORBIDDEN = [
   ...HOST_MARKERS,
-  { label: "file-extension dispatch", pattern: /extname|\.tsrx|endsWith\(|extensionOf/u },
+  { label: "file-extension dispatch", pattern: /extname|\.tsui|endsWith\(|extensionOf/u },
   { label: "argument partitioning", pattern: /\bfilter\(|\bpartition\b|startsWith\(/u },
 ];
 
@@ -219,7 +219,7 @@ test("the capability calling convention is documented where an adopting host wil
     "#### argv",
     "#### Output",
     "#### Exit codes",
-    "oxc-tsrx-lint",
+    "oxc-tsui-lint",
     // The honest scope label. Nothing calls lint or format through discovery.
     "no host calls `lint` or `format` through discovery",
   ]) {
@@ -229,16 +229,16 @@ test("the capability calling convention is documented where an adopting host wil
 
 /**
  * The published package is self-contained: every public export and every bin
- * resolves inside `node_modules/@tsrx/oxc` plus that package's own third-party
+ * resolves inside `node_modules/@markless/oxc` plus that package's own third-party
  * dependencies. There is no first-party package under it any more, so this lane
  * installs nothing first-party and stubs only the seams a published install
  * genuinely has: the pinned Oxlint and Oxfmt packages, and the platform-native
  * artifact.
  */
 test("an isolated consumer resolves every public export and bin from the package alone", async () => {
-  const temporary = await temporaryDirectory("oxc-tsrx-toolchain-");
+  const temporary = await temporaryDirectory("oxc-tsui-toolchain-");
   const consumer = join(temporary, "consumer");
-  const installed = join(consumer, "node_modules", "@tsrx/oxc");
+  const installed = join(consumer, "node_modules", "@markless/oxc");
   const nested = join(installed, "node_modules");
 
   try {
@@ -260,10 +260,10 @@ test("an isolated consumer resolves every public export and bin from the package
     await writeFile(
       join(consumer, "package.json"),
       `${JSON.stringify({
-        name: "clean-oxc-tsrx-consumer",
+        name: "clean-oxc-tsui-consumer",
         private: true,
         type: "module",
-        devDependencies: { "@tsrx/oxc": "0.26.0" },
+        devDependencies: { "@markless/oxc": "0.26.0" },
       }, null, 2)}\n`,
     );
 
@@ -349,13 +349,13 @@ test("an isolated consumer resolves every public export and bin from the package
     await writeFile(
       probe,
       [
-        'import { toolchain } from "@tsrx/oxc";',
-        'import { parseSync } from "@tsrx/oxc/parser";',
-        'import { defineConfig } from "@tsrx/oxc/lint";',
-        'import { pluginMarker } from "@tsrx/oxc/lint/plugins-dev";',
-        'import { format } from "@tsrx/oxc/format";',
-        'import { setupCompatibility } from "@tsrx/oxc/compat";',
-        'import { discoverProviders } from "@tsrx/oxc/provider-resolve";',
+        'import { toolchain } from "@markless/oxc";',
+        'import { parseSync } from "@markless/oxc/parser";',
+        'import { defineConfig } from "@markless/oxc/lint";',
+        'import { pluginMarker } from "@markless/oxc/lint/plugins-dev";',
+        'import { format } from "@markless/oxc/format";',
+        'import { setupCompatibility } from "@markless/oxc/compat";',
+        'import { discoverProviders } from "@markless/oxc/provider-resolve";',
         "process.stdout.write(JSON.stringify({",
         "  toolchain,",
         "  parserMarker: typeof parseSync,",
@@ -373,9 +373,9 @@ test("an isolated consumer resolves every public export and bin from the package
     assert.equal(imported.status, 0, imported.stderr);
     assert.deepEqual(JSON.parse(imported.stdout), {
       toolchain: {
-        name: "@tsrx/oxc",
-        language: "tsrx",
-        extensions: [".tsrx"],
+        name: "@markless/oxc",
+        language: "tsui",
+        extensions: [".tsui"],
         capabilities: ["parser", "lint", "format", "languageServer"],
       },
       parserMarker: "function",
@@ -398,7 +398,7 @@ test("an isolated consumer resolves every public export and bin from the package
         tool: "oxfmt",
         args: ["ordinary.tsx", "--check"],
       }],
-      ["oxc-tsrx-lsp", ["--stdio"], {
+      ["oxc-tsui-lsp", ["--stdio"], {
         tool: "passthrough",
         executable: "nested:server",
         args: ["lsp", "--stdio"],
@@ -408,15 +408,15 @@ test("an isolated consumer resolves every public export and bin from the package
       // native binary carries all three tools, so a leading subcommand selects
       // which one runs. It is a tool selector, not an argv rewrite: everything
       // the host passed follows it in order. Linting needs no selector.
-      ["oxc-tsrx-lint", ["src/View.tsrx", "--deny-warnings"], {
+      ["oxc-tsui-lint", ["src/View.tsui", "--deny-warnings"], {
         tool: "passthrough",
         executable: "nested:lint",
-        args: ["src/View.tsrx", "--deny-warnings"],
+        args: ["src/View.tsui", "--deny-warnings"],
       }],
-      ["oxc-tsrx-fmt", ["src/View.tsrx", "--check"], {
+      ["oxc-tsui-fmt", ["src/View.tsui", "--check"], {
         tool: "passthrough",
         executable: "nested:format",
-        args: ["fmt", "src/View.tsrx", "--check"],
+        args: ["fmt", "src/View.tsui", "--check"],
       }],
     ]) {
       const result = runNode(join(installed, "bin", binary), args, { cwd: consumer });
@@ -429,8 +429,8 @@ test("an isolated consumer resolves every public export and bin from the package
     // calling convention". No host calls lint or format through discovery, so
     // these assertions are what an adopting host would be able to rely on.
     const executors = [
-      ["oxc-tsrx-lint", "lint", []],
-      ["oxc-tsrx-fmt", "format", ["fmt"]],
+      ["oxc-tsui-lint", "lint", []],
+      ["oxc-tsui-fmt", "format", ["fmt"]],
     ];
 
     // argv: whatever a host passes is what the native tool parses. Awkward
@@ -438,8 +438,8 @@ test("an isolated consumer resolves every public export and bin from the package
     const hostArgv = [
       "--config",
       "config dir/.oxlintrc.json",
-      join(consumer, "src", "A B.tsrx"),
-      "src/View.tsrx",
+      join(consumer, "src", "A B.tsui"),
+      "src/View.tsui",
     ];
     for (const [binary, kind, subcommand] of executors) {
       const result = runNode(join(installed, "bin", binary), hostArgv, { cwd: consumer });
@@ -455,7 +455,7 @@ test("an isolated consumer resolves every public export and bin from the package
     // other code the native tool produces reaches the host unchanged.
     for (const [binary] of executors) {
       for (const status of ["0", "1", "2", "87"]) {
-        const result = runNode(join(installed, "bin", binary), ["src/View.tsrx"], {
+        const result = runNode(join(installed, "bin", binary), ["src/View.tsui"], {
           cwd: consumer,
           env: { ...process.env, STUB_STATUS: status },
         });
@@ -466,7 +466,7 @@ test("an isolated consumer resolves every public export and bin from the package
     // A broken executor is distinguishable from findings: exit 2, one stderr
     // line naming the executor, and no stdout for a host to misparse.
     for (const [binary] of executors) {
-      const result = runNode(join(installed, "bin", binary), ["src/View.tsrx"], {
+      const result = runNode(join(installed, "bin", binary), ["src/View.tsui"], {
         cwd: consumer,
         env: { ...process.env, STUB_RESOLVE_FAILURE: "1" },
       });
@@ -484,13 +484,13 @@ test("an isolated consumer resolves every public export and bin from the package
     for (const implementation of [
       "@oxc-tsrx/parser",
       "@oxc-tsrx/runtime",
-      "oxlint-tsrx",
-      "oxfmt-tsrx",
-      "@tsrx/oxc/dist/runtime.js",
-      "@tsrx/oxc/dist/lint-cli.js",
-      "@tsrx/oxc/dist/format-cli.js",
-      "@tsrx/oxc/dist/index.js",
-      "@tsrx/oxc/runtime",
+      "oxlint-tsui",
+      "oxfmt-tsui",
+      "@markless/oxc/dist/runtime.js",
+      "@markless/oxc/dist/lint-cli.js",
+      "@markless/oxc/dist/format-cli.js",
+      "@markless/oxc/dist/index.js",
+      "@markless/oxc/runtime",
     ]) {
       const result = runNode(negativeProbe, [implementation], { cwd: consumer });
       assert.notEqual(
@@ -518,7 +518,7 @@ test("the canonical command names arbitrate from the project manifest alone", as
   const { decideCanonicalCommand, deferralNotice, providedArguments } = await import(
     pathToFileURL(join(packageRoot, "dist/canonical-command.js"))
   );
-  const temporary = await temporaryDirectory("oxc-tsrx-canonical-");
+  const temporary = await temporaryDirectory("oxc-tsui-canonical-");
 
   const project = async (name, dependencies, modules = {}) => {
     const directory = join(temporary, name);
@@ -541,10 +541,10 @@ test("the canonical command names arbitrate from the project manifest alone", as
   try {
     // Nothing declared: the launcher keeps the name, which is the only reason a
     // plain install reaches a released host at all.
-    const plain = await project("plain", { "@tsrx/oxc": "0.26.0" });
+    const plain = await project("plain", { "@markless/oxc": "0.26.0" });
     assert.deepEqual(await decideCanonicalCommand("oxlint", { cwd: plain }), {
       command: "oxlint",
-      owner: "@tsrx/oxc",
+      owner: "@markless/oxc",
       reason: "not-directly-declared",
       projectRoot: plain,
     });
@@ -552,13 +552,13 @@ test("the canonical command names arbitrate from the project manifest alone", as
     // A transitive official package is not a statement about the command name,
     // so an installed-but-undeclared `oxlint` changes nothing. This is the case
     // every Vite+ project is in.
-    const transitive = await project("transitive", { "@tsrx/oxc": "0.26.0" }, { oxlint: officialOxlint });
-    assert.equal((await decideCanonicalCommand("oxlint", { cwd: transitive })).owner, "@tsrx/oxc");
+    const transitive = await project("transitive", { "@markless/oxc": "0.26.0" }, { oxlint: officialOxlint });
+    assert.equal((await decideCanonicalCommand("oxlint", { cwd: transitive })).owner, "@markless/oxc");
 
     // A direct declaration is such a statement, and it wins outright.
     const pinned = await project(
       "pinned",
-      { "@tsrx/oxc": "0.26.0", oxlint: "1.72.0" },
+      { "@markless/oxc": "0.26.0", oxlint: "1.72.0" },
       { oxlint: officialOxlint },
     );
     const deferred = await decideCanonicalCommand("oxlint", { cwd: pinned });
@@ -579,7 +579,7 @@ test("the canonical command names arbitrate from the project manifest alone", as
     // nearest project root, so a nested directory inherits it.
     const development = await project(
       "development",
-      { "@tsrx/oxc": "0.26.0" },
+      { "@markless/oxc": "0.26.0" },
       { oxlint: officialOxlint },
     );
     const developmentManifest = JSON.parse(
@@ -599,16 +599,16 @@ test("the canonical command names arbitrate from the project manifest alone", as
     // Deferring to it would re-enter this launcher without bound, so it does not.
     const bridged = await project(
       "bridged",
-      { "@tsrx/oxc": "0.26.0", oxlint: "1.72.0" },
+      { "@markless/oxc": "0.26.0", oxlint: "1.72.0" },
       {
         oxlint: {
           manifest: {
             name: "oxlint",
             version: "0.26.0",
             bin: { oxlint: "./bin/oxlint" },
-            oxcTsrxCompatibility: {
+            oxcTsuiCompatibility: {
               schemaVersion: 1,
-              provider: "oxc-tsrx",
+              provider: "oxc-tsui",
               providerVersion: "0.26.0",
               capability: "lint",
             },
@@ -618,13 +618,13 @@ test("the canonical command names arbitrate from the project manifest alone", as
       },
     );
     const facade = await decideCanonicalCommand("oxlint", { cwd: bridged });
-    assert.equal(facade.owner, "@tsrx/oxc");
+    assert.equal(facade.owner, "@markless/oxc");
     assert.equal(facade.reason, "compatibility-facade");
 
     // Genuinely ambiguous: the project named a package that is not there. There
     // is no safe guess, so it refuses instead of quietly linting with the wrong
     // tool.
-    const missing = await project("missing", { "@tsrx/oxc": "0.26.0", oxfmt: "0.44.0" });
+    const missing = await project("missing", { "@markless/oxc": "0.26.0", oxfmt: "0.44.0" });
     await assert.rejects(
       () => decideCanonicalCommand("oxfmt", { cwd: missing }),
       /declares the official oxfmt package in dependencies.*not installed/su,
@@ -632,13 +632,13 @@ test("the canonical command names arbitrate from the project manifest alone", as
 
     // The one line a deferring run may print, and only when the caller actually
     // asked about a file this package's provider block claims.
-    assert.deepEqual(providedArguments(["--fix", "a.ts", "b.tsrx", "--config=x.tsrx"]), ["b.tsrx"]);
+    assert.deepEqual(providedArguments(["--fix", "a.ts", "b.tsui", "--config=x.tsui"]), ["b.tsui"]);
     assert.equal(deferralNotice(deferred, ["src/app.ts"]), null);
-    assert.equal(deferralNotice(facade, ["src/View.tsrx"]), null);
-    const notice = deferralNotice(deferred, ["src/View.tsrx", "src/app.ts"]);
+    assert.equal(deferralNotice(facade, ["src/View.tsui"]), null);
+    const notice = deferralNotice(deferred, ["src/View.tsui", "src/app.ts"]);
     assert.match(notice, /official oxlint 1\.72\.0/u);
-    assert.match(notice, /src\/View\.tsrx/u);
-    assert.match(notice, /npx oxc-tsrx-lint/u);
+    assert.match(notice, /src\/View\.tsui/u);
+    assert.match(notice, /npx oxc-tsui-lint/u);
     assert.equal(notice.includes("\n"), false, "the notice must be one line");
   } finally {
     await rm(temporary, { recursive: true, force: true });
@@ -664,7 +664,7 @@ test("the official binary is executed the way each host requires", async (contex
   const { runOfficialCommand, usesNodeInterpreter } = await import(
     pathToFileURL(join(packageRoot, "dist/canonical-command.js"))
   );
-  const temporary = await temporaryDirectory("oxc-tsrx-official-run-");
+  const temporary = await temporaryDirectory("oxc-tsui-official-run-");
   context.after(() => rm(temporary, { recursive: true, force: true }));
 
   // Windows cannot execute a `.cmd` launcher directly, and `npm` writes exactly
@@ -673,7 +673,7 @@ test("the official binary is executed the way each host requires", async (contex
   // `shell: true` would.
   const batch = resolveCommandInvocation(
     "C:\\Program Files\\app\\node_modules\\.bin\\oxlint.cmd",
-    ["--format=json", "a b.tsrx", "x&whoami"],
+    ["--format=json", "a b.tsui", "x&whoami"],
     "win32",
   );
   assert.match(batch.file, /cmd(?:\.exe)?$/iu);
@@ -687,7 +687,7 @@ test("the official binary is executed the way each host requires", async (contex
     false,
     "an unescaped & would let an argument start a second command",
   );
-  assert.equal(escapeCommandArgument("a b.tsrx"), '^"a^ b.tsrx^"');
+  assert.equal(escapeCommandArgument("a b.tsui"), '^"a^ b.tsui^"');
   assert.equal(escapeCommandArgument("x&whoami"), '^"x^&whoami^"');
   assert.equal(escapeCommandArgument('say "hi"'), '^"say^ \\^"hi\\^"^"');
   assert.equal(escapeCommandArgument("C:\\dir\\"), '^"C:\\dir\\\\^"');
@@ -769,17 +769,17 @@ test("the official binary is executed the way each host requires", async (contex
  * `setup` writing the `oxlint` *package* facade is what makes `vp lint` work. It
  * does nothing for the editor, because the official OXC extension finds its
  * linter through `node_modules/.bin/oxlint`, and in a Vite+ project that shim
- * belongs to Vite+, which knows nothing about `.tsrx`. The observed result was an
+ * belongs to Vite+, which knows nothing about `.tsui`. The observed result was an
  * editor with no diagnostics and no message anywhere saying why.
  *
- * These fixtures stand in a published `@tsrx/oxc` so the assertions are about the
+ * These fixtures stand in a published `@markless/oxc` so the assertions are about the
  * slot rather than about this repository's install layout; the real installed
  * shape, under npm, pnpm, and Bun, is `toolchain-compat.test.mjs`.
  */
 async function providerFixture(temporary, name, { ownsLinterShim }) {
   const project = join(temporary, name);
   const modules = join(project, "node_modules");
-  const provider = join(modules, "@tsrx/oxc");
+  const provider = join(modules, "@markless/oxc");
   await mkdir(join(provider, "bin"), { recursive: true });
   await mkdir(join(modules, ".bin"), { recursive: true });
   await writeFile(
@@ -792,7 +792,7 @@ async function providerFixture(temporary, name, { ownsLinterShim }) {
         name: basename(name),
         private: true,
         type: "module",
-        devDependencies: { "@tsrx/oxc": "0.26.0" },
+        devDependencies: { "@markless/oxc": "0.26.0" },
       },
       null,
       2,
@@ -800,7 +800,7 @@ async function providerFixture(temporary, name, { ownsLinterShim }) {
   );
   await writeFile(
     join(provider, "package.json"),
-    `${JSON.stringify({ name: "@tsrx/oxc", version: "0.26.0", bin: { oxlint: "./bin/oxlint" } }, null, 2)}\n`,
+    `${JSON.stringify({ name: "@markless/oxc", version: "0.26.0", bin: { oxlint: "./bin/oxlint" } }, null, 2)}\n`,
   );
   await writeFile(join(provider, "bin", "oxlint"), "#!/usr/bin/env node\n");
 
@@ -825,7 +825,7 @@ async function providerFixture(temporary, name, { ownsLinterShim }) {
  * What a correctly wired editor slot reports *on this machine*.
  *
  * Everywhere except Windows that is `active`. On Windows it is not, and
- * deliberately so: the value this package writes ends in `@tsrx/oxc/bin/oxlint`,
+ * deliberately so: the value this package writes ends in `@markless/oxc/bin/oxlint`,
  * which the extension classifies as a native binary rather than a Node script,
  * and it spawns a native binary through `cmd.exe`, which can only run `.exe`,
  * `.com`, `.bat` and `.cmd`. An extensionless file is none of those, so the
@@ -839,7 +839,7 @@ test("the editor slot is written only when another tool owns the linter lookup",
   const { compatibilityStatus, removeCompatibility, setupCompatibility } = await import(
     pathToFileURL(join(packageRoot, "dist/compat.js"))
   );
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-slot-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-slot-");
   try {
     // A plain install: this package already owns `.bin/oxlint`, so the setting
     // would be noise. Nothing is written and the slot says so rather than
@@ -847,7 +847,7 @@ test("the editor slot is written only when another tool owns the linter lookup",
     const plain = await providerFixture(temporary, "plain", { ownsLinterShim: true });
     const plainSetup = await setupCompatibility({ projectRoot: plain.project });
     assert.equal(plainSetup.editorSlot.state, "unnecessary");
-    assert.equal(plainSetup.editorSlot.linterShim.owner, "@tsrx/oxc");
+    assert.equal(plainSetup.editorSlot.linterShim.owner, "@markless/oxc");
     assert.equal(plainSetup.changed.includes("oxc.path.oxlint"), false);
     assert.deepEqual(await readdir(plain.project), ["node_modules", "package.json"]);
 
@@ -866,7 +866,7 @@ test("the editor slot is written only when another tool owns the linter lookup",
     assert.equal(written.editorSlot.state, WIRED);
     assert.equal(written.changed.includes("oxc.path.oxlint"), true);
     assert.deepEqual(JSON.parse(await readFile(bridged.settings, "utf8")), {
-      "oxc.path.oxlint": "node_modules/@tsrx/oxc/bin/oxlint",
+      "oxc.path.oxlint": "node_modules/@markless/oxc/bin/oxlint",
     });
 
     // Twice changes nothing, byte for byte.
@@ -891,7 +891,7 @@ test("the editor slot merges into the user's settings and gives back only its ow
   const { removeCompatibility, setupCompatibility } = await import(
     pathToFileURL(join(packageRoot, "dist/compat.js"))
   );
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-merge-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-merge-");
   try {
     // `.vscode/settings.json` is the user's file. VS Code accepts comments and
     // trailing commas there, this repository has no JSON5/JSONC dependency, and
@@ -900,8 +900,8 @@ test("the editor slot merges into the user's settings and gives back only its ow
     // does not own survives exactly as written.
     const authored = [
       "{",
-      "  // Formatting for TSRX files, contributed by the framework extension.",
-      '  "[markless-tsrx]": {',
+      "  // Formatting for TSUI files, contributed by the framework extension.",
+      '  "[markless-tsui]": {',
       '    "editor.defaultFormatter": "oxc.oxc-vscode"',
       "  },",
       "  /* team-wide */",
@@ -915,9 +915,9 @@ test("the editor slot merges into the user's settings and gives back only its ow
     await writeFile(merged.settings, authored);
     await setupCompatibility({ projectRoot: merged.project });
     const written = await readFile(merged.settings, "utf8");
-    assert.match(written, /"oxc\.path\.oxlint": "node_modules\/@tsrx\/oxc\/bin\/oxlint"/u);
+    assert.match(written, /"oxc\.path\.oxlint": "node_modules\/@tsui\/oxc\/bin\/oxlint"/u);
     for (const preserved of [
-      "// Formatting for TSRX files, contributed by the framework extension.",
+      "// Formatting for TSUI files, contributed by the framework extension.",
       "/* team-wide */",
       '"editor.tabSize": 2,',
       '"editor.defaultFormatter": "oxc.oxc-vscode"',
@@ -959,7 +959,7 @@ test("the editor slot merges into the user's settings and gives back only its ow
     await mkdir(join(last.project, ".vscode"), { recursive: true });
     await writeFile(
       last.settings,
-      '{\n  "editor.tabSize": 2,\n  "oxc.path.oxlint": "node_modules/@tsrx/oxc/bin/oxlint"\n}\n',
+      '{\n  "editor.tabSize": 2,\n  "oxc.path.oxlint": "node_modules/@markless/oxc/bin/oxlint"\n}\n',
     );
     await removeCompatibility({ projectRoot: last.project });
     assert.equal(
@@ -999,7 +999,7 @@ test("a workspace root above the project root is reported instead of claimed act
     removeCompatibility,
     setupCompatibility,
   } = await import(pathToFileURL(join(packageRoot, "dist/compat.js")));
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-folder-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-folder-");
   try {
     const nested = await providerFixture(temporary, join("mono", "apps", "web"), {
       ownsLinterShim: false,
@@ -1022,7 +1022,7 @@ test("a workspace root above the project root is reported instead of claimed act
     // Written at the project root, with the value that is correct for it, and
     // nothing at all above it. The flag is the only way up.
     assert.deepEqual(JSON.parse(await readFile(nested.settings, "utf8")), {
-      "oxc.path.oxlint": "node_modules/@tsrx/oxc/bin/oxlint",
+      "oxc.path.oxlint": "node_modules/@markless/oxc/bin/oxlint",
     });
     assert.equal(written.editorSlot.settingsRoot, nested.project);
     assert.equal((await readdir(monorepo)).includes(".vscode"), false);
@@ -1041,7 +1041,7 @@ test("a workspace root above the project root is reported instead of claimed act
     assert.match(
       written.editorSlot.notes[1],
       new RegExp(
-        `open ${escapeForRegExp(nested.project)} as the folder in your editor, or - from ${escapeForRegExp(nested.project)} - run npx oxc-tsrx setup --workspace-root <folder>`,
+        `open ${escapeForRegExp(nested.project)} as the folder in your editor, or - from ${escapeForRegExp(nested.project)} - run npx oxc-tsui setup --workspace-root <folder>`,
         "u",
       ),
     );
@@ -1059,7 +1059,7 @@ test("a workspace root above the project root is reported instead of claimed act
     // drifts back to active.
     const after = await compatibilityStatus(options);
     assert.equal(after.editorSlot.state, "inert");
-    assert.equal(after.editorSlot.currentValue, "node_modules/@tsrx/oxc/bin/oxlint");
+    assert.equal(after.editorSlot.currentValue, "node_modules/@markless/oxc/bin/oxlint");
 
     // A key that cannot be claimed is still a key this package wrote, so
     // `remove` still takes it back and the file it created with it.
@@ -1082,7 +1082,7 @@ test("--workspace-root is the only way to write above the project root", async (
     removeCompatibility,
     setupCompatibility,
   } = await import(pathToFileURL(join(packageRoot, "dist/compat.js")));
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-root-flag-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-root-flag-");
   try {
     const nested = await providerFixture(temporary, join("mono", "apps", "web"), {
       ownsLinterShim: false,
@@ -1098,7 +1098,7 @@ test("--workspace-root is the only way to write above the project root", async (
     });
     // The value is relative to the folder that was named, not to the project.
     assert.deepEqual(JSON.parse(await readFile(ancestorSettings, "utf8")), {
-      "oxc.path.oxlint": "apps/web/node_modules/@tsrx/oxc/bin/oxlint",
+      "oxc.path.oxlint": "apps/web/node_modules/@markless/oxc/bin/oxlint",
     });
     assert.equal(written.editorSlot.state, "active");
     assert.equal(written.editorSlot.settingsRoot, monorepo);
@@ -1153,7 +1153,7 @@ test("every weak ancestor in the chain gets its own copy of the key", async () =
   const { removeCompatibility, setupCompatibility } = await import(
     pathToFileURL(join(packageRoot, "dist/compat.js"))
   );
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-chain-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-chain-");
   try {
     const nested = await providerFixture(temporary, join("outer", "demo", "my-app"), {
       ownsLinterShim: false,
@@ -1173,11 +1173,11 @@ test("every weak ancestor in the chain gets its own copy of the key", async () =
     assert.equal(written.editorSlot.state, "active");
     assert.deepEqual(
       JSON.parse(await readFile(join(demo, ".vscode", "settings.json"), "utf8")),
-      { "oxc.path.oxlint": "my-app/node_modules/@tsrx/oxc/bin/oxlint" },
+      { "oxc.path.oxlint": "my-app/node_modules/@markless/oxc/bin/oxlint" },
     );
     assert.deepEqual(
       JSON.parse(await readFile(join(outer, ".vscode", "settings.json"), "utf8")),
-      { "oxc.path.oxlint": "demo/my-app/node_modules/@tsrx/oxc/bin/oxlint" },
+      { "oxc.path.oxlint": "demo/my-app/node_modules/@markless/oxc/bin/oxlint" },
     );
 
     // Symmetry across the whole chain.
@@ -1199,7 +1199,7 @@ test("a workspace-root placement survives the reinstall that wipes the receipt",
   const { compatibilityStatus, removeCompatibility, setupCompatibility } = await import(
     pathToFileURL(join(packageRoot, "dist/compat.js"))
   );
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-reinstall-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-reinstall-");
   try {
     const nested = await providerFixture(temporary, join("demo", "my-app"), {
       ownsLinterShim: false,
@@ -1212,12 +1212,12 @@ test("a workspace-root placement survives the reinstall that wipes the receipt",
     );
     await writeFile(join(demo, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
     const ancestorSettings = join(demo, ".vscode", "settings.json");
-    const receipt = join(nested.project, "node_modules", ".oxc-tsrx-compat");
+    const receipt = join(nested.project, "node_modules", ".oxc-tsui-compat");
 
     const options = { projectRoot: nested.project, platform: "linux" };
     await setupCompatibility({ ...options, workspaceRoot: demo });
     assert.deepEqual(JSON.parse(await readFile(ancestorSettings, "utf8")), {
-      "oxc.path.oxlint": "my-app/node_modules/@tsrx/oxc/bin/oxlint",
+      "oxc.path.oxlint": "my-app/node_modules/@markless/oxc/bin/oxlint",
     });
 
     // The reinstall: node_modules contents are regenerated, the receipt is gone.
@@ -1238,7 +1238,7 @@ test("a workspace-root placement survives the reinstall that wipes the receipt",
       JSON.parse(
         await readFile(join(nested.project, ".vscode", "settings.json"), "utf8"),
       ),
-      { "oxc.path.oxlint": "node_modules/@tsrx/oxc/bin/oxlint" },
+      { "oxc.path.oxlint": "node_modules/@markless/oxc/bin/oxlint" },
     );
 
     // ...re-aiming elsewhere is still refused, receipt or no receipt...
@@ -1266,7 +1266,7 @@ test("a workspace-root placement survives the reinstall that wipes the receipt",
     await mkdir(join(demo, ".vscode"), { recursive: true });
     await writeFile(
       ancestorSettings,
-      `${JSON.stringify({ "oxc.path.oxlint": "elsewhere/node_modules/@tsrx/oxc/bin/oxlint" }, null, 2)}\n`,
+      `${JSON.stringify({ "oxc.path.oxlint": "elsewhere/node_modules/@markless/oxc/bin/oxlint" }, null, 2)}\n`,
     );
     const foreign = await compatibilityStatus(options);
     assert.equal(foreign.editorSlot.settingsRoot, nested.project);
@@ -1279,7 +1279,7 @@ test("every candidate workspace root is named with the file that made it a candi
   const { compatibilityStatus, formatCompatibilityReport, setupCompatibility } = await import(
     pathToFileURL(join(packageRoot, "dist/compat.js"))
   );
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-candidates-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-candidates-");
   try {
     const nested = await providerFixture(temporary, join("root", "repo", "apps", "web"), {
       ownsLinterShim: false,
@@ -1333,7 +1333,7 @@ test("an installed ancestor with no workspace declaration is still a named candi
   // in the editor makes the project's own settings key inert, so the demo
   // folder must be named even though it declares no workspace at all.
   const { compatibilityStatus } = await import(pathToFileURL(join(packageRoot, "dist/compat.js")));
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-installed-ancestor-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-installed-ancestor-");
   try {
     const nested = await providerFixture(temporary, join("demo", "my-app"), {
       ownsLinterShim: false,
@@ -1366,7 +1366,7 @@ test("an installed ancestor with no workspace declaration is still a named candi
     assert.equal(written.editorSlot.state, "active");
     assert.deepEqual(
       JSON.parse(await readFile(join(demo, ".vscode", "settings.json"), "utf8")),
-      { "oxc.path.oxlint": "my-app/node_modules/@tsrx/oxc/bin/oxlint" },
+      { "oxc.path.oxlint": "my-app/node_modules/@markless/oxc/bin/oxlint" },
       "the ancestor's own window is covered without a flag or a manual step",
     );
     const ancestorNotes = written.editorSlot.notes.filter((note) => note.includes(demo));
@@ -1416,7 +1416,7 @@ async function competingLinterShim(root, owner = "vite-plus") {
  * and the report said "the editor needs no setting and none was written" for a
  * monorepo whose root carries a competing `oxlint`. The extension searches each
  * opened folder's own `node_modules/.bin` first, so opening that root runs the
- * other tool and there are no `.tsrx` diagnostics at all. Green report, silent
+ * other tool and there are no `.tsui` diagnostics at all. Green report, silent
  * editor, which is the failure this slot exists to end.
  *
  * Both directions are asserted on one tree, so the only difference between them
@@ -1429,7 +1429,7 @@ test("unnecessary is proven from every folder that might be opened, not assumed"
   const { resolveEditorLinter } = await import(
     pathToFileURL(join(packageRoot, "dist/editor-resolution.js"))
   );
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-unnecessary-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-unnecessary-");
   try {
     const nested = await providerFixture(temporary, join("mono", "packages", "app"), {
       ownsLinterShim: true,
@@ -1460,24 +1460,24 @@ test("unnecessary is proven from every folder that might be opened, not assumed"
     // above it is the consumer's own. A root shim that is really ours must not
     // be read as a foreign linter: measured on a real pnpm install, where every
     // path-shaped test called this tree diverged.
-    const hoisted = join(monorepo, "node_modules", "@tsrx/oxc");
+    const hoisted = join(monorepo, "node_modules", "@markless/oxc");
     await mkdir(join(hoisted, "bin"), { recursive: true });
     await mkdir(join(monorepo, "node_modules", ".bin"), { recursive: true });
     await writeFile(
       join(hoisted, "package.json"),
-      `${JSON.stringify({ name: "@tsrx/oxc", version: "0.26.0", bin: { oxlint: "./bin/oxlint" } }, null, 2)}\n`,
+      `${JSON.stringify({ name: "@markless/oxc", version: "0.26.0", bin: { oxlint: "./bin/oxlint" } }, null, 2)}\n`,
     );
     await writeFile(join(hoisted, "bin", "oxlint"), "#!/usr/bin/env node\n");
     const rootShim = join(monorepo, "node_modules", ".bin", "oxlint");
     await writeFile(
       rootShim,
-      '#!/bin/sh\nbasedir=$(dirname "$0")\nexec node "$basedir/../@tsrx/oxc/bin/oxlint" "$@"\n',
+      '#!/bin/sh\nbasedir=$(dirname "$0")\nexec node "$basedir/../@markless/oxc/bin/oxlint" "$@"\n',
     );
     const alsoOurs = await compatibilityStatus(options);
     assert.equal(alsoOurs.editorSlot.state, "unnecessary");
     assert.deepEqual(alsoOurs.editorSlot.notes, []);
     assert.equal(alsoOurs.editorSlot.reach.autoDetection.at(-1).path, rootShim);
-    assert.equal(alsoOurs.editorSlot.reach.autoDetection.at(-1).tsrxAware, false);
+    assert.equal(alsoOurs.editorSlot.reach.autoDetection.at(-1).tsuiAware, false);
     assert.equal(
       alsoOurs.editorSlot.reach.autoDetection.at(-1).reaches,
       true,
@@ -1490,7 +1490,7 @@ test("unnecessary is proven from every folder that might be opened, not assumed"
     const status = await compatibilityStatus(options);
     assert.equal(status.editorSlot.state, "inert");
     assert.equal(status.editorSlot.currentValue, null);
-    assert.equal(status.editorSlot.linterShim.owner, "@tsrx/oxc");
+    assert.equal(status.editorSlot.linterShim.owner, "@markless/oxc");
 
     // The evidence file that made the ancestor a candidate, and the binary it
     // would really run, both named.
@@ -1498,14 +1498,14 @@ test("unnecessary is proven from every folder that might be opened, not assumed"
     for (const fragment of [
       `${monorepo} (pnpm-workspace.yaml)`,
       competing,
-      "does not understand .tsrx",
+      "does not understand .tsui",
     ]) {
       assert.ok(status.editorSlot.notes[0].includes(fragment), fragment);
     }
     assert.match(
       status.editorSlot.notes[1],
       new RegExp(
-        `open ${escapeForRegExp(nested.project)} as the folder in your editor, or - from ${escapeForRegExp(nested.project)} - run npx oxc-tsrx setup --workspace-root <folder>`,
+        `open ${escapeForRegExp(nested.project)} as the folder in your editor, or - from ${escapeForRegExp(nested.project)} - run npx oxc-tsui setup --workspace-root <folder>`,
         "u",
       ),
     );
@@ -1534,7 +1534,7 @@ test("unnecessary is proven from every folder that might be opened, not assumed"
       },
     });
     assert.equal(oracle.path, competing);
-    assert.equal(oracle.tsrxAware, false);
+    assert.equal(oracle.tsuiAware, false);
     assert.equal(status.editorSlot.reach.autoDetection.at(-1).path, oracle.path);
 
     // `setup` on its own still writes nothing: a key at the project root would
@@ -1549,7 +1549,7 @@ test("unnecessary is proven from every folder that might be opened, not assumed"
     const wired = await setupCompatibility({ ...options, workspaceRoot: monorepo });
     assert.equal(wired.changed.includes("oxc.path.oxlint"), true);
     assert.deepEqual(JSON.parse(await readFile(join(monorepo, ".vscode/settings.json"), "utf8")), {
-      "oxc.path.oxlint": "packages/app/node_modules/@tsrx/oxc/bin/oxlint",
+      "oxc.path.oxlint": "packages/app/node_modules/@markless/oxc/bin/oxlint",
     });
     assert.equal(wired.editorSlot.state, "active");
     assert.equal(wired.editorSlot.settingsRoot, monorepo);
@@ -1595,7 +1595,7 @@ test("status refuses to call a key active when the extension would refuse the va
   const { compatibilityStatus, formatCompatibilityReport, setupCompatibility } = await import(
     pathToFileURL(join(packageRoot, "dist/compat.js"))
   );
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-unresolvable-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-unresolvable-");
   try {
     // A value that points at exactly the right file and still never reaches a
     // linter, because `T()` rejects any value containing "..".
@@ -1603,7 +1603,7 @@ test("status refuses to call a key active when the extension would refuse the va
     await mkdir(join(traversal.project, ".vscode"), { recursive: true });
     await writeFile(
       traversal.settings,
-      '{\n  "oxc.path.oxlint": "node_modules/@tsrx/oxc/bin/../bin/oxlint"\n}\n',
+      '{\n  "oxc.path.oxlint": "node_modules/@markless/oxc/bin/../bin/oxlint"\n}\n',
     );
     const rejected = await compatibilityStatus({
       projectRoot: traversal.project,
@@ -1619,11 +1619,11 @@ test("status refuses to call a key active when the extension would refuse the va
     const metacharacter = await providerFixture(temporary, "metacharacter", {
       ownsLinterShim: false,
     });
-    await writeFile(join(metacharacter.modules, "@tsrx/oxc", "bin", "oxlint!"), "#!/bin/sh\n");
+    await writeFile(join(metacharacter.modules, "@markless/oxc", "bin", "oxlint!"), "#!/bin/sh\n");
     await mkdir(join(metacharacter.project, ".vscode"), { recursive: true });
     await writeFile(
       metacharacter.settings,
-      '{\n  "oxc.path.oxlint": "node_modules/@tsrx/oxc/bin/oxlint!"\n}\n',
+      '{\n  "oxc.path.oxlint": "node_modules/@markless/oxc/bin/oxlint!"\n}\n',
     );
     const refused = await compatibilityStatus({
       projectRoot: metacharacter.project,
@@ -1658,7 +1658,7 @@ test("status refuses to call a key active when the extension would refuse the va
     assert.deepEqual(elsewhere.editorSlot.notes, []);
 
     // And a value this package wrote whose target has gone is still not active.
-    await rm(join(windows.modules, "@tsrx/oxc", "bin", "oxlint"), { force: true });
+    await rm(join(windows.modules, "@markless/oxc", "bin", "oxlint"), { force: true });
     const gone = await compatibilityStatus({ projectRoot: windows.project, platform: "linux" });
     assert.equal(gone.editorSlot.state, "stale");
   } finally {
@@ -1674,7 +1674,7 @@ test("status refuses to call a key active when the extension would refuse the va
 // guess whenever the shape is not the one this knows how to edit.
 test("setup writes the tsconfig plugin entry only when asked, and never guesses", async () => {
   const { setupCompatibility } = await import(pathToFileURL(join(packageRoot, "dist/compat.js")));
-  const temporary = await temporaryDirectory("oxc-tsrx-write-tsconfig-");
+  const temporary = await temporaryDirectory("oxc-tsui-write-tsconfig-");
   const authored = [
     "{",
     "  // Scaffolds ship comments, and JSON.parse refuses them.",
@@ -1713,7 +1713,7 @@ test("setup writes the tsconfig plugin entry only when asked, and never guesses"
     assert.equal(result.tsconfigWrite.state, "written");
     assert.equal(result.tsconfigWrite.path, written.tsconfig);
     const after = await readFile(written.tsconfig, "utf8");
-    assert.match(after, /"plugins": \[\{ "name": "@tsrx\/typescript-plugin" \}\]/u);
+    assert.match(after, /"plugins": \[\{ "name": "@tsui\/typescript-plugin" \}\]/u);
     for (const preserved of [
       "// Scaffolds ship comments, and JSON.parse refuses them.",
       "/* kept verbatim */",
@@ -1768,11 +1768,11 @@ test("setup writes the tsconfig plugin entry only when asked, and never guesses"
   }
 });
 
-test("setup reports the TSRX editor prerequisites it deliberately does not own", async () => {
+test("setup reports the TSUI editor prerequisites it deliberately does not own", async () => {
   const { setupCompatibility } = await import(pathToFileURL(join(packageRoot, "dist/compat.js")));
-  const temporary = await temporaryDirectory("oxc-tsrx-editor-support-");
+  const temporary = await temporaryDirectory("oxc-tsui-editor-support-");
   try {
-    // `.tsrx` as a language belongs to the TSRX toolchain, so none of this is
+    // `.tsui` as a language belongs to the TSUI toolchain, so none of this is
     // installed, edited, or configured here. It is still detected, because a
     // green bridge plus a dead editor otherwise leaves a user no way to tell
     // which half is missing.
@@ -1786,8 +1786,8 @@ test("setup reports the TSRX editor prerequisites it deliberately does not own",
     assert.equal(support.typescript.requirement, ">=5.9 <6");
     assert.equal(support.notes.length, 4, support.notes.join("\n"));
     for (const expected of [
-      /@tsrx\/typescript-plugin/u,
-      /@tsrx\/react.*octane/u,
+      /@tsui\/typescript-plugin/u,
+      /@tsui\/react.*octane/u,
       /tsconfig\.json/u,
       /typescript/u,
     ]) {
@@ -1804,11 +1804,11 @@ test("setup reports the TSRX editor prerequisites it deliberately does not own",
       ownsLinterShim: false,
     });
     await writePackage(
-      join(scaffolded.modules, "@tsrx", "typescript-plugin"),
+      join(scaffolded.modules, "@tsui", "typescript-plugin"),
       { name: "@tsrx/typescript-plugin", version: "0.4.0" },
       {},
     );
-    await writePackage(join(scaffolded.modules, "@tsrx", "react"), {
+    await writePackage(join(scaffolded.modules, "@tsui", "react"), {
       name: "@tsrx/react",
       version: "0.9.0",
     }, {});
@@ -1820,7 +1820,7 @@ test("setup reports the TSRX editor prerequisites it deliberately does not own",
     const authoredTsconfig = [
       "{",
       '  "compilerOptions": {',
-      "    // the TSRX language service",
+      "    // the TSUI language service",
       '    "plugins": [{ "name": "@tsrx/typescript-plugin" }],',
       "  }",
       "}",

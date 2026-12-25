@@ -1,14 +1,14 @@
-import tsrxDemo from "./demo-lint-plugin.mjs";
-import tsrxParser from "./tsrx-eslint-parser.mjs";
+import tsuiDemo from "./demo-lint-plugin.mjs";
+import tsuiParser from "./tsui-eslint-parser.mjs";
 
 export default [
   {
-    files: ["**/*.tsrx"],
-    languageOptions: { parser: tsrxParser, sourceType: "module" },
-    plugins: { "tsrx-demo": tsrxDemo },
+    files: ["**/*.tsui"],
+    languageOptions: { parser: tsuiParser, sourceType: "module" },
+    plugins: { "tsui-demo": tsuiDemo },
     rules: {
-      "tsrx-demo/no-tsrx-if": "warn",
-      "tsrx-demo/require-keyed-for": "error",
+      "tsui-demo/no-tsui-if": "warn",
+      "tsui-demo/require-keyed-for": "error",
     },
   },
 ];

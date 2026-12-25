@@ -25,8 +25,8 @@ import { temporaryDirectory } from "./temporary-directory.mjs";
  * `setup` exactly once, and then does the ordinary things people do to a
  * dependency graph: add something, remove something, install again, install
  * again from the frozen lockfile, rebuild. After every one of those, with
- * `setup` never run again, the editor must still resolve `.tsrx` linting to a
- * binary inside `node_modules/@tsrx/oxc`.
+ * `setup` never run again, the editor must still resolve `.tsui` linting to a
+ * binary inside `node_modules/@markless/oxc`.
  *
  * The one mechanism this test is forbidden from leaning on is
  * `node_modules/.bin/oxlint`. pnpm 10.33 rewrites that shim on install,
@@ -38,7 +38,7 @@ import { temporaryDirectory } from "./temporary-directory.mjs";
  * working, it is not the shim.
  *
  * What is left is the `oxc.path.oxlint` key in `.vscode/settings.json` plus the
- * `@tsrx/oxc` dependency itself, and the oracle in
+ * `@markless/oxc` dependency itself, and the oracle in
  * `packages/toolchain/dist/editor-resolution.js` is what says whether that pair
  * would really make the official OXC extension spawn our linter.
  *
@@ -61,7 +61,7 @@ const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 
 /**
  * Named to lose nothing to chance: it declares the same two bin names Vite+
- * declares, and it sorts after `@tsrx/oxc`, which is the shape that was measured
+ * declares, and it sorts after `@markless/oxc`, which is the shape that was measured
  * to take both names under pnpm 10.33.2. If a future pnpm flips the tie-break,
  * the precondition assertion below fails loudly rather than letting the rest of
  * the file quietly prove nothing.
@@ -69,11 +69,11 @@ const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 const COLLIDER = "vite-plus-bin-collider";
 const COLLIDER_VERSION = "9.9.9";
 /** Something to `pnpm add` and `pnpm remove` that has no opinion about bins. */
-const FILLER = "oxc-tsrx-reinstall-filler";
+const FILLER = "oxc-tsui-reinstall-filler";
 const FILLER_VERSION = "1.0.0";
 
 const EDITOR_KEY = "oxc.path.oxlint";
-const EDITOR_VALUE = "node_modules/@tsrx/oxc/bin/oxlint";
+const EDITOR_VALUE = "node_modules/@markless/oxc/bin/oxlint";
 
 function run(executable, args, options = {}) {
   return new Promise((resolveRun, rejectRun) => {
@@ -187,8 +187,8 @@ async function describeLinterShim(consumer, providerReal) {
   const source = info.isFile() && !info.isSymbolicLink()
     ? await readFile(shim, "utf8").catch(() => "")
     : "";
-  if (/@tsrx[\\/]oxc[\\/]bin[\\/]oxlint/u.test(source)) {
-    return { present: true, ours: true, detail: "text shim naming @tsrx/oxc" };
+  if (/@tsui[\\/]oxc[\\/]bin[\\/]oxlint/u.test(source)) {
+    return { present: true, ours: true, detail: "text shim naming @markless/oxc" };
   }
   return { present: true, ours: false, detail: target ?? "text shim naming another package" };
 }
@@ -203,13 +203,13 @@ test(
       "this suite is about what pnpm does to an installed tree, so pnpm is required rather than skipped",
     );
 
-    const temporary = await temporaryDirectory("oxc-tsrx-reinstall-");
+    const temporary = await temporaryDirectory("oxc-tsui-reinstall-");
     const artifacts = join(temporary, "artifacts");
     const cache = join(temporary, "pack-cache");
     await mkdir(artifacts, { recursive: true });
 
     // A synthetic Vite+: it publishes the two bin names Vite+ publishes, and
-    // both of its shims fail loudly, so a `.tsrx` invocation that ever reached
+    // both of its shims fail loudly, so a `.tsui` invocation that ever reached
     // one of them would be unmistakable rather than merely diagnostic-free.
     const colliderSource = join(temporary, "sources", COLLIDER);
     await mkdir(join(colliderSource, "bin"), { recursive: true });
@@ -233,7 +233,7 @@ test(
       const executable = join(colliderSource, "bin", name);
       await writeFile(
         executable,
-        `#!/usr/bin/env node\nconsole.error("${COLLIDER} owns ${name}; it knows nothing about .tsrx");\nprocess.exit(3);\n`,
+        `#!/usr/bin/env node\nconsole.error("${COLLIDER} owns ${name}; it knows nothing about .tsui");\nprocess.exit(3);\n`,
       );
       await chmod(executable, 0o755);
     }
@@ -272,11 +272,11 @@ test(
         join(consumer, "package.json"),
         `${JSON.stringify(
           {
-            name: "oxc-tsrx-reinstall-consumer",
+            name: "oxc-tsui-reinstall-consumer",
             private: true,
             type: "module",
             devDependencies: {
-              "@tsrx/oxc": toolchainVersion,
+              "@markless/oxc": toolchainVersion,
               [COLLIDER]: COLLIDER_VERSION,
             },
           },
@@ -297,7 +297,7 @@ test(
       };
       delete environment.NODE_PATH;
       for (const key of Object.keys(environment)) {
-        if (key.startsWith("OXC_TSRX_") || key.startsWith("OXLINT_TSGOLINT")) {
+        if (key.startsWith("OXC_TSUI_") || key.startsWith("OXLINT_TSGOLINT")) {
           delete environment[key];
         }
       }
@@ -311,14 +311,14 @@ test(
 
       await mustRun(pnpm, ["install", "--no-frozen-lockfile", ...installFlags], inConsumer);
 
-      const cli = join(consumer, "node_modules/@tsrx/oxc/bin/oxc-tsrx");
-      const providerReal = await realpath(join(consumer, "node_modules/@tsrx/oxc"));
+      const cli = join(consumer, "node_modules/@markless/oxc/bin/oxc-tsui");
+      const providerReal = await realpath(join(consumer, "node_modules/@markless/oxc"));
 
       // The oracle is loaded out of the *installed* package rather than out of
       // the repo, so a run that passes also proves the module is in the tarball
       // the consumer actually received.
       const installedManifest = createRequire(join(consumer, "package.json")).resolve(
-        "@tsrx/oxc/package.json",
+        "@markless/oxc/package.json",
       );
       const { resolveEditorLinter } = await import(
         pathToFileURL(join(dirname(installedManifest), "dist/editor-resolution.js")).href
@@ -337,13 +337,13 @@ test(
       const initialAutoDetect = await resolveEditorLinter(editorWindow(consumer, null));
       assert.equal(initialAutoDetect.source, "workspace-node-modules");
       assert.equal(
-        initialAutoDetect.tsrxAware,
+        initialAutoDetect.tsuiAware,
         false,
         "the editor's own lookup must land on the collider before setup runs, which is the failure this package exists to fix",
       );
 
       const version = await mustRun(process.execPath, [cli, "--version"], inConsumer);
-      assert.equal(version.stdout, `oxc-tsrx ${toolchainVersion}\n`);
+      assert.equal(version.stdout, `oxc-tsui ${toolchainVersion}\n`);
 
       // --- setup, exactly once ----------------------------------------------
       const setupReport = JSON.parse(
@@ -371,7 +371,7 @@ test(
         const configured = JSON.parse(await readSettings(consumer))[EDITOR_KEY] ?? null;
 
         // (a) The oracle, replaying the official extension's lookup, lands
-        // inside node_modules/@tsrx/oxc and on a package that claims `.tsrx`.
+        // inside node_modules/@markless/oxc and on a package that claims `.tsui`.
         const resolution = await resolveEditorLinter(editorWindow(consumer, configured));
         assert.equal(
           resolution.source,
@@ -385,7 +385,7 @@ test(
         );
         assert.equal(
           resolution.path,
-          join(consumer, "node_modules/@tsrx/oxc/bin/oxlint"),
+          join(consumer, "node_modules/@markless/oxc/bin/oxlint"),
           `${label}: the editor would spawn ${resolution.path}`,
         );
         assert.equal(
@@ -394,9 +394,9 @@ test(
           `${label}: resolved to ${resolution.realPath}, which is outside ${providerReal}`,
         );
         assert.equal(
-          resolution.tsrxAware,
+          resolution.tsuiAware,
           true,
-          `${label}: the editor would spawn ${resolution.realPath}, which does not claim .tsrx`,
+          `${label}: the editor would spawn ${resolution.realPath}, which does not claim .tsui`,
         );
         if (process.platform !== "win32") {
           // N1: on win32 this same value is extensionless with a `native`
@@ -482,7 +482,7 @@ test(
           },
           {
             label: "the key points at a path that no longer exists",
-            settings: `${JSON.stringify({ [EDITOR_KEY]: "node_modules/@tsrx/oxc/bin/oxlint-gone" }, null, 2)}\n`,
+            settings: `${JSON.stringify({ [EDITOR_KEY]: "node_modules/@markless/oxc/bin/oxlint-gone" }, null, 2)}\n`,
             expected: /did not resolve \(configured-missing\)/u,
           },
         ];

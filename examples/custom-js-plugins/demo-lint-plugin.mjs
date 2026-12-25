@@ -1,11 +1,11 @@
-const noTsrxIf = {
+const noTsuiIf = {
   meta: {
     type: "suggestion",
     docs: {
-      description: "Demo a JavaScript rule visiting authored TSRX control syntax",
+      description: "Demo a JavaScript rule visiting authored TSUI control syntax",
     },
     messages: {
-      avoid: "Demo rule: prefer a declarative component over this TSRX @if block.",
+      avoid: "Demo rule: prefer a declarative component over this TSUI @if block.",
     },
     schema: [],
   },
@@ -22,10 +22,10 @@ const requireKeyedFor = {
   meta: {
     type: "problem",
     docs: {
-      description: "Require a key expression on TSRX @for blocks",
+      description: "Require a key expression on TSUI @for blocks",
     },
     messages: {
-      missing: "TSRX @for blocks should declare `key <expression>`.",
+      missing: "TSUI @for blocks should declare `key <expression>`.",
     },
     schema: [],
   },
@@ -40,11 +40,11 @@ const requireKeyedFor = {
 
 export default {
   meta: {
-    name: "eslint-plugin-tsrx-demo",
+    name: "eslint-plugin-tsui-demo",
     version: "0.1.0",
   },
   rules: {
-    "no-tsrx-if": noTsrxIf,
+    "no-tsui-if": noTsuiIf,
     "require-keyed-for": requireKeyedFor,
   },
 };

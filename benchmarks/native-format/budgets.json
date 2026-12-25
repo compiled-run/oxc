@@ -12,7 +12,7 @@
   "generalizedControlTargetBytes": 262144,
   "batchCorpusTargetBytes": 16777216,
   "memoryCorpusTargetBytes": 8388608,
-  "candidateBinary": "target/release/oxc-tsrx-fmt",
+  "candidateBinary": "target/release/oxc-tsui-fmt",
   "stockOxfmtBinary": "node_modules/oxfmt-current/bin/oxfmt",
   "p04": {
     "directMedianLatencyRatioMax": 1.25,

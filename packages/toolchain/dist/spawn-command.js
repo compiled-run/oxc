@@ -20,7 +20,7 @@ import { extname } from "node:path";
 *
 * Recent libuv escapes batch arguments itself, so on a new enough Node a plain
 * `spawn("x.cmd", args)` is already safe. This module does not depend on that:
-* `oxc-tsrx` supports Node 20.19 and up across eight published platforms, the
+* `oxc-tsui` supports Node 20.19 and up across eight published platforms, the
 * behaviour differs by libuv version rather than by Node major, and the whole
 * point of a launcher is that it behaves the same everywhere. Handing `cmd.exe`
 * a verbatim, pre-escaped command line is correct under either libuv, because

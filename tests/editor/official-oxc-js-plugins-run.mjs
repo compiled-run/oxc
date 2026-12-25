@@ -6,7 +6,7 @@ import { runTests } from "@vscode/test-electron";
 
 const root = resolve(import.meta.dirname, "../..");
 const workspace = join(root, "examples/vscode-lints");
-const sourcePath = join(workspace, "LintDemo.tsrx");
+const sourcePath = join(workspace, "LintDemo.tsui");
 const officialExtension = join(
   process.env.HOME,
   ".vscode/extensions/oxc.oxc-vscode-1.58.0",
@@ -19,7 +19,7 @@ const executable =
     .map((name) => `/Applications/Visual Studio Code.app/Contents/MacOS/${name}`)
     .find((candidate) => existsSync(candidate)) ??
   "/Applications/Visual Studio Code.app/Contents/MacOS/Electron";
-const state = await mkdtemp(join(tmpdir(), "official-oxc-tsrx-js-plugins-"));
+const state = await mkdtemp(join(tmpdir(), "official-oxc-tsui-js-plugins-"));
 
 await runTests({
   vscodeExecutablePath: executable,
@@ -28,7 +28,7 @@ await runTests({
   extensionTestsPath: join(root, "tests/editor/official-oxc-js-plugins-suite.cjs"),
   extensionTestsEnv: {
     ...process.env,
-    OXC_TSRX_EDITOR_FILE: sourcePath,
+    OXC_TSUI_EDITOR_FILE: sourcePath,
   },
   launchArgs: [
     workspace,

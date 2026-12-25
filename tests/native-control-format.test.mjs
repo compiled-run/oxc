@@ -8,7 +8,7 @@ import test from 'node:test';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 // The formatter is the `fmt` tool inside the one multi-call native binary.
-const binary = process.env.OXFMT_BIN ?? join(root, 'target/release/oxc-tsrx');
+const binary = process.env.OXFMT_BIN ?? join(root, 'target/release/oxc-tsui');
 const fixtures = join(root, 'tests/fixtures/control');
 
 function run(args, input) {
@@ -51,25 +51,25 @@ for (const name of [
   'dynamic-style',
 ]) {
   test(`formats and converges for ${name}`, async () => {
-    const source = await fixture(`${name}.unformatted.tsrx`);
-    const expected = await fixture(`${name}.formatted.tsrx`);
-    const first = await run(['--stdin-filepath', `${name}.tsrx`], source);
+    const source = await fixture(`${name}.unformatted.tsui`);
+    const expected = await fixture(`${name}.formatted.tsui`);
+    const first = await run(['--stdin-filepath', `${name}.tsui`], source);
 
     assert.equal(first.signal, null);
     assert.equal(first.code, 0, first.stderr || first.stdout);
     assert.equal(first.stderr, '');
     assert.equal(first.stdout, expected);
-    assert.doesNotMatch(first.stdout, /__OXC_TSRX|async \*__|async \* __/);
+    assert.doesNotMatch(first.stdout, /__OXC_TSUI|async \*__|async \* __/);
 
-    const second = await run(['--stdin-filepath', `${name}.tsrx`], first.stdout);
+    const second = await run(['--stdin-filepath', `${name}.tsui`], first.stdout);
     assert.equal(second.code, 0, second.stderr || second.stdout);
     assert.equal(second.stdout, first.stdout);
   });
 }
 
 test('preserves @for await rather than inheriting the incumbent formatter loss', async () => {
-  const source = await fixture('async-expression.unformatted.tsrx');
-  const result = await run(['--stdin-filepath=async-expression.tsrx'], source);
+  const source = await fixture('async-expression.unformatted.tsui');
+  const result = await run(['--stdin-filepath=async-expression.tsui'], source);
   assert.equal(result.code, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /@for await \(const item of items;/);
 });
@@ -80,7 +80,7 @@ test('rejects malformed control families without returning partial output', asyn
     ['function View() @{ <div>@try {} pending {}</div> }', /@pending|pending/i],
     ['function View() @{ <div>@switch (x) { @default: {} @default: {} }</div> }', /default/i],
   ]) {
-    const result = await run(['--stdin-filepath=invalid.tsrx'], source);
+    const result = await run(['--stdin-filepath=invalid.tsui'], source);
     assert.equal(result.code, 2, result.stderr || result.stdout);
     assert.equal(result.stdout, '');
     assert.match(result.stderr, expected);
@@ -92,7 +92,7 @@ test('rejects malformed dynamic tags and styles without returning partial output
     ['function View() @{ <{tag}>Hi</{other}> }', /closing|dynamic|match/i],
     ['function View() @{ <style>.card { color: red; } }', /style|closing/i],
   ]) {
-    const result = await run(['--stdin-filepath=invalid.tsrx'], source);
+    const result = await run(['--stdin-filepath=invalid.tsui'], source);
     assert.equal(result.code, 2, result.stderr || result.stdout);
     assert.equal(result.stdout, '');
     assert.match(result.stderr, expected);
@@ -100,9 +100,9 @@ test('rejects malformed dynamic tags and styles without returning partial output
 });
 
 test('formats a dynamic tag expression @tsrx/core only reports', async () => {
-  // Core reports `<{tag()}>` as TSRX2014 without failing the parse, and its
+  // Core reports `<{tag()}>` as TSUI2014 without failing the parse, and its
   // formatters still format the file; lint is where the report shows.
-  const result = await run(['--stdin-filepath=reported.tsrx'], 'function View() @{ <{tag()} /> }');
+  const result = await run(['--stdin-filepath=reported.tsui'], 'function View() @{ <{tag()} /> }');
   assert.equal(result.code, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /<\{tag\(\)\} \/>/);
 });
@@ -110,7 +110,7 @@ test('formats a dynamic tag expression @tsrx/core only reports', async () => {
 test('preserves raw style payloads without claiming CSS validation', async () => {
   const payload = '.card { color: red;';
   const source = `function View() @{ <style>${payload}</style> }`;
-  const result = await run(['--stdin-filepath=raw-style.tsrx'], source);
+  const result = await run(['--stdin-filepath=raw-style.tsui'], source);
   assert.equal(result.code, 0, result.stderr || result.stdout);
   assert.ok(result.stdout.includes(`<style>${payload}</style>`));
 });

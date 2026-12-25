@@ -17,30 +17,30 @@ import { resolveTsgolintExecutable } from "../helpers/tsgolint-path.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
-const binary = resolve(process.env.OXLINT_BIN ?? join(root, "target/release/oxc-tsrx"));
+const binary = resolve(process.env.OXLINT_BIN ?? join(root, "target/release/oxc-tsui"));
 // `node_modules/.bin/tsgolint` is a pnpm command shim, and the adapter verifies
 // the tsgolint version by reading the manifest above the executable, which a
 // shim has no path to. The platform package is the real binary.
 const tsgolint = resolveTsgolintExecutable(root);
 if (!tsgolint) throw new Error("tsgolint is not installed for this host: run pnpm install");
 const singleRoot = join(root, "tests/fixtures/type-aware/single");
-const singleSource = join(singleRoot, "View.tsrx");
+const singleSource = join(singleRoot, "View.tsui");
 const projectRoot = join(root, "tests/fixtures/type-aware/project");
-const projectView = join(projectRoot, "View.tsrx");
-const projectService = join(projectRoot, "service.tsrx");
+const projectView = join(projectRoot, "View.tsui");
+const projectService = join(projectRoot, "service.tsui");
 const typeCheckRoot = join(root, "tests/fixtures/type-aware/type-check");
-const typeCheckSource = join(typeCheckRoot, "View.tsrx");
+const typeCheckSource = join(typeCheckRoot, "View.tsui");
 const fixRoot = join(root, "tests/fixtures/type-aware/fix");
-const fixSource = join(fixRoot, "View.tsrx");
+const fixSource = join(fixRoot, "View.tsui");
 const controlRoot = join(root, "tests/fixtures/type-aware/control");
-const controlSource = join(controlRoot, "View.tsrx");
+const controlSource = join(controlRoot, "View.tsui");
 const componentRoot = join(root, "tests/fixtures/type-aware/component-project");
-const componentView = join(componentRoot, "View.tsrx");
+const componentView = join(componentRoot, "View.tsui");
 const componentApp = join(componentRoot, "App.tsx");
 const consistentReturnRoot = join(root, "tests/fixtures/type-aware/consistent-return");
-const consistentReturnSource = join(consistentReturnRoot, "View.tsrx");
+const consistentReturnSource = join(consistentReturnRoot, "View.tsui");
 const unreachableEndRoot = join(root, "tests/fixtures/type-aware/unreachable-end");
-const unreachableEndSource = join(unreachableEndRoot, "View.tsrx");
+const unreachableEndSource = join(unreachableEndRoot, "View.tsui");
 
 function run(cwd, args, env = process.env, executable = binary) {
   return new Promise((resolvePromise, reject) => {
@@ -75,7 +75,7 @@ function byteOffset(source, needle) {
   return Buffer.byteLength(source.slice(0, characterOffset));
 }
 
-test("type-aware lint maps a real tsgolint diagnostic to authored TSRX", async () => {
+test("type-aware lint maps a real tsgolint diagnostic to authored TSUI", async () => {
   const source = await readFile(singleSource, "utf8");
   const result = await run(singleRoot, ["--format=json", "--type-aware", singleSource]);
 
@@ -98,13 +98,13 @@ test("type-aware lint maps a real tsgolint diagnostic to authored TSRX", async (
     true,
     result.stdout,
   );
-  assert.equal(output.oxcTsrx.parseCount, 1);
-  assert.equal(output.oxcTsrx.typeAware, true);
-  assert.equal(output.oxcTsrx.typeAwareFiles, 1);
-  assert.equal(output.oxcTsrx.typeAwareProcesses, 1);
+  assert.equal(output.oxcTsui.parseCount, 1);
+  assert.equal(output.oxcTsui.typeAware, true);
+  assert.equal(output.oxcTsui.typeAwareFiles, 1);
+  assert.equal(output.oxcTsui.typeAwareProcesses, 1);
 });
 
-test("a project batch preserves explicit .tsrx imports and authored override intent", async () => {
+test("a project batch preserves explicit .tsui imports and authored override intent", async () => {
   const source = await readFile(projectView, "utf8");
   const result = await run(projectRoot, [
     "--format=json",
@@ -122,9 +122,9 @@ test("a project batch preserves explicit .tsrx imports and authored override int
   assert.equal(diagnostics[0].filename, projectView);
   assert.equal(diagnostics[0].labels[0].span.offset, byteOffset(source, "save();"));
   assert.equal(output.number_of_files, 2);
-  assert.equal(output.oxcTsrx.parseCount, 2);
-  assert.equal(output.oxcTsrx.typeAwareFiles, 2);
-  assert.equal(output.oxcTsrx.typeAwareProcesses, 1);
+  assert.equal(output.oxcTsui.parseCount, 2);
+  assert.equal(output.oxcTsui.typeAwareFiles, 2);
+  assert.equal(output.oxcTsui.typeAwareProcesses, 1);
 });
 
 test("--type-check maps TypeScript compiler diagnostics to authored bytes", async () => {
@@ -147,13 +147,13 @@ test("--type-check maps TypeScript compiler diagnostics to authored bytes", asyn
     true,
     result.stdout,
   );
-  assert.equal(output.oxcTsrx.typeCheck, true);
-  assert.equal(output.oxcTsrx.typeAwareProcesses, 1);
+  assert.equal(output.oxcTsui.typeCheck, true);
+  assert.equal(output.oxcTsui.typeAwareProcesses, 1);
 });
 
-test("--fix applies an identity-safe type-aware edit and validates TSRX", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsrx-type-fix-"));
-  const sourcePath = join(cwd, "View.tsrx");
+test("--fix applies an identity-safe type-aware edit and validates TSUI", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsui-type-fix-"));
+  const sourcePath = join(cwd, "View.tsui");
   await copyFile(fixSource, sourcePath);
   await copyFile(join(fixRoot, ".oxlintrc.json"), join(cwd, ".oxlintrc.json"));
   await copyFile(join(fixRoot, "tsconfig.json"), join(cwd, "tsconfig.json"));
@@ -171,13 +171,13 @@ test("--fix applies an identity-safe type-aware edit and validates TSRX", async 
   assert.doesNotMatch(after, /identity<string>/);
   assert.match(after, /identity\("saved"\)/);
   assert.match(after, /export function View\(\) @\{/);
-  assert.equal(output.oxcTsrx.fixes.applied, 1);
-  assert.equal(output.oxcTsrx.reparseCount, 1);
+  assert.equal(output.oxcTsui.fixes.applied, 1);
+  assert.equal(output.oxcTsui.reparseCount, 1);
 });
 
 test("--fix rejects type-aware suggestions that may change meaning", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsrx-type-suggestion-"));
-  const sourcePath = join(cwd, "View.tsrx");
+  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsui-type-suggestion-"));
+  const sourcePath = join(cwd, "View.tsui");
   await copyFile(singleSource, sourcePath);
   await copyFile(join(singleRoot, ".oxlintrc.json"), join(cwd, ".oxlintrc.json"));
   await copyFile(join(singleRoot, "tsconfig.json"), join(cwd, "tsconfig.json"));
@@ -191,7 +191,7 @@ test("--fix rejects type-aware suggestions that may change meaning", async () =>
   assert.equal(result.code, 1, result.stderr || result.stdout);
   const output = parseJson(result);
   assert.equal(await readFile(sourcePath, "utf8"), before);
-  assert.ok(output.oxcTsrx.fixes.rejected > 0, result.stdout);
+  assert.ok(output.oxcTsui.fixes.rejected > 0, result.stdout);
   assert.ok(output.diagnostics.some((item) => item.rule === "no-floating-promises"));
 });
 
@@ -205,7 +205,7 @@ test("missing and unsupported tsgolint binaries fail without a silent downgrade"
   assert.equal(missing.stdout, "");
   assert.match(missing.stderr, /OXLINT_TSGOLINT_PATH|executable/i);
 
-  const packageRoot = await mkdtemp(join(tmpdir(), "oxc-tsrx-old-tsgolint-"));
+  const packageRoot = await mkdtemp(join(tmpdir(), "oxc-tsui-old-tsgolint-"));
   const binDirectory = join(packageRoot, "bin");
   const executable = join(binDirectory, "tsgolint");
   await mkdir(binDirectory, { recursive: true });
@@ -266,8 +266,8 @@ test("cross-file component inference remains usable from ordinary TSX", async ()
   const floating = output.diagnostics.filter((item) => item.rule === "no-floating-promises");
   assert.equal(floating.length, 1, result.stdout);
   assert.equal(floating[0].filename, componentApp);
-  assert.equal(output.oxcTsrx.typeAwareProcesses, 1);
-  assert.equal(output.oxcTsrx.parseCount, 2);
+  assert.equal(output.oxcTsui.typeAwareProcesses, 1);
+  assert.equal(output.oxcTsui.parseCount, 2);
 });
 
 // Issue #224: the projection used to open every `@{` body with a placeholder return, so each
@@ -343,7 +343,7 @@ test("unreachable-code reports cover authored statements and never the body's ow
     result.stdout,
   );
   // `Returns`, `Throws`, `Branches`, and `Loops` each get a report on the synthetic return only.
-  assert.equal(output.oxcTsrx.diagnosticsSuppressed, 4, result.stdout);
+  assert.equal(output.oxcTsui.diagnosticsSuppressed, 4, result.stdout);
   assert.equal(
     output.diagnostics.filter((item) => item.rule === "consistent-return").length,
     0,
@@ -351,13 +351,13 @@ test("unreachable-code reports cover authored statements and never the body's ow
   );
 });
 
-// Issue #223. A `.tsrx` module only reaches tsgolint as an in-memory
-// `X.tsrx.tsx` projection, and only the files being linted were projected, so
-// an import of any other `.tsrx` file failed with TS2307 and was typed `any`.
-// Every `.tsrx` file the run imports is now projected as a read-only overlay:
+// Issue #223. A `.tsui` module only reaches tsgolint as an in-memory
+// `X.tsui.tsx` projection, and only the files being linted were projected, so
+// an import of any other `.tsui` file failed with TS2307 and was typed `any`.
+// Every `.tsui` file the run imports is now projected as a read-only overlay:
 // the import resolves, but the imported file is neither linted nor reported.
-// `label.tsrx` plants its own floating promise and TS2322 to prove the latter.
-const importedRoot = join(root, "tests/fixtures/type-aware/imported-tsrx");
+// `label.tsui` plants its own floating promise and TS2322 to prove the latter.
+const importedRoot = join(root, "tests/fixtures/type-aware/imported-tsui");
 
 async function importedRun(files) {
   const result = await run(
@@ -370,15 +370,15 @@ async function importedRun(files) {
 }
 
 for (const [importer, call] of [
-  ["src/app.tsrx", "loadLabel();"],
+  ["src/app.tsui", "loadLabel();"],
   ["src/main.ts", "loadLabel();"],
-  ["src/chain/entry.tsrx", "middle();"],
-  ["src/cycle/a.tsrx", "pingB();"],
-  // Through an ordinary barrel that re-exports the `.tsrx` module and is not linted.
+  ["src/chain/entry.tsui", "middle();"],
+  ["src/cycle/a.tsui", "pingB();"],
+  // Through an ordinary barrel that re-exports the `.tsui` module and is not linted.
   ["src/viaBarrel.ts", "loadLabel();"],
-  ["src/viaBarrelView.tsrx", "loadLabel();"],
+  ["src/viaBarrelView.tsui", "loadLabel();"],
 ]) {
-  test(`a .tsrx import outside the run resolves from ${importer}`, async () => {
+  test(`a .tsui import outside the run resolves from ${importer}`, async () => {
     const source = await readFile(join(importedRoot, importer), "utf8");
     const { output, stdout } = await importedRun([importer]);
     assert.deepEqual(
@@ -388,20 +388,20 @@ for (const [importer, call] of [
     );
     assert.equal(output.diagnostics[0].labels[0].span.offset, byteOffset(source, call), stdout);
     assert.equal(output.number_of_files, 1);
-    assert.equal(output.oxcTsrx.typeAwareProcesses, 1);
+    assert.equal(output.oxcTsui.typeAwareProcesses, 1);
   });
 }
 
-test("an imported .tsrx file is reported only when it is itself linted", async () => {
-  const { output, stdout } = await importedRun(["src/main.ts", "src/label.tsrx"]);
+test("an imported .tsui file is reported only when it is itself linted", async () => {
+  const { output, stdout } = await importedRun(["src/main.ts", "src/label.tsui"]);
   const codes = output.diagnostics
     .map((item) => [item.filename.slice(importedRoot.length + 1), item.code])
     .sort();
   assert.deepEqual(
     codes,
     [
-      ["src/label.tsrx", "typescript(TS2322)"],
-      ["src/label.tsrx", "typescript(no-floating-promises)"],
+      ["src/label.tsui", "typescript(TS2322)"],
+      ["src/label.tsui", "typescript(no-floating-promises)"],
       ["src/main.ts", "typescript(no-floating-promises)"],
     ],
     stdout,
@@ -412,8 +412,8 @@ test("an imported .tsrx file is reported only when it is itself linted", async (
 // only the projection request is exempt from it. Both halves are asserted here
 // so a future change cannot buy the projection fix by dropping the gate.
 test("the projection request is exempt from the type-aware opt-in, a lint run is not", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsrx-projection-opt-in-"));
-  const source = join(cwd, "View.tsrx");
+  const cwd = await mkdtemp(join(tmpdir(), "oxc-tsui-projection-opt-in-"));
+  const source = join(cwd, "View.tsui");
   await copyFile(singleSource, source);
   const config = join(cwd, ".oxlintrc.json");
   await writeFile(
@@ -451,15 +451,15 @@ test("the projection request is exempt from the type-aware opt-in, a lint run is
   );
 });
 
-// Issue #218. A `.tsrx` projection reaches tsgolint as an in-memory
-// `View.tsrx.tsx`, and tsgolint expands `include` by listing directories, which
+// Issue #218. A `.tsui` projection reaches tsgolint as an in-memory
+// `View.tsui.tsx`, and tsgolint expands `include` by listing directories, which
 // never shows it. Every projection was checked in tsgolint's inferred project
 // instead: React JSX, no `paths`, no `types`. Each fixture's tsconfig points JSX
 // at a runtime that is not React, so a projection outside its project reports
 // TS2875/TS7016 for `react/jsx-runtime` next to the one planted TS2322.
 const ownerRoot = join(root, "tests/fixtures/type-aware/tsconfig-owner");
 
-async function typeCheckCodes(cwd, extra = [], file = "src/View.tsrx") {
+async function typeCheckCodes(cwd, extra = [], file = "src/View.tsui") {
   const result = await run(
     cwd,
     ["--format=json", "--type-check", "-c", join(ownerRoot, ".oxlintrc.json"), ...extra, file],
@@ -472,27 +472,27 @@ async function typeCheckCodes(cwd, extra = [], file = "src/View.tsrx") {
 for (const [fixture, shape] of [
   ["include-directory", `"include": ["./src/"]`],
   ["extends", "an include inherited through extends"],
-  ["solution", "a solution tsconfig whose reference includes **/*.tsrx"],
+  ["solution", "a solution tsconfig whose reference includes **/*.tsui"],
 ]) {
   test(`--type-check applies the owning tsconfig: ${shape}`, async () => {
     assert.deepEqual(await typeCheckCodes(join(ownerRoot, fixture)), ["typescript(TS2322)"]);
   });
 }
 
-test("--tsconfig names the project every .tsrx file is type-checked in", async () => {
+test("--tsconfig names the project every .tsui file is type-checked in", async () => {
   const cwd = join(ownerRoot, "explicit");
   // The nearest tsconfig includes only `other/`, so without the flag the file has no project.
   assert.ok((await typeCheckCodes(cwd)).length > 1);
-  assert.deepEqual(await typeCheckCodes(cwd, ["--tsconfig", "tsconfig.tsrx.json"]), [
+  assert.deepEqual(await typeCheckCodes(cwd, ["--tsconfig", "tsconfig.tsui.json"]), [
     "typescript(TS2322)",
   ]);
 });
 
 // tsgolint panics on a config path it derives from an unnormalized file path,
-// and `./src/View.tsrx` is how a shell completion or a script names a file.
+// and `./src/View.tsui` is how a shell completion or a script names a file.
 test("a ./ or ../ path still reaches the owning tsconfig", async () => {
   const cwd = join(ownerRoot, "include-directory");
-  for (const file of ["./src/View.tsrx", "src/../src/View.tsrx"]) {
+  for (const file of ["./src/View.tsui", "src/../src/View.tsui"]) {
     assert.deepEqual(await typeCheckCodes(cwd, [], file), ["typescript(TS2322)"], file);
   }
 });
@@ -500,7 +500,7 @@ test("a ./ or ../ path still reaches the owning tsconfig", async () => {
 test("an unreadable --tsconfig fails instead of falling back to defaults", async () => {
   const result = await run(
     join(ownerRoot, "explicit"),
-    ["--format=json", "--type-check", "--tsconfig", "missing.json", "src/View.tsrx"],
+    ["--format=json", "--type-check", "--tsconfig", "missing.json", "src/View.tsui"],
     { ...process.env, OXLINT_TSGOLINT_PATH: tsgolint },
   );
   assert.equal(result.code, 2, result.stdout);
@@ -513,7 +513,7 @@ test("an unreadable --tsconfig fails instead of falling back to defaults", async
 // project's `node_modules`. Discovery follows the package link to it, and the
 // version check accepts every later 7.0 release.
 test("a later 7.0 tsgolint in a pnpm store layout is found and accepted", async () => {
-  const project = await mkdtemp(join(tmpdir(), "oxc-tsrx-pnpm-tsgolint-"));
+  const project = await mkdtemp(join(tmpdir(), "oxc-tsui-pnpm-tsgolint-"));
   const store = join(project, "node_modules/.pnpm/oxlint-tsgolint@7.0.2099/node_modules");
   const platform = basename(dirname(tsgolint));
   const nativeDirectory = join(store, "@oxlint-tsgolint", platform);
@@ -535,13 +535,13 @@ test("a later 7.0 tsgolint in a pnpm store layout is found and accepted", async 
     join(project, "node_modules/oxlint-tsgolint"),
     "junction",
   );
-  const source = join(project, "View.tsrx");
+  const source = join(project, "View.tsui");
   await copyFile(singleSource, source);
   await copyFile(join(singleRoot, ".oxlintrc.json"), join(project, ".oxlintrc.json"));
   await copyFile(join(singleRoot, "tsconfig.json"), join(project, "tsconfig.json"));
   const environment = { ...process.env };
   delete environment.OXLINT_TSGOLINT_PATH;
-  delete environment.OXC_TSRX_BUNDLED_TSGOLINT;
+  delete environment.OXC_TSUI_BUNDLED_TSGOLINT;
   const result = await run(project, ["--format=json", "--type-aware", source], environment);
   assert.equal(result.code, 1, result.stderr || result.stdout);
   assert.ok(
@@ -550,7 +550,7 @@ test("a later 7.0 tsgolint in a pnpm store layout is found and accepted", async 
   );
 });
 
-test("the drop-in oxlint passes --tsconfig to the .tsrx lane", async () => {
+test("the drop-in oxlint passes --tsconfig to the .tsui lane", async () => {
   const result = await run(
     join(ownerRoot, "explicit"),
     [
@@ -559,10 +559,10 @@ test("the drop-in oxlint passes --tsconfig to the .tsrx lane", async () => {
       "-c",
       join(ownerRoot, ".oxlintrc.json"),
       "--tsconfig",
-      "tsconfig.tsrx.json",
-      "src/View.tsrx",
+      "tsconfig.tsui.json",
+      "src/View.tsui",
     ],
-    { ...process.env, OXC_TSRX_LINT_BIN: binary, OXLINT_TSGOLINT_PATH: tsgolint },
+    { ...process.env, OXC_TSUI_LINT_BIN: binary, OXLINT_TSGOLINT_PATH: tsgolint },
     join(root, "packages/toolchain/bin/oxlint"),
   );
   assert.equal(result.code, 1, result.stderr || result.stdout);
@@ -572,38 +572,38 @@ test("the drop-in oxlint passes --tsconfig to the .tsrx lane", async () => {
   );
 });
 
-// tsrx-org/oxc#223. The drop-in `oxlint` command hands `.ts` files to canonical
-// Oxlint, whose own tsgolint read them from disk with no TSRX projection, so
-// `main.ts`'s `import { loadLabel } from "./label.tsrx"` was TS2307, typed
+// old report 223. The drop-in `oxlint` command hands `.ts` files to canonical
+// Oxlint, whose own tsgolint read them from disk with no TSUI projection, so
+// `main.ts`'s `import { loadLabel } from "./label.tsui"` was TS2307, typed
 // `any`, and `loadLabel()` was not a floating promise. Canonical Oxlint now runs
 // the native tsgolint proxy, which overlays the imported projection. Each route
 // the drop-in takes to canonical Oxlint is covered: a directory (composed
 // batch), an ordinary file alone (Oxlint in this process), and an ordinary file
-// beside a `.tsrx` file (canonical Oxlint prestarted before the batch).
+// beside a `.tsui` file (canonical Oxlint prestarted before the batch).
 // `vp lint` runs the same command under a Vite+ host, which composes the batch
 // without a prestart.
 const vitePlusHost = { VP_COMMAND: "lint", VP_VERSION: "1.10.0" };
-// A `.tsrx` module reached through an ordinary barrel that is not linted is
+// A `.tsui` module reached through an ordinary barrel that is not linted is
 // followed as well, which is all the language server ever has: one file.
 for (const [route, files, host, importer] of [
   ["a directory", ["src"], {}, "src/main.ts"],
   ["an ordinary file alone", ["src/main.ts"], {}, "src/main.ts"],
-  ["an ordinary file beside a .tsrx file", ["src/main.ts", "src/app.tsrx"], {}, "src/main.ts"],
+  ["an ordinary file beside a .tsui file", ["src/main.ts", "src/app.tsui"], {}, "src/main.ts"],
   ["a directory under vp lint", ["src"], vitePlusHost, "src/main.ts"],
   ["an ordinary file through a barrel", ["src/viaBarrel.ts"], {}, "src/viaBarrel.ts"],
   [
-    "an ordinary file through a barrel beside a .tsrx file",
-    ["src/viaBarrel.ts", "src/app.tsrx"],
+    "an ordinary file through a barrel beside a .tsui file",
+    ["src/viaBarrel.ts", "src/app.tsui"],
     {},
     "src/viaBarrel.ts",
   ],
 ]) {
-  test(`the drop-in oxlint resolves a .tsrx import from a .ts file: ${route}`, async () => {
+  test(`the drop-in oxlint resolves a .tsui import from a .ts file: ${route}`, async () => {
     const source = await readFile(join(importedRoot, importer), "utf8");
     const result = await run(
       importedRoot,
       ["--format=json", "--type-aware", "--type-check", ...files],
-      { ...process.env, ...host, OXC_TSRX_LINT_BIN: binary, OXLINT_TSGOLINT_PATH: tsgolint },
+      { ...process.env, ...host, OXC_TSUI_LINT_BIN: binary, OXLINT_TSGOLINT_PATH: tsgolint },
       join(root, "packages/toolchain/bin/oxlint"),
     );
     assert.equal(result.code, 1, result.stderr || result.stdout);
@@ -630,7 +630,7 @@ for (const [route, files, host, importer] of [
     // as it is when the whole directory is.
     if (!files.includes("src")) {
       assert.ok(
-        diagnostics.every((item) => !item.filename.endsWith("label.tsrx")),
+        diagnostics.every((item) => !item.filename.endsWith("label.tsui")),
         result.stdout,
       );
     }
@@ -642,10 +642,10 @@ for (const [route, files, host, importer] of [
 // serves several roots from one process, and each root's own
 // `node_modules/.bin/tsgolint` is the one its payloads go to.
 test(
-  "the native tsgolint proxy overlays a barrel's .tsrx import and finds each root's tsgolint",
+  "the native tsgolint proxy overlays a barrel's .tsui import and finds each root's tsgolint",
   { skip: process.platform === "win32" ? "the stand-in tsgolint is a shell script" : false },
   async () => {
-    const workspace = await mkdtemp(join(tmpdir(), "oxc-tsrx-proxy-roots-"));
+    const workspace = await mkdtemp(join(tmpdir(), "oxc-tsui-proxy-roots-"));
     const roots = [join(workspace, "a"), join(workspace, "b")];
     for (const [index, project] of roots.entries()) {
       await mkdir(join(project, "src"), { recursive: true });
@@ -656,7 +656,7 @@ test(
         `#!/bin/sh\necho "$@" > "${project}/args"\ncat > "${project}/payload.json"\nexit ${index + 3}\n`,
       );
       await chmod(recorder, 0o755);
-      for (const file of ["label.tsrx", "barrel.ts", "viaBarrel.ts"]) {
+      for (const file of ["label.tsui", "barrel.ts", "viaBarrel.ts"]) {
         await copyFile(join(importedRoot, "src", file), join(project, "src", file));
       }
     }
@@ -673,8 +673,8 @@ test(
         cwd: workspace,
         env: {
           ...process.env,
-          OXC_TSRX_TSGOLINT_PROXY: "",
-          OXC_TSRX_TSGOLINT_PROXY_SEARCH: "1",
+          OXC_TSUI_TSGOLINT_PROXY: "",
+          OXC_TSUI_TSGOLINT_PROXY_SEARCH: "1",
         },
         stdio: ["pipe", "inherit", "inherit"],
       });
@@ -685,7 +685,7 @@ test(
       const handed = JSON.parse(await readFile(join(project, "payload.json"), "utf8"));
       assert.deepEqual(
         Object.keys(handed.source_overrides).sort(),
-        [importer, join(project, "src/label.tsrx.tsx")].sort(),
+        [importer, join(project, "src/label.tsui.tsx")].sort(),
       );
       assert.deepEqual(handed.configs, JSON.parse(payload).configs);
     }
@@ -729,14 +729,14 @@ test("the tsgolint proxy stands in only when canonical Oxlint would have found a
       PATH: "",
       OXLINT_TSGOLINT_PATH: binary,
       [TSGOLINT_PROXY_ENV]: "",
-      OXC_TSRX_TSGOLINT_PROXY_SEARCH: "1",
+      OXC_TSUI_TSGOLINT_PROXY_SEARCH: "1",
     },
   );
   assert.equal(withTsgolintProxy(unconfigured, tmpdir(), native), unconfigured);
   // A configured tsgolint is every root's tsgolint, for Oxlint and the proxy alike.
   assert.equal(
     withTsgolintProxy(environment, importedRoot, { ...native, perRoot: true })
-      .OXC_TSRX_TSGOLINT_PROXY_SEARCH,
+      .OXC_TSUI_TSGOLINT_PROXY_SEARCH,
     undefined,
   );
   // An outer proxied run, even one with nothing to fall back to, is not proxied again.
@@ -772,7 +772,7 @@ test("the tsgolint proxy stands in only when canonical Oxlint would have found a
   }
 
   // Without the variable, Oxlint's own search: `node_modules/.bin` upwards, then PATH.
-  const project = await mkdtemp(join(tmpdir(), "oxc-tsrx-tsgolint-search-"));
+  const project = await mkdtemp(join(tmpdir(), "oxc-tsui-tsgolint-search-"));
   const nested = join(project, "packages/app");
   const bin = join(project, "node_modules/.bin");
   await mkdir(nested, { recursive: true });

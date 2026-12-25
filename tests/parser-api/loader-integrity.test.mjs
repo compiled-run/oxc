@@ -27,21 +27,21 @@ const typesDirectory = dirname(
 );
 
 const CASES = Object.freeze([
-  { id: "missing-manifest", code: "ERR_TSRX_NATIVE_INTEGRITY" },
-  { id: "wrong-target", code: "ERR_TSRX_NATIVE_VERSION" },
-  { id: "swapped-role", code: "ERR_TSRX_NATIVE_VERSION" },
-  { id: "version-skew", code: "ERR_TSRX_NATIVE_VERSION" },
-  { id: "checksum-tamper", code: "ERR_TSRX_NATIVE_INTEGRITY" },
-  { id: "native-parser-mismatch", code: "ERR_TSRX_NATIVE_VERSION" },
-  { id: "addon-tamper", code: "ERR_TSRX_NATIVE_INTEGRITY" },
-  { id: "api-version", code: "ERR_TSRX_NATIVE_VERSION" },
-  { id: "transport-abi", code: "ERR_TSRX_NATIVE_VERSION" },
-  { id: "oxc-revision", code: "ERR_TSRX_NATIVE_VERSION" },
-  { id: "node-api", code: "ERR_TSRX_NATIVE_VERSION" },
-  { id: "capability", code: "ERR_TSRX_NATIVE_VERSION" },
-  { id: "object-header", code: "ERR_TSRX_NATIVE_INTEGRITY" },
-  { id: "byte-length", code: "ERR_TSRX_NATIVE_INTEGRITY" },
-  { id: "extra-dependency", code: "ERR_TSRX_NATIVE_INTEGRITY" },
+  { id: "missing-manifest", code: "ERR_TSUI_NATIVE_INTEGRITY" },
+  { id: "wrong-target", code: "ERR_TSUI_NATIVE_VERSION" },
+  { id: "swapped-role", code: "ERR_TSUI_NATIVE_VERSION" },
+  { id: "version-skew", code: "ERR_TSUI_NATIVE_VERSION" },
+  { id: "checksum-tamper", code: "ERR_TSUI_NATIVE_INTEGRITY" },
+  { id: "native-parser-mismatch", code: "ERR_TSUI_NATIVE_VERSION" },
+  { id: "addon-tamper", code: "ERR_TSUI_NATIVE_INTEGRITY" },
+  { id: "api-version", code: "ERR_TSUI_NATIVE_VERSION" },
+  { id: "transport-abi", code: "ERR_TSUI_NATIVE_VERSION" },
+  { id: "oxc-revision", code: "ERR_TSUI_NATIVE_VERSION" },
+  { id: "node-api", code: "ERR_TSUI_NATIVE_VERSION" },
+  { id: "capability", code: "ERR_TSUI_NATIVE_VERSION" },
+  { id: "object-header", code: "ERR_TSUI_NATIVE_INTEGRITY" },
+  { id: "byte-length", code: "ERR_TSUI_NATIVE_INTEGRITY" },
+  { id: "extra-dependency", code: "ERR_TSUI_NATIVE_INTEGRITY" },
 ]);
 
 function linuxLibc() {
@@ -117,7 +117,7 @@ async function observeLoader(consumer) {
     const require = createRequire(import.meta.url);
     let parser;
     try {
-      parser = await import("@tsrx/oxc/parser");
+      parser = await import("@markless/oxc/parser");
       const result = parser.parseSync("entry.ts", "export const value: number = 1");
       process.stdout.write(JSON.stringify({
         ok: true,
@@ -139,7 +139,7 @@ async function observeLoader(consumer) {
     }
   `;
   const environment = { ...process.env };
-  delete environment.OXC_TSRX_PARSER_ADDON;
+  delete environment.OXC_TSUI_PARSER_ADDON;
   const outcome = await runOutcome(process.execPath, ["--input-type=module", "-e", source], {
     cwd: consumer,
     env: environment,
@@ -161,7 +161,7 @@ test("the packed parser loader rejects every frozen identity and integrity mutat
   // for the final name, so a fixture rooted on the short form makes the addon
   // this test expects and the addon the child reports two different strings for
   // the same file.
-  const temporary = await temporaryDirectory("oxc-tsrx-parser-loader-integrity-");
+  const temporary = await temporaryDirectory("oxc-tsui-parser-loader-integrity-");
   try {
     const artifacts = join(temporary, "artifacts");
     const consumer = join(temporary, "consumer");
@@ -171,7 +171,7 @@ test("the packed parser loader rejects every frozen identity and integrity mutat
       ...process.env,
       npm_config_cache: npmCache,
     };
-    delete npmEnvironment.OXC_TSRX_PARSER_ADDON;
+    delete npmEnvironment.OXC_TSUI_PARSER_ADDON;
 
     const addon = join(temporary, "parser.node");
     await run(scriptNode(), [
@@ -227,7 +227,7 @@ test("the packed parser loader rejects every frozen identity and integrity mutat
       { cwd: consumer, env: npmEnvironment },
     );
 
-    const parserRoot = join(consumer, "node_modules", "@tsrx/oxc");
+    const parserRoot = join(consumer, "node_modules", "@markless/oxc");
     const nativeRoot = join(
       consumer,
       "node_modules",
@@ -278,7 +278,7 @@ test("the packed parser loader rejects every frozen identity and integrity mutat
       }
       if (row.id === "swapped-role") {
         await mutateJson(paths.checksums, (value) => {
-          value.addons["parser.node"].role = "tsrx-core-compat";
+          value.addons["parser.node"].role = "tsui-core-compat";
         });
       }
       if (row.id === "version-skew") {
@@ -295,7 +295,7 @@ test("the packed parser loader rejects every frozen identity and integrity mutat
         const mismatchedVersion = "0.0.0-tamper";
         await mutateJson(paths.nativeManifest, (value) => {
           value.version = mismatchedVersion;
-          value.oxcTsrx.addons["parser.node"].packageVersion = mismatchedVersion;
+          value.oxcTsui.addons["parser.node"].packageVersion = mismatchedVersion;
         });
         await mutateJson(paths.checksums, (value) => {
           value.version = mismatchedVersion;
@@ -344,7 +344,7 @@ test("the packed parser loader rejects every frozen identity and integrity mutat
       }
       if (row.id === "extra-dependency") {
         await mutateJson(paths.nativeManifest, (value) => {
-          value.dependencies = { "@tsrx/oxc-forbidden": value.version };
+          value.dependencies = { "@markless/oxc-forbidden": value.version };
         });
       }
 

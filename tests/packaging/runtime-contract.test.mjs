@@ -92,7 +92,7 @@ test("the platform matrix is unique and covers the eight launch targets", async 
 });
 
 test("explicit ordinary files take the zero-wrapper canonical Oxlint route", async () => {
-  const directory = await temporaryDirectory("oxc-tsrx-ordinary-route-");
+  const directory = await temporaryDirectory("oxc-tsui-ordinary-route-");
   const source = join(directory, "ordinary.tsx");
   const trace = join(directory, "trace.jsonl");
   const config = join(directory, "oxlint.config.mjs");
@@ -102,7 +102,7 @@ test("explicit ordinary files take the zero-wrapper canonical Oxlint route", asy
     ...process.env,
     CI: "1",
     NO_COLOR: "1",
-    OXC_TSRX_TRACE_FILE: trace,
+    OXC_TSUI_TRACE_FILE: trace,
   };
 
   try {
@@ -149,7 +149,7 @@ test("explicit ordinary files take the zero-wrapper canonical Oxlint route", asy
     await assert.rejects(
       readFile(trace, "utf8"),
       (error) => error?.code === "ENOENT",
-      "ordinary-only work must not enter the TSRX process-dispatch layer",
+      "ordinary-only work must not enter the TSUI process-dispatch layer",
     );
   } finally {
     await rm(directory, { recursive: true, force: true });
@@ -157,15 +157,15 @@ test("explicit ordinary files take the zero-wrapper canonical Oxlint route", asy
 });
 
 test("the canonical Oxlint router is conservative around ambiguous paths and options", async () => {
-  const directory = await temporaryDirectory("oxc-tsrx-route-contract-");
+  const directory = await temporaryDirectory("oxc-tsui-route-contract-");
   const ordinary = join(directory, "ordinary.tsx");
   const disguisedDirectory = join(directory, "components.tsx");
-  const nestedTsrx = join(disguisedDirectory, "View.tsrx");
+  const nestedTsui = join(disguisedDirectory, "View.tsui");
 
   try {
     await writeFile(ordinary, "export const value = 1;\n");
     await mkdir(disguisedDirectory);
-    await writeFile(nestedTsrx, "export function View() @{ <main />; }\n");
+    await writeFile(nestedTsui, "export function View() @{ <main />; }\n");
 
     assert.equal(
       canRunCanonicalOxlint(["--deny", "no-debugger", ordinary], directory),
@@ -180,23 +180,23 @@ test("the canonical Oxlint router is conservative around ambiguous paths and opt
       true,
     );
     assert.equal(canRunCanonicalOxlint([disguisedDirectory], directory), false);
-    assert.equal(canRunCanonicalOxlint([nestedTsrx], directory), false);
+    assert.equal(canRunCanonicalOxlint([nestedTsui], directory), false);
     assert.equal(canRunCanonicalOxlint([join(directory, "missing.tsx")], directory), false);
     assert.equal(canRunCanonicalOxlint(["--future-option", ordinary], directory), false);
     assert.equal(canRunCanonicalOxlint(["--help"], directory), true);
     assert.deepEqual(
       planCanonicalOxlintComposition(
-        ["-Dno-debugger", "-fjson", ordinary, nestedTsrx],
+        ["-Dno-debugger", "-fjson", ordinary, nestedTsui],
         directory,
       ),
       {
         args: ["-Dno-debugger", ordinary, "--format=json"],
         ordinaryFiles: 1,
-        tsrxFiles: 1,
+        tsuiFiles: 1,
       },
     );
     assert.equal(
-      planCanonicalOxlintComposition(["--fix", ordinary, nestedTsrx], directory),
+      planCanonicalOxlintComposition(["--fix", ordinary, nestedTsui], directory),
       null,
     );
     assert.deepEqual(
@@ -209,7 +209,7 @@ test("the canonical Oxlint router is conservative around ambiguous paths and opt
 });
 
 test("canonical package binaries resolve from the manifest bin declaration", async () => {
-  const directory = await temporaryDirectory("oxc-tsrx-package-bin-");
+  const directory = await temporaryDirectory("oxc-tsui-package-bin-");
   const packageRoot = join(directory, "node_modules", "mock-canonical-tool");
   const entry = join(directory, "consumer.mjs");
   const declaredBin = join(packageRoot, "commands", "canonical.js");
@@ -330,7 +330,7 @@ test("mixed routing does not depend on private Oxlint modules or descriptor capt
 });
 
 test("ordinary Oxfmt stdin and explicit files take the zero-wrapper canonical route", async () => {
-  const directory = await temporaryDirectory("oxc-tsrx-ordinary-format-route-");
+  const directory = await temporaryDirectory("oxc-tsui-ordinary-format-route-");
   const source = join(directory, "ordinary.tsx");
   const trace = join(directory, "trace.jsonl");
   const candidate = join(root, "packages/toolchain/bin/oxfmt");
@@ -339,7 +339,7 @@ test("ordinary Oxfmt stdin and explicit files take the zero-wrapper canonical ro
     ...process.env,
     CI: "1",
     NO_COLOR: "1",
-    OXC_TSRX_TRACE_FILE: trace,
+    OXC_TSUI_TRACE_FILE: trace,
   };
 
   try {
@@ -376,28 +376,28 @@ test("ordinary Oxfmt stdin and explicit files take the zero-wrapper canonical ro
     await assert.rejects(
       readFile(trace, "utf8"),
       (error) => error?.code === "ENOENT",
-      "ordinary-only formatting must not enter the TSRX process-dispatch layer",
+      "ordinary-only formatting must not enter the TSUI process-dispatch layer",
     );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
 });
 
-test("the canonical Oxfmt router keeps ambiguous and TSRX work in the bridge", async () => {
-  const directory = await temporaryDirectory("oxc-tsrx-format-route-contract-");
+test("the canonical Oxfmt router keeps ambiguous and TSUI work in the bridge", async () => {
+  const directory = await temporaryDirectory("oxc-tsui-format-route-contract-");
   const ordinary = join(directory, "ordinary.tsx");
   const disguisedDirectory = join(directory, "format.tsx");
-  const nestedTsrx = join(disguisedDirectory, "View.tsrx");
+  const nestedTsui = join(disguisedDirectory, "View.tsui");
 
   try {
     await writeFile(ordinary, "export const value={answer:42};\n");
     await mkdir(disguisedDirectory);
-    await writeFile(nestedTsrx, "export function View() @{ <main />; }\n");
+    await writeFile(nestedTsui, "export function View() @{ <main />; }\n");
 
     assert.equal(canRunCanonicalOxfmt(["--check", ordinary], directory), true);
     assert.equal(canRunCanonicalOxfmt(["-csettings.json", ordinary], directory), true);
     assert.equal(canRunCanonicalOxfmt([disguisedDirectory], directory), false);
-    assert.equal(canRunCanonicalOxfmt([nestedTsrx], directory), false);
+    assert.equal(canRunCanonicalOxfmt([nestedTsui], directory), false);
     assert.equal(canRunCanonicalOxfmt([join(directory, "*.tsx")], directory), false);
     assert.equal(canRunCanonicalOxfmt(["--future-option", ordinary], directory), false);
     assert.equal(canRunCanonicalOxfmt([], directory), false);
@@ -406,7 +406,7 @@ test("the canonical Oxfmt router keeps ambiguous and TSRX work in the bridge", a
       true,
     );
     assert.equal(
-      canRunCanonicalOxfmt(["--stdin-filepath=View.tsrx"], directory),
+      canRunCanonicalOxfmt(["--stdin-filepath=View.tsui"], directory),
       false,
     );
     assert.equal(canRunCanonicalOxfmt(["--version"], directory), true);

@@ -4,10 +4,10 @@ import lintBase from "./lint-base.mjs";
 export default defineConfig({
   lint: {
     extends: [lintBase],
-    ignorePatterns: ["src/ignored.tsrx"],
+    ignorePatterns: ["src/ignored.tsui"],
     overrides: [
       {
-        files: ["src/**/*.tsrx"],
+        files: ["src/**/*.tsui"],
         rules: {
           "no-console": "error",
         },
@@ -23,10 +23,10 @@ export default defineConfig({
   fmt: {
     semi: true,
     singleQuote: true,
-    ignorePatterns: ["src/ignored.tsrx"],
+    ignorePatterns: ["src/ignored.tsui"],
     overrides: [
       {
-        files: ["src/**/*.tsrx"],
+        files: ["src/**/*.tsui"],
         options: {
           semi: false,
         },

@@ -115,23 +115,23 @@ impl fmt::Display for ConfigError {
                 directory.display()
             ),
             // The first clause of this message used to claim OXC's public package exposes no plugin
-            // host. That was false, and it is why JavaScript rules were refused on `.tsrx` for so
+            // host. That was false, and it is why JavaScript rules were refused on `.tsui` for so
             // long: the published `oxlint` binary hosts them perfectly well, over legal TSX. What
             // this process cannot do is host them itself, because it is Rust with no Node runtime in
-            // it. The `oxlint` command OXC for TSRX installs closes that gap by linting each `.tsrx`
+            // it. The `oxlint` command OXC for TSUI installs closes that gap by linting each `.tsui`
             // file's TSX projection with the published binary and mapping every diagnostic back to
             // authored bytes, and it strips `jsPlugins` from the config it hands here. So reaching
             // this branch means one of two things: this target was run directly instead of through
             // `oxlint`, or the projection lane was switched off in the config.
             Self::UnsupportedJsPlugins => formatter.write_str(
-                "JavaScript plugins are not hosted by the native TSRX lint target itself: it is a Rust process with no Node runtime. The `oxlint` command OXC for TSRX installs runs them on .tsrx for you, by linting the TSX projection with the published Oxlint binary and mapping every diagnostic back to your authored source. Run `oxlint` instead of this target, or remove the settings.oxcTsrx.jsPluginsOnTsrx false opt-out that turned that lane off",
+                "JavaScript plugins are not hosted by the native TSUI lint target itself: it is a Rust process with no Node runtime. The `oxlint` command OXC for TSUI installs runs them on .tsui for you, by linting the TSX projection with the published Oxlint binary and mapping every diagnostic back to your authored source. Run `oxlint` instead of this target, or remove the settings.oxcTsui.jsPluginsOnTsui false opt-out that turned that lane off",
             ),
             Self::TypeAwareWithoutOptIn => formatter.write_str(
                 "type-aware tsgolint/type-check mode requires the explicit --type-aware or --type-check opt-in; it is never started or silently disabled by config alone",
             ),
             Self::JsPluginsUnavailable { detail } => write!(
                 formatter,
-                "JavaScript plugins are not hosted by the native TSRX lint target itself; the `oxlint` command OXC for TSRX installs runs them over the TSX projection instead: {detail}"
+                "JavaScript plugins are not hosted by the native TSUI lint target itself; the `oxlint` command OXC for TSUI installs runs them over the TSX projection instead: {detail}"
             ),
             Self::Invalid { detail } => {
                 write!(formatter, "invalid Oxlint configuration: {detail}")
@@ -194,7 +194,7 @@ pub(super) fn load_oxlintrc(
         // ConfigStoreBuilder and LintIgnoreMatcher intentionally derive relative extends,
         // overrides, and ignorePatterns from Oxlintrc::path. The materialized JSON remains the
         // file we loaded, while this synthetic path restores the authored Vite config directory.
-        config.path = base.join(".oxc-tsrx-vite-plus.oxlintrc.json");
+        config.path = base.join(".oxc-tsui-vite-plus.oxlintrc.json");
         config.set_config_dir(&base);
     }
     Ok((config, Some(path)))
@@ -293,7 +293,7 @@ fn discover_oxlintrc(cwd: &Path) -> Result<Option<PathBuf>, ConfigError> {
 
 /// One Oxlint configuration re-emitted with every `jsPlugins` declaration removed.
 ///
-/// The `oxlint` command runs a project's JavaScript plugins over each `.tsrx` file's
+/// The `oxlint` command runs a project's JavaScript plugins over each `.tsui` file's
 /// TSX projection and hands this stripped configuration to the native lint target, so
 /// `reject_unavailable_lint_capabilities` is never reached and the plugins are hosted
 /// exactly once. Any other caller that hosts the plugins itself — the language server
@@ -370,15 +370,15 @@ pub fn lint_config_without_js_plugins(
     Ok(Some(JsPluginFreeLintConfig { source_path: path, base, json }))
 }
 
-/// Whether one parsed configuration sets `settings.oxcTsrx.jsPluginsOnTsrx` to `false`.
+/// Whether one parsed configuration sets `settings.oxcTsui.jsPluginsOnTsui` to `false`.
 ///
 /// `settings` is the only place a key Oxlint does not know can live: canonical Oxlint
 /// rejects an unknown top-level key outright and ignores unknown `settings` subkeys.
 fn opted_out_of_js_plugin_projection(value: &serde_json::Value) -> bool {
     value
         .get("settings")
-        .and_then(|settings| settings.get("oxcTsrx"))
-        .and_then(|section| section.get("jsPluginsOnTsrx"))
+        .and_then(|settings| settings.get("oxcTsui"))
+        .and_then(|section| section.get("jsPluginsOnTsui"))
         .and_then(serde_json::Value::as_bool)
         == Some(false)
 }
@@ -515,7 +515,7 @@ pub(super) fn reject_unavailable_lint_capabilities(
 /// Classifies an OXC config-build failure by variant, keeping its rendered wording verbatim.
 ///
 /// The four plugin variants become [`ConfigError::JsPluginsUnavailable`], because this Rust
-/// process has no Node runtime to execute a JavaScript rule in; the `oxlint` command OXC for TSRX
+/// process has no Node runtime to execute a JavaScript rule in; the `oxlint` command OXC for TSUI
 /// installs hosts them over the TSX projection. The other five are ordinary configuration
 /// defects and become [`ConfigError::Invalid`]. Matching the variant rather than searching the
 /// rendered text matters: `UnsupportedNamedConfig` and `InvalidConfigFile` echo an authored
@@ -595,7 +595,7 @@ mod tests {
     #[test]
     fn overrides_declare_js_plugins_too_and_the_opt_out_is_read_where_oxlint_allows_it() {
         let mut value: serde_json::Value = serde_json::from_str(
-            r#"{"overrides":[{"files":["**/*.tsrx"],"jsPlugins":["./p.mjs"],"rules":{"a":"warn"}}]}"#,
+            r#"{"overrides":[{"files":["**/*.tsui"],"jsPlugins":["./p.mjs"],"rules":{"a":"warn"}}]}"#,
         )
         .unwrap();
         assert!(remove_js_plugins(&mut value));
@@ -603,10 +603,10 @@ mod tests {
         assert_eq!(value["overrides"][0]["rules"]["a"], "warn");
 
         let opted_out: serde_json::Value =
-            serde_json::from_str(r#"{"settings":{"oxcTsrx":{"jsPluginsOnTsrx":false}}}"#).unwrap();
+            serde_json::from_str(r#"{"settings":{"oxcTsui":{"jsPluginsOnTsui":false}}}"#).unwrap();
         assert!(opted_out_of_js_plugin_projection(&opted_out));
         let opted_in: serde_json::Value =
-            serde_json::from_str(r#"{"settings":{"oxcTsrx":{"jsPluginsOnTsrx":true}}}"#).unwrap();
+            serde_json::from_str(r#"{"settings":{"oxcTsui":{"jsPluginsOnTsui":true}}}"#).unwrap();
         assert!(!opted_out_of_js_plugin_projection(&opted_in));
         assert!(!opted_out_of_js_plugin_projection(&serde_json::json!({ "settings": {} })));
     }

@@ -7,8 +7,8 @@ packages:
   - tests
 
 # npm workspaces always symlink a local package over a registry one. pnpm 10
-# flipped that default to false, which would make `@tsrx/oxc` in
-# packages/vscode and packages/tsrx-core-compat resolve from the registry
+# flipped that default to false, which would make `@markless/oxc` in
+# packages/vscode and packages/tsui-core-compat resolve from the registry
 # instead of from packages/toolchain. Keeping it true preserves npm's behaviour
 # without putting `workspace:` specifiers in manifests that `npm pack` and
 # `npm publish` still read verbatim.
@@ -25,11 +25,11 @@ linkWorkspacePackages: true
 # published manifest, which keeps `packages/toolchain/package.json` exactly as a
 # consumer receives it.
 #
-# Both the new `@tsrx/oxc-*` names and the pre-migration `@oxc-tsrx/native-*`
+# Both the new `@markless/oxc-*` names and the pre-migration `@oxc-tsrx/native-*`
 # ones are listed while the two coexist: the old names are still referenced by
 # published packages and by test fixtures pinned to a released version.
 ignoredOptionalDependencies:
-  - '@tsrx/oxc-*'
+  - '@markless/oxc-*'
   - '@oxc-tsrx/native-*'
 
 # The one hoist this repository needs, and only this one.
@@ -66,7 +66,7 @@ ignoredBuiltDependencies:
 # Windows only, harmless elsewhere. pnpm's virtual store nests a directory per
 # package as `node_modules/.pnpm/<name>@<version>_<peer hashes>/node_modules/...`,
 # and that name is allowed to grow to 120 characters by default. On a Windows
-# runner the repository already sits at `D:\a\oxc-tsrx\oxc-tsrx`, so long
+# runner the repository already sits at `D:\a\oxc-tsui\oxc-tsui`, so long
 # scoped names with peer suffixes push the full path past the 260 character
 # MAX_PATH limit and linking dies without printing which file it was writing.
 # Shortening the directory name keeps every path well inside the limit.

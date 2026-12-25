@@ -11,9 +11,9 @@ use super::TsgolintError;
 /// can share its tsgolint.
 pub const SUPPORTED_TSGOLINT_VERSION: &str = "7.0.2002";
 
-/// Set by the `@tsrx/oxc` launcher to the tsgolint the package itself depends on, so the version
+/// Set by the `@markless/oxc` launcher to the tsgolint the package itself depends on, so the version
 /// it was released with is preferred over whatever a project's `node_modules/.bin` holds.
-const BUNDLED_TSGOLINT_ENV: &str = "OXC_TSRX_BUNDLED_TSGOLINT";
+const BUNDLED_TSGOLINT_ENV: &str = "OXC_TSUI_BUNDLED_TSGOLINT";
 
 /// Whether `version` is a 7.0 tsgolint at or after [`SUPPORTED_TSGOLINT_VERSION`].
 pub(crate) fn is_supported_tsgolint_version(version: &str) -> bool {
@@ -133,7 +133,7 @@ pub(crate) fn verify_tsgolint_version(executable: &Path) -> Result<(), TsgolintE
         }
         return Err(TsgolintError::UnsupportedVersion { version: version.to_string() });
     }
-    if std::env::var("OXC_TSRX_TSGOLINT_VERSION")
+    if std::env::var("OXC_TSUI_TSGOLINT_VERSION")
         .is_ok_and(|version| is_supported_tsgolint_version(&version))
     {
         return Ok(());

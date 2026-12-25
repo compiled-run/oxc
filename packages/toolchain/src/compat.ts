@@ -20,15 +20,15 @@ const COMPATIBILITY_SCHEMA = 1;
 
 /**
  * The provider id, which is also this package's command name. It is written
- * into every facade's `oxcTsrxCompatibility.provider`, compared against on the
+ * into every facade's `oxcTsuiCompatibility.provider`, compared against on the
  * way back out, and named in the prose a user is told to type. It is *not* the
  * npm package name and never was: renaming the package left the id alone so
  * that facades a previous release wrote are still recognised as ours.
  */
-const PROVIDER = "oxc-tsrx";
+const PROVIDER = "oxc-tsui";
 
 /** The published npm package name, which is what resolution and install paths speak. */
-const PACKAGE_NAME = "@tsrx/oxc";
+const PACKAGE_NAME = "@markless/oxc";
 
 /** `PACKAGE_NAME` as path segments: a scoped name is two directories under `node_modules`. */
 const PACKAGE_DIRECTORY = Object.freeze(PACKAGE_NAME.split("/"));
@@ -42,19 +42,19 @@ const SLOTS = Object.freeze([
   Object.freeze({
     name: "oxc-parser",
     capability: "parser",
-    exportPath: "@tsrx/oxc/parser",
+    exportPath: "@markless/oxc/parser",
     binary: null,
   }),
   Object.freeze({
     name: "oxlint",
     capability: "lint",
-    exportPath: "@tsrx/oxc/lint",
+    exportPath: "@markless/oxc/lint",
     binary: "oxlint",
   }),
   Object.freeze({
     name: "oxfmt",
     capability: "format",
-    exportPath: "@tsrx/oxc/format",
+    exportPath: "@markless/oxc/format",
     binary: "oxfmt",
   }),
 ]);
@@ -64,7 +64,7 @@ const SLOTS = Object.freeze([
  * `.vscode/settings.json`, and it exists because `setup` fixing *package*
  * resolution does not fix the editor. The official OXC extension finds its
  * linter through `node_modules/.bin/oxlint`, and in a Vite+ project that shim
- * belongs to Vite+, which knows nothing about `.tsrx`. The result is an editor
+ * belongs to Vite+, which knows nothing about `.tsui`. The result is an editor
  * with no diagnostics and nothing anywhere saying why.
  *
  * This is the one place `setup` writes outside `node_modules`, so every report
@@ -79,7 +79,7 @@ const EDITOR_SLOT = Object.freeze({
 });
 
 /** Where `setup` records what it did to the user's settings file. */
-const EDITOR_RECEIPT = [".oxc-tsrx-compat", "editor-slot.json"];
+const EDITOR_RECEIPT = [".oxc-tsui-compat", "editor-slot.json"];
 
 /**
  * The folder-scoping gap, which is the reason writing the key is not the same
@@ -200,12 +200,12 @@ async function candidateWorkspaceRoots(root) {
 }
 
 /**
- * TSRX editor support that this package deliberately does not own. `.tsrx` as a
- * *language* belongs to the TSRX toolchain, so `setup` detects and reports these
+ * TSUI editor support that this package deliberately does not own. `.tsui` as a
+ * *language* belongs to the TSUI toolchain, so `setup` detects and reports these
  * and changes none of them.
  */
-const TSRX_TYPESCRIPT_PLUGIN = "@tsrx/typescript-plugin";
-const TSRX_FRAMEWORK_BINDINGS = Object.freeze([
+const TSUI_TYPESCRIPT_PLUGIN = "@tsrx/typescript-plugin";
+const TSUI_FRAMEWORK_BINDINGS = Object.freeze([
   "@tsrx/react",
   "@tsrx/vue",
   "@tsrx/solid",
@@ -526,11 +526,11 @@ export async function findProjectRoot(start = process.cwd()) {
     const parent = dirname(directory);
     if (parent === directory) {
       // The same condition provider-resolve.js reports, in its wording, so
-      // `oxc-tsrx status` and `oxc-tsrx providers` no longer describe one
+      // `oxc-tsui status` and `oxc-tsui providers` no longer describe one
       // failure two ways, plus the next step neither of them offered. `--project`
       // is already a documented flag on every subcommand that reaches here.
       throw new Error(
-        `no package.json was found at or above ${resolve(start)}; run oxc-tsrx from your project root, or pass --project <directory>`,
+        `no package.json was found at or above ${resolve(start)}; run oxc-tsui from your project root, or pass --project <directory>`,
       );
     }
     directory = parent;
@@ -568,7 +568,7 @@ function directlySelected(manifest, packageName) {
 }
 
 function compatibilityMetadata(manifest) {
-  const metadata = manifest?.oxcTsrxCompatibility;
+  const metadata = manifest?.oxcTsuiCompatibility;
   if (
     metadata?.schemaVersion === COMPATIBILITY_SCHEMA &&
     metadata?.provider === PROVIDER &&
@@ -627,7 +627,7 @@ function facadeManifest(slot, providerVersion, replacedPackage) {
       },
       "./package.json": "./package.json",
     },
-    oxcTsrxCompatibility: {
+    oxcTsuiCompatibility: {
       schemaVersion: COMPATIBILITY_SCHEMA,
       provider: PROVIDER,
       providerVersion,
@@ -650,15 +650,15 @@ import { pathToFileURL } from "node:url";
 
 try {
   const require = createRequire(import.meta.url);
-  const manifestPath = require.resolve("@tsrx/oxc/package.json");
+  const manifestPath = require.resolve("@markless/oxc/package.json");
   const manifest = require(manifestPath);
   const declared = typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.[${JSON.stringify(binary)}];
   if (typeof declared !== "string" || declared.length === 0) {
-    throw new Error("@tsrx/oxc does not declare the ${binary} binary");
+    throw new Error("@markless/oxc does not declare the ${binary} binary");
   }
   await import(pathToFileURL(resolve(dirname(manifestPath), declared)).href);
 } catch (error) {
-  console.error("${binary} (oxc-tsrx compatibility): " + (error instanceof Error ? error.message : String(error)));
+  console.error("${binary} (oxc-tsui compatibility): " + (error instanceof Error ? error.message : String(error)));
   process.exitCode = 2;
 }
 `;
@@ -667,7 +667,7 @@ try {
 function backupPath(modules, slot) {
   return join(
     modules,
-    ".oxc-tsrx-compat",
+    ".oxc-tsui-compat",
     "originals",
     slot.name.replaceAll("/", "__"),
   );
@@ -743,8 +743,8 @@ async function writeFacade(directory, slot, providerVersion, replacedPackage) {
 async function replaceOwnedFacade(status, providerVersion, modules) {
   const { destination, slot } = status;
   const parent = dirname(destination);
-  const temporary = join(parent, `.oxc-tsrx-${slot.name}-new-${process.pid}`);
-  const previous = join(parent, `.oxc-tsrx-${slot.name}-old-${process.pid}`);
+  const temporary = join(parent, `.oxc-tsui-${slot.name}-new-${process.pid}`);
+  const previous = join(parent, `.oxc-tsui-${slot.name}-old-${process.pid}`);
   await rm(temporary, { recursive: true, force: true });
   await rm(previous, { recursive: true, force: true });
   await writeFacade(temporary, slot, providerVersion, status.replacedPackage);
@@ -789,16 +789,16 @@ async function replaceOwnedFacade(status, providerVersion, modules) {
  * For all of those the file that stats *is* the launcher, so nothing above it
  * belongs to this package and its target is only readable inline. Measured on a
  * real pnpm install: the shim is a script whose `exec` line names
- * `@tsrx/oxc/bin/oxlint`.
+ * `@markless/oxc/bin/oxlint`.
  *
- * Both spellings are accepted. The package moved from `oxc-tsrx` to
- * `@tsrx/oxc`, and an upgrade in place leaves the old launcher sitting in
+ * Both spellings are accepted. The package moved from `oxc-tsui` to
+ * `@markless/oxc`, and an upgrade in place leaves the old launcher sitting in
  * `.bin` until the next full install rewrites it. That launcher still runs this
  * package, so reading it as foreign would make every report cry wolf at a tree
  * that is correctly wired - which is the exact failure this text match exists
  * to prevent.
  */
-const PROVIDER_LAUNCHER_TEXT = /(?:@tsrx[\\/]oxc|oxc-tsrx)[\\/]bin[\\/]oxlint/u;
+const PROVIDER_LAUNCHER_TEXT = /(?:@tsui[\\/]oxc|oxc-tsui)[\\/]bin[\\/]oxlint/u;
 
 /** Nothing a package manager writes into `.bin` is anywhere near this big. */
 const LAUNCHER_TEXT_LIMIT = 64 * 1024;
@@ -886,7 +886,7 @@ async function inspectLinterShim(modules, providerRoot) {
  * The value to write, always relative to the folder the settings file sits in,
  * because that is the folder the editor has to have open for the file to be read
  * at all. With no `--workspace-root` that folder is the project root and this is
- * the installed copy at `node_modules/@tsrx/oxc/bin/oxlint`.
+ * the installed copy at `node_modules/@markless/oxc/bin/oxlint`.
  */
 async function editorSettingValue(settingsRoot, projectRoot, providerRoot) {
   const linked = join(projectRoot, "node_modules", ...PACKAGE_DIRECTORY, "bin", "oxlint");
@@ -984,7 +984,7 @@ async function editorSettingsRoot(projectRoot, receipt, workspaceRoot) {
  * does it really point at, and, for a `package.json`, what does it say.
  *
  * `realPath` is what makes the answer honest through a text shim: the file that
- * will really execute is the one whose package decides whether `.tsrx` is
+ * will really execute is the one whose package decides whether `.tsui` is
  * understood. Both replays below share this seam so `status` and the oracle can
  * never be answering from two different views of the same tree.
  */
@@ -1170,7 +1170,7 @@ async function judgeEditorReach({
           reason: resolution.reason,
           loader: resolution.loader,
           spawnable,
-          tsrxAware: resolution.tsrxAware,
+          tsuiAware: resolution.tsuiAware,
         }
       : null,
     notes,
@@ -1229,7 +1229,7 @@ async function judgeAutoDetection({
     });
     const reaches =
       resolution.reason === "resolved" &&
-      (resolution.tsrxAware ||
+      (resolution.tsuiAware ||
         (await leadsIntoProvider(
           resolution.realPath ?? resolution.path,
           providerReal,
@@ -1241,7 +1241,7 @@ async function judgeAutoDetection({
       path: resolution.path,
       reason: resolution.reason,
       source: resolution.source,
-      tsrxAware: resolution.tsrxAware,
+      tsuiAware: resolution.tsuiAware,
       reaches,
     });
   }
@@ -1257,7 +1257,7 @@ async function judgeAutoDetection({
       )
       .join("; ");
     notes.push(
-      `${shim.path} does resolve into this package, but that only decides what a window opened at ${projectRoot} finds. VS Code reads .vscode/settings.json only from the folder you open as the workspace root, and the extension searches each opened folder's own node_modules/.bin first, so a folder above this one finds a different linter: ${listed}. That binary does not understand .tsrx, so opening it gives no .tsrx diagnostics and nothing anywhere says why.`,
+      `${shim.path} does resolve into this package, but that only decides what a window opened at ${projectRoot} finds. VS Code reads .vscode/settings.json only from the folder you open as the workspace root, and the extension searches each opened folder's own node_modules/.bin first, so a folder above this one finds a different linter: ${listed}. That binary does not understand .tsui, so opening it gives no .tsui diagnostics and nothing anywhere says why.`,
     );
     notes.push(editorRemediesNote(projectRoot));
   }
@@ -1541,11 +1541,11 @@ async function nearestTsconfig(projectRoot) {
   }
 }
 
-function declaresTsrxPlugin(tsconfig) {
+function declaresTsuiPlugin(tsconfig) {
   const plugins = tsconfig?.compilerOptions?.plugins;
   return (
     Array.isArray(plugins) &&
-    plugins.some((plugin) => plugin?.name === TSRX_TYPESCRIPT_PLUGIN)
+    plugins.some((plugin) => plugin?.name === TSUI_TYPESCRIPT_PLUGIN)
   );
 }
 
@@ -1583,7 +1583,7 @@ async function referencedSourceProject(tsconfigPath, tsconfig) {
     // The one that includes source, not the one describing build tooling.
     const include = parsed?.include;
     if (Array.isArray(include) && include.some((entry) => typeof entry === "string" && entry.includes("src"))) {
-      return { path: candidate, declaresPlugin: declaresTsrxPlugin(parsed) };
+      return { path: candidate, declaresPlugin: declaresTsuiPlugin(parsed) };
     }
   }
   return null;
@@ -1594,7 +1594,7 @@ async function referencedSourceProject(tsconfigPath, tsconfig) {
 // file, it only reports the gap. The entry is written to match what the
 // documentation prints, so a reader who ran the flag and a reader who typed it
 // by hand end up with the same line.
-const TSCONFIG_PLUGIN_LITERAL = `[{ "name": ${JSON.stringify(TSRX_TYPESCRIPT_PLUGIN)} }]`;
+const TSCONFIG_PLUGIN_LITERAL = `[{ "name": ${JSON.stringify(TSUI_TYPESCRIPT_PLUGIN)} }]`;
 
 async function writeTsconfigPlugin(tsconfigPath) {
   const text = await readFile(tsconfigPath, "utf8").catch(() => null);
@@ -1615,10 +1615,10 @@ async function writeTsconfigPlugin(tsconfigPath) {
     // and says what to add instead, the same way a taken package slot does.
     const already = text
       .slice(existing.valueStart, existing.valueEnd)
-      .includes(TSRX_TYPESCRIPT_PLUGIN);
+      .includes(TSUI_TYPESCRIPT_PLUGIN);
     if (already) return "present";
     throw new Error(
-      `refusing to edit ${tsconfigPath}: "compilerOptions.plugins" already exists, so add { "name": ${JSON.stringify(TSRX_TYPESCRIPT_PLUGIN)} } to it yourself`,
+      `refusing to edit ${tsconfigPath}: "compilerOptions.plugins" already exists, so add { "name": ${JSON.stringify(TSUI_TYPESCRIPT_PLUGIN)} } to it yourself`,
     );
   }
   await writeFile(
@@ -1637,7 +1637,7 @@ function typescriptSupported(version) {
 }
 
 /**
- * Read-only. `.tsrx` as a language belongs to the TSRX toolchain, and `setup`
+ * Read-only. `.tsui` as a language belongs to the TSUI toolchain, and `setup`
  * must not silently configure another project's tooling. It still has to say
  * what is missing, because a green bridge plus a dead editor otherwise gives a
  * user no way to tell which half is broken.
@@ -1647,10 +1647,10 @@ async function inspectLanguageSupport(projectRoot, modules) {
   const pluginManifest = await resolveDependencyManifest(
     fromProject,
     modules,
-    TSRX_TYPESCRIPT_PLUGIN,
+    TSUI_TYPESCRIPT_PLUGIN,
   );
   const bindings = await Promise.all(
-    TSRX_FRAMEWORK_BINDINGS.map(async (name) => ({
+    TSUI_FRAMEWORK_BINDINGS.map(async (name) => ({
       name,
       manifest: await resolveDependencyManifest(fromProject, modules, name),
     })),
@@ -1665,12 +1665,12 @@ async function inspectLanguageSupport(projectRoot, modules) {
 
   const report: any = {
     typescriptPlugin: {
-      package: TSRX_TYPESCRIPT_PLUGIN,
+      package: TSUI_TYPESCRIPT_PLUGIN,
       present: pluginManifest !== null,
       version: pluginManifest?.version ?? null,
     },
     frameworkBinding: {
-      candidates: [...TSRX_FRAMEWORK_BINDINGS],
+      candidates: [...TSUI_FRAMEWORK_BINDINGS],
       present: binding !== null,
       name: binding?.name ?? null,
       version: binding?.manifest?.version ?? null,
@@ -1678,7 +1678,7 @@ async function inspectLanguageSupport(projectRoot, modules) {
     tsconfig: {
       path: tsconfigPath,
       readable: tsconfig !== null,
-      declaresPlugin: tsconfig !== null && declaresTsrxPlugin(tsconfig),
+      declaresPlugin: tsconfig !== null && declaresTsuiPlugin(tsconfig),
       solutionStyle: tsconfig !== null && isSolutionStyle(tsconfig),
       delegate: null,
     },
@@ -1693,46 +1693,46 @@ async function inspectLanguageSupport(projectRoot, modules) {
 
   if (!report.typescriptPlugin.present) {
     report.notes.push(
-      `install ${TSRX_TYPESCRIPT_PLUGIN} yourself: it is what gives an editor TSRX language support, and oxc-tsrx never installs it`,
+      `install ${TSUI_TYPESCRIPT_PLUGIN} yourself: it is what gives an editor TSUI language support, and oxc-tsui never installs it`,
     );
   }
   if (!report.frameworkBinding.present) {
     report.notes.push(
-      `install a TSRX framework binding yourself (one of ${TSRX_FRAMEWORK_BINDINGS.join(", ")}); oxc-tsrx does not choose one for you`,
+      `install a TSUI framework binding yourself (one of ${TSUI_FRAMEWORK_BINDINGS.join(", ")}); oxc-tsui does not choose one for you`,
     );
   }
   if (!report.tsconfig.path) {
     report.notes.push(
-      `no tsconfig.json was found at or above ${projectRoot}; add one declaring "plugins": [{ "name": "${TSRX_TYPESCRIPT_PLUGIN}" }]`,
+      `no tsconfig.json was found at or above ${projectRoot}; add one declaring "plugins": [{ "name": "${TSUI_TYPESCRIPT_PLUGIN}" }]`,
     );
   } else if (!report.tsconfig.readable) {
     report.notes.push(
-      `${report.tsconfig.path} could not be read as JSON, so its "plugins" list was not checked; oxc-tsrx never edits it`,
+      `${report.tsconfig.path} could not be read as JSON, so its "plugins" list was not checked; oxc-tsui never edits it`,
     );
   } else if (report.tsconfig.solutionStyle) {
     const delegate = await referencedSourceProject(report.tsconfig.path, tsconfig);
     report.tsconfig.delegate = delegate?.path ?? null;
     if (delegate === null) {
       report.notes.push(
-        `${report.tsconfig.path} is solution-style ("files": [], "references": [...]), so a plugin declared there is inert. Add "plugins": [{ "name": "${TSRX_TYPESCRIPT_PLUGIN}" }] to whichever referenced project includes your source; setup --write-tsconfig cannot pick one for you here`,
+        `${report.tsconfig.path} is solution-style ("files": [], "references": [...]), so a plugin declared there is inert. Add "plugins": [{ "name": "${TSUI_TYPESCRIPT_PLUGIN}" }] to whichever referenced project includes your source; setup --write-tsconfig cannot pick one for you here`,
       );
     } else if (!delegate.declaresPlugin) {
       report.notes.push(
-        `add "plugins": [{ "name": "${TSRX_TYPESCRIPT_PLUGIN}" }] under compilerOptions in ${delegate.path}, or rerun setup with --write-tsconfig to have it added for you. Not ${report.tsconfig.path}: that one is solution-style ("files": [], "references": [...]) and a plugin declared there is inert`,
+        `add "plugins": [{ "name": "${TSUI_TYPESCRIPT_PLUGIN}" }] under compilerOptions in ${delegate.path}, or rerun setup with --write-tsconfig to have it added for you. Not ${report.tsconfig.path}: that one is solution-style ("files": [], "references": [...]) and a plugin declared there is inert`,
       );
     }
   } else if (!report.tsconfig.declaresPlugin) {
     report.notes.push(
-      `add "plugins": [{ "name": "${TSRX_TYPESCRIPT_PLUGIN}" }] under compilerOptions in ${report.tsconfig.path}, or rerun setup with --write-tsconfig to have it added for you`,
+      `add "plugins": [{ "name": "${TSUI_TYPESCRIPT_PLUGIN}" }] under compilerOptions in ${report.tsconfig.path}, or rerun setup with --write-tsconfig to have it added for you`,
     );
   }
   if (!report.typescript.present) {
     report.notes.push(
-      `typescript is not resolvable from ${projectRoot}; ${TSRX_TYPESCRIPT_PLUGIN} needs typescript ${TYPESCRIPT_REQUIREMENT}`,
+      `typescript is not resolvable from ${projectRoot}; ${TSUI_TYPESCRIPT_PLUGIN} needs typescript ${TYPESCRIPT_REQUIREMENT}`,
     );
   } else if (!supported) {
     report.notes.push(
-      `typescript ${typescriptVersion} is outside ${TSRX_TYPESCRIPT_PLUGIN}'s declared peer range (${TYPESCRIPT_REQUIREMENT}). It may still work; if the editor misbehaves, pinning typescript into that range is the first thing to try. oxc-tsrx never changes your typescript version`,
+      `typescript ${typescriptVersion} is outside ${TSUI_TYPESCRIPT_PLUGIN}'s declared peer range (${TYPESCRIPT_REQUIREMENT}). It may still work; if the editor misbehaves, pinning typescript into that range is the first thing to try. oxc-tsui never changes your typescript version`,
     );
   }
   report.ok = report.notes.length === 0;
@@ -1773,7 +1773,7 @@ export async function setupCompatibility(options: any = {}) {
   // exactly as it is: that package owns the name, and the bridge is not for
   // overriding a choice the project made. Everything else `setup` can still do
   // for that project, above all the editor key, it goes on to do, and the report
-  // says what the collision means (tsrx-org/oxc#69). The other collision kinds
+  // says what the collision means (old report 69). The other collision kinds
   // are trees this bridge no longer owns and are refused as before.
   const refused = status.slots.filter(
     (slot) => slot.state === "collision" && slot.collision !== "direct-dependency",
@@ -1916,7 +1916,7 @@ export async function removeCompatibility(options: any = {}) {
             `cannot remove ${slot.name}: preserved ${slot.replacedPackage.name}@${slot.replacedPackage.version} is missing at ${backup}`,
           );
         }
-        const temporary = `${slot.path}.oxc-tsrx-remove-${process.pid}`;
+        const temporary = `${slot.path}.oxc-tsui-remove-${process.pid}`;
         await rm(temporary, { recursive: true, force: true });
         await rename(slot.path, temporary);
         try {
@@ -1964,21 +1964,21 @@ export async function removeCompatibility(options: any = {}) {
  * What a package-slot collision means for the reader, by kind. Only the direct
  * dependency gets prose in the report, because it is the one a reader can act on
  * two different ways and the one that used to be a silent failure: the command
- * names stay with their package, so the drop-in `oxlint`/`oxfmt` skip `.tsrx`
+ * names stay with their package, so the drop-in `oxlint`/`oxfmt` skip `.tsui`
  * with nothing on the command line saying so under pnpm.
  */
 const SLOT_COLLISION_EXPLANATION = Object.freeze({
   "direct-dependency": (slot) => {
     const version = slot.occupant?.version ? ` ${slot.occupant.version}` : "";
     if (!slot.binary) {
-      return `${slot.name}${version} is declared in your package.json, so that slot is yours and was left alone. Import @tsrx/oxc/parser for .tsrx.`;
+      return `${slot.name}${version} is declared in your package.json, so that slot is yours and was left alone. Import @markless/oxc/parser for .tsui.`;
     }
-    const leaf = slot.name === "oxlint" ? "oxc-tsrx-lint" : "oxc-tsrx-fmt";
+    const leaf = slot.name === "oxlint" ? "oxc-tsui-lint" : "oxc-tsui-fmt";
     const editor =
       slot.name === "oxlint"
-        ? ` The editor is wired separately: with "${EDITOR_SLOT.key}" written, the official OXC extension serves .tsrx through this package and keeps ordinary files on your own oxlint.`
-        : " The editor is unaffected: .tsrx formatting rides on the oxlint --lsp connection.";
-    return `${slot.name}${version} is declared in your package.json, so the ${slot.binary} command belongs to it: on the command line it runs exactly as it did before ${PROVIDER} was installed, and it does not read .tsrx files. Run ${leaf} for .tsrx, or remove the direct ${slot.name} dependency and let this package serve both, at the ${slot.name} version this package bundles rather than the one you pinned.${editor}`;
+        ? ` The editor is wired separately: with "${EDITOR_SLOT.key}" written, the official OXC extension serves .tsui through this package and keeps ordinary files on your own oxlint.`
+        : " The editor is unaffected: .tsui formatting rides on the oxlint --lsp connection.";
+    return `${slot.name}${version} is declared in your package.json, so the ${slot.binary} command belongs to it: on the command line it runs exactly as it did before ${PROVIDER} was installed, and it does not read .tsui files. Run ${leaf} for .tsui, or remove the direct ${slot.name} dependency and let this package serve both, at the ${slot.name} version this package bundles rather than the one you pinned.${editor}`;
   },
 });
 
@@ -1988,7 +1988,7 @@ const EDITOR_SLOT_EXPLANATION = Object.freeze({
   stale: (slot, projectRoot) =>
     `${toPosix(relative(projectRoot, slot.path))} carries a "${slot.key}" this package wrote that no longer resolves here; setup refreshes it to "${slot.value}".`,
   missing: (slot, projectRoot) =>
-    `${slot.linterShim.path} does not resolve into this package, so the official OXC extension would find no .tsrx support and say nothing about it. setup writes "${slot.key}": "${slot.value}" into ${toPosix(relative(projectRoot, slot.path))}, which is your tree, not node_modules.`,
+    `${slot.linterShim.path} does not resolve into this package, so the official OXC extension would find no .tsui support and say nothing about it. setup writes "${slot.key}": "${slot.value}" into ${toPosix(relative(projectRoot, slot.path))}, which is your tree, not node_modules.`,
   unnecessary: (slot) =>
     `${slot.linterShim.path} already resolves into this package, so the editor needs no setting and none was written.`,
   collision: (slot, projectRoot) =>
@@ -2164,7 +2164,7 @@ export function formatCompatibilityReport(result) {
     lines.push("");
     lines.push(
       ...wrapReportText(
-        "TSRX language support in the editor belongs to the TSRX toolchain, not to this package. Nothing below was installed, changed, or configured:",
+        "TSUI language support in the editor belongs to the TSUI toolchain, not to this package. Nothing below was installed, changed, or configured:",
         "",
         "",
         width,

@@ -25,7 +25,7 @@ import { temporaryDirectory } from "./temporary-directory.mjs";
  *   - a platform package that is internally consistent about having no parser
  *     addon, which is what 0.1.0 actually published. Eight packages declared no
  *     addon, listed none in `files`, contained none, and every
- *     `@tsrx/oxc/parser` import failed on every platform. A gate that only reads
+ *     `@markless/oxc/parser` import failed on every platform. A gate that only reads
  *     the `files` array cannot see that one, so the gate also holds platform
  *     packages to what they must contain.
  */
@@ -41,7 +41,7 @@ function linuxLibc() {
 
 const target = nativeTargetForHost(process.platform, process.arch, linuxLibc());
 const packageName = nativePackageName(target);
-const binaryName = target.os === "win32" ? "oxc-tsrx.exe" : "oxc-tsrx";
+const binaryName = target.os === "win32" ? "oxc-tsui.exe" : "oxc-tsui";
 
 function run(args, options = {}) {
   return new Promise((resolveRun, rejectRun) => {
@@ -71,7 +71,7 @@ function sha256(contents) {
  * is packed, which is where each deliberate break is introduced.
  */
 async function packFixture(name, mutate = () => {}) {
-  const directory = await temporaryDirectory(`oxc-tsrx-gate-fixture-${name}-`);
+  const directory = await temporaryDirectory(`oxc-tsui-gate-fixture-${name}-`);
   const stage = join(directory, "package");
   const artifacts = join(directory, "artifacts");
   await mkdir(join(stage, "bin"), { recursive: true });
@@ -107,7 +107,7 @@ async function packFixture(name, mutate = () => {}) {
     cpu: [target.cpu],
     ...(target.libc ? { libc: [target.libc] } : {}),
     publishConfig: { access: "public", provenance: true },
-    oxcTsrx: {
+    oxcTsui: {
       schemaVersion: 2,
       nativeProtocolVersion: 2,
       target: target.target,
@@ -162,7 +162,7 @@ test("the gate accepts a well-formed platform package and says what it checked",
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, new RegExp(`package\\s+${packageName.replace("/", "\\/")}@${FIXTURE_VERSION}`, "u"));
   assert.match(result.stdout, /files\s+4\/4 declared entries present/u);
-  assert.match(result.stdout, /binary\s+bin\/oxc-tsrx(\.exe)?\s.*matches checksums\.json/u);
+  assert.match(result.stdout, /binary\s+bin\/oxc-tsui(\.exe)?\s.*matches checksums\.json/u);
   assert.match(result.stdout, /addon\s+parser\.node\s.*matches checksums\.json and the manifest record/u);
   // The rehearsal is part of the gate, not a separate ritual, so a healthy
   // artifact has to survive `npm publish --dry-run` too.
@@ -199,8 +199,8 @@ test("the gate rejects the package 0.1.0 actually published, which promised no a
     // tarball all agreed that there was no addon. Nothing was inconsistent.
     // Everything was wrong.
     manifest.files = manifest.files.filter((file) => file !== "parser.node");
-    manifest.oxcTsrx.schemaVersion = 1;
-    delete manifest.oxcTsrx.addons;
+    manifest.oxcTsui.schemaVersion = 1;
+    delete manifest.oxcTsui.addons;
     delete checksums.addons;
     checksums.schemaVersion = 1;
     files["parser.node"] = null;
@@ -211,8 +211,8 @@ test("the gate rejects the package 0.1.0 actually published, which promised no a
     result.stdout,
     /the files array does not list "parser\.node", so npm would leave it out of the tarball/u,
   );
-  assert.match(result.stdout, /declares no parser addon; every @tsrx\/oxc\/parser import on/u);
-  assert.match(result.stdout, /oxcTsrx\.schemaVersion is 1, expected 2/u);
+  assert.match(result.stdout, /declares no parser addon; every @tsui\/oxc\/parser import on/u);
+  assert.match(result.stdout, /oxcTsui\.schemaVersion is 1, expected 2/u);
   assert.match(result.stdout, /gate: FAIL/u);
 });
 
@@ -260,7 +260,7 @@ test("the gate rejects an artifact set that is missing a platform package", asyn
     "--require-full-matrix",
   ]);
   assert.equal(result.status, 1, result.stdout);
-  assert.match(result.stdout, /the artifact set is missing @tsrx\/oxc@3\.2\.1/u);
-  const others = [...new Set([...result.stdout.matchAll(/missing (@tsrx\/oxc-[\w-]+)@/gu)].map((match) => match[1]))];
+  assert.match(result.stdout, /the artifact set is missing @tsui\/oxc@3\.2\.1/u);
+  const others = [...new Set([...result.stdout.matchAll(/missing (@tsui\/oxc-[\w-]+)@/gu)].map((match) => match[1]))];
   assert.equal(others.length, 7, `expected the seven other platform packages to be named, got ${others.join(", ")}`);
 });

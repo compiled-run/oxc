@@ -180,7 +180,7 @@ impl LintEngine {
         })
     }
 
-    /// Name the tsconfig whose project every type-aware `.tsrx` projection joins, as `--tsconfig`
+    /// Name the tsconfig whose project every type-aware `.tsui` projection joins, as `--tsconfig`
     /// does. Without one, each projection joins the project that owns its authored file.
     #[must_use]
     pub fn with_tsconfig(mut self, tsconfig: Option<PathBuf>) -> Self {

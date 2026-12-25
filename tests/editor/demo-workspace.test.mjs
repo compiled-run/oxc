@@ -7,9 +7,9 @@ import { LspClient, pathToFileUri, SERVER_ARGUMENTS } from "./lsp-client.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const workspace = join(root, "examples/vscode-lints");
-const sourcePath = join(workspace, "LintDemo.tsrx");
+const sourcePath = join(workspace, "LintDemo.tsui");
 const server = resolve(
-  process.env.OXC_TSRX_LSP_BIN ?? join(root, "target/release/oxc-tsrx"),
+  process.env.OXC_TSUI_LSP_BIN ?? join(root, "target/release/oxc-tsui"),
 );
 
 test("the committed VS Code demo publishes all intentional authored diagnostics", async () => {
@@ -28,7 +28,7 @@ test("the committed VS Code demo publishes all intentional authored diagnostics"
     "no-unused-vars",
     "no-var",
   ]);
-  assert.equal(settings["oxcTsrx.lint.configPath"], ".oxlintrc.native.json");
+  assert.equal(settings["oxcTsui.lint.configPath"], ".oxlintrc.native.json");
   assert.equal(
     settings["oxc.path.oxlint"],
     "oxlint-custom-parser-lsp.mjs",
@@ -36,8 +36,8 @@ test("the committed VS Code demo publishes all intentional authored diagnostics"
   assert.equal(settings["oxc.configPath"], "oxlint-custom-parser.json");
   assert.equal(settings["oxc.requireConfig"], false);
   assert.equal(settings["oxc.enable.oxlint"], true);
-  assert.ok(launch.configurations.some((item) => item.name === "TSRX: lint demo"));
-  assert.ok(tasks.tasks.some((item) => item.label === "build TSRX lint demo"));
+  assert.ok(launch.configurations.some((item) => item.name === "TSUI: lint demo"));
+  assert.ok(tasks.tasks.some((item) => item.label === "build TSUI lint demo"));
 
   const uri = pathToFileUri(sourcePath);
   const rootUri = pathToFileUri(workspace);
@@ -55,7 +55,7 @@ test("the committed VS Code demo publishes all intentional authored diagnostics"
     client.notify("textDocument/didOpen", {
       textDocument: {
         uri,
-        languageId: "markless-tsrx",
+        languageId: "markless-tsui",
         version: 1,
         text: source,
       },
@@ -70,7 +70,7 @@ test("the committed VS Code demo publishes all intentional authored diagnostics"
       ["eqeqeq", "no-console", "no-debugger", "no-unused-vars", "no-var"],
     );
     assert.ok(
-      published.params.diagnostics.every((diagnostic) => diagnostic.source === "oxlint-tsrx"),
+      published.params.diagnostics.every((diagnostic) => diagnostic.source === "oxlint-tsui"),
     );
     await client.close();
   } finally {

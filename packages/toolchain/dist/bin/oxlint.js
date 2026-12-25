@@ -33,7 +33,7 @@ try {
 		}
 	}
 } catch (error) {
-	console.error(`oxlint (oxc-tsrx): ${error instanceof Error ? error.message : String(error)}`);
+	console.error(`oxlint (oxc-tsui): ${error instanceof Error ? error.message : String(error)}`);
 	process.exitCode = 2;
 }
 //#endregion

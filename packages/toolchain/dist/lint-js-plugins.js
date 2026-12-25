@@ -38,7 +38,7 @@ function laneSupportsOxlintVersion(version) {
 	return compareVersions(version, "1.74.0") >= 0 && compareVersions(version, "2.0.0") < 0;
 }
 function oxlintVersionRefusal(version) {
-	return `oxlint (oxc-tsrx): JS plugins on .tsrx require oxlint >=${OXLINT_JS_PLUGIN_LANE_MINIMUM} <${OXLINT_JS_PLUGIN_LANE_BELOW}; found ${version}. Refusing rather than silently skipping your rules.`;
+	return `oxlint (oxc-tsui): JS plugins on .tsui require oxlint >=${OXLINT_JS_PLUGIN_LANE_MINIMUM} <${OXLINT_JS_PLUGIN_LANE_BELOW}; found ${version}. Refusing rather than silently skipping your rules.`;
 }
 /**
 * The version of the Oxlint that will actually host this lane.
@@ -61,7 +61,7 @@ function installedOxlintVersion(fromUrl = import.meta.url, cwd = process.cwd()) 
 * everything else the command would have printed.
 */
 function jsPluginDisclosure(fileCount) {
-	return `oxlint (oxc-tsrx): running JS plugins on ${fileCount} .tsrx file(s) by linting the TSX projection; this parses each of those files once more. Disable with "settings": { "oxcTsrx": { "jsPluginsOnTsrx": false } }.`;
+	return `oxlint (oxc-tsui): running JS plugins on ${fileCount} .tsui file(s) by linting the TSX projection; this parses each of those files once more. Disable with "settings": { "oxcTsui": { "jsPluginsOnTsui": false } }.`;
 }
 /**
 * The line that reports plugin diagnostics this lane could not place.
@@ -71,10 +71,10 @@ function jsPluginDisclosure(fileCount) {
 * reported somewhere they can see no such code. Dropping it quietly is the same
 * silence this lane exists to remove, one level down: the rule looks like it
 * simply found nothing. So the count reaches stderr, and
-* `oxcTsrx.jsPluginProjection.unmapped` carries it in `--format=json` too.
+* `oxcTsui.jsPluginProjection.unmapped` carries it in `--format=json` too.
 */
 function jsPluginUnmappedNote(count) {
-	return `oxlint (oxc-tsrx): ${count} JS plugin diagnostic(s) on .tsrx had no position in the source you wrote (they landed on text the TSX projection inserted) and were dropped. See oxcTsrx.jsPluginProjection.unmapped in --format=json.`;
+	return `oxlint (oxc-tsui): ${count} JS plugin diagnostic(s) on .tsui had no position in the source you wrote (they landed on text the TSX projection inserted) and were dropped. See oxcTsui.jsPluginProjection.unmapped in --format=json.`;
 }
 /**
 * Read a `.oxlintrc.json` or `.oxlintrc.jsonc`.
@@ -206,7 +206,7 @@ async function collectLaneFacts(path, directoryOverride = null, seen = /* @__PUR
 		...entry,
 		directory
 	});
-	const own = config.settings?.oxcTsrx?.jsPluginsOnTsrx;
+	const own = config.settings?.oxcTsui?.jsPluginsOnTsui;
 	if (typeof own === "boolean") facts.optedOut = own === false;
 	return facts;
 }
@@ -253,9 +253,9 @@ async function pluginNamespaces(declared) {
 * A glob and the same glob with `.tsx` appended.
 *
 * The mirror names each projection `<authored name>.tsx`, so a project that
-* wrote `overrides: [{ files: ["**\/*.tsrx"] }]` would match nothing there. This
-* was measured rather than assumed: `**\/*.tsrx` does not match `demo.tsrx.tsx`,
-* and `**\/*.tsrx.tsx` does.
+* wrote `overrides: [{ files: ["**\/*.tsui"] }]` would match nothing there. This
+* was measured rather than assumed: `**\/*.tsui` does not match `demo.tsui.tsx`,
+* and `**\/*.tsui.tsx` does.
 */
 function projectedGlobs(globs) {
 	if (!Array.isArray(globs)) return globs;
@@ -286,9 +286,9 @@ function absoluteJsPlugin(entry, configDirectory) {
 *   * `jsPlugins` and `extends` made absolute, because the config is read from a
 *     different directory than the one it was written in;
 *   * `ignorePatterns` dropped, because the native lane has already applied them
-*     and they were written against `.tsrx` names the mirror does not use;
+*     and they were written against `.tsui` names the mirror does not use;
 *   * every `overrides` glob given a `.tsx` twin, so an override aimed at
-*     `.tsrx` still selects that file's projection.
+*     `.tsui` still selects that file's projection.
 */
 function projectionConfig(config, configDirectory) {
 	const projected = { ...config };
@@ -405,7 +405,7 @@ async function preparePluginLane({ cwd, files, viteConfig, explicitConfig }) {
 	const temporary = [];
 	let nativeConfig = null;
 	if (nativeNeedsStrip) {
-		const directory = await mkdtemp(join(tmpdir(), "oxc-tsrx-native-config-"));
+		const directory = await mkdtemp(join(tmpdir(), "oxc-tsui-native-config-"));
 		temporary.push(directory);
 		const path = join(directory, ".oxlintrc.json");
 		await writeFile(path, `${JSON.stringify(nativeLaneConfig(nativeConfigEntry.config))}\n`);
@@ -450,12 +450,12 @@ async function emitProjections(cwd, files, nativeConfig) {
 	} finally {
 		await paths.cleanup();
 	}
-	if (result.status !== 0) throw new Error(`the native TSRX projection needed for JS plugins failed:\n${result.stderr || result.stdout}`);
+	if (result.status !== 0) throw new Error(`the native TSUI projection needed for JS plugins failed:\n${result.stderr || result.stdout}`);
 	let parsed;
 	try {
 		parsed = JSON.parse(result.stdout);
 	} catch {
-		throw new Error(`the native TSRX projection needed for JS plugins returned non-JSON output:\n${result.stdout}`);
+		throw new Error(`the native TSUI projection needed for JS plugins returned non-JSON output:\n${result.stdout}`);
 	}
 	return Array.isArray(parsed.projections) ? parsed.projections : [];
 }
@@ -469,12 +469,12 @@ async function mapDiagnostics(cwd, byFile) {
 		cwd,
 		input: request
 	});
-	if (result.status !== 0) throw new Error(`mapping JS plugin diagnostics back to authored .tsrx positions failed:\n${result.stderr || result.stdout}`);
+	if (result.status !== 0) throw new Error(`mapping JS plugin diagnostics back to authored .tsui positions failed:\n${result.stderr || result.stdout}`);
 	let parsed;
 	try {
 		parsed = JSON.parse(result.stdout);
 	} catch {
-		throw new Error(`mapping JS plugin diagnostics back to authored .tsrx positions returned non-JSON output:\n${result.stdout}`);
+		throw new Error(`mapping JS plugin diagnostics back to authored .tsui positions returned non-JSON output:\n${result.stdout}`);
 	}
 	return Array.isArray(parsed.files) ? parsed.files : [];
 }
@@ -533,7 +533,7 @@ async function runPluginLane({ cwd, configs, nativeConfig, explicit, temporary }
 		unmapped: 0,
 		failures: []
 	};
-	const mirror = await mkdtemp(join(tmpdir(), "oxc-tsrx-js-plugins-"));
+	const mirror = await mkdtemp(join(tmpdir(), "oxc-tsui-js-plugins-"));
 	temporary.push(mirror);
 	const authoredByMirrorPath = /* @__PURE__ */ new Map();
 	const mirrored = [];
@@ -571,12 +571,12 @@ async function runPluginLane({ cwd, configs, nativeConfig, explicit, temporary }
 		cwd: mirror,
 		env: process.env
 	});
-	if (result.status > 1) throw new Error(`running your JS plugins over the .tsrx projection failed:\n${result.stderr || result.stdout}`);
+	if (result.status > 1) throw new Error(`running your JS plugins over the .tsui projection failed:\n${result.stderr || result.stdout}`);
 	let report;
 	try {
 		report = JSON.parse(result.stdout);
 	} catch {
-		throw new Error(`running your JS plugins over the .tsrx projection returned non-JSON output:\n${result.stdout}${result.stderr}`);
+		throw new Error(`running your JS plugins over the .tsui projection returned non-JSON output:\n${result.stdout}${result.stderr}`);
 	}
 	const byFile = /* @__PURE__ */ new Map();
 	for (const relativePath of mirrored) byFile.set(authoredByMirrorPath.get(relativePath), []);
@@ -607,7 +607,7 @@ async function runPluginLane({ cwd, configs, nativeConfig, explicit, temporary }
 	};
 }
 /** The flag that turns this module into the editor's lane host. */
-const LANE_HOST_FLAG = "--oxc-tsrx-js-plugin-lane-host";
+const LANE_HOST_FLAG = "--oxc-tsui-js-plugin-lane-host";
 /**
 * The one line the editor session prints when the lane starts.
 *
@@ -617,7 +617,7 @@ const LANE_HOST_FLAG = "--oxc-tsrx-js-plugin-lane-host";
 * line's own notice does.
 */
 function jsPluginEditorDisclosure() {
-	return "oxc-tsrx-lsp: running this project's Oxlint JS plugins on .tsrx by linting each file's TSX projection; this parses every linted .tsrx file once more. Disable with \"settings\": { \"oxcTsrx\": { \"jsPluginsOnTsrx\": false } }.";
+	return "oxc-tsui-lsp: running this project's Oxlint JS plugins on .tsui by linting each file's TSX projection; this parses every linted .tsui file once more. Disable with \"settings\": { \"oxcTsui\": { \"jsPluginsOnTsui\": false } }.";
 }
 /** One long-lived mirror, config set, and Oxlint invocation for an editor session. */
 var EditorPluginLane = class {
@@ -630,7 +630,7 @@ var EditorPluginLane = class {
 		this.configs = /* @__PURE__ */ new Map();
 	}
 	async mirrorRoot() {
-		if (this.mirror === null) this.mirror = await mkdtemp(join(tmpdir(), "oxc-tsrx-js-plugins-lsp-"));
+		if (this.mirror === null) this.mirror = await mkdtemp(join(tmpdir(), "oxc-tsui-js-plugins-lsp-"));
 		return this.mirror;
 	}
 	/**
@@ -681,12 +681,12 @@ var EditorPluginLane = class {
 			cwd: mirror,
 			env: process.env
 		});
-		if (result.status > 1) throw new Error(`running your JS plugins over the .tsrx projection failed:\n${result.stderr || result.stdout}`);
+		if (result.status > 1) throw new Error(`running your JS plugins over the .tsui projection failed:\n${result.stderr || result.stdout}`);
 		let report;
 		try {
 			report = JSON.parse(result.stdout);
 		} catch {
-			throw new Error(`running your JS plugins over the .tsrx projection returned non-JSON output:\n${result.stdout}${result.stderr}`);
+			throw new Error(`running your JS plugins over the .tsui projection returned non-JSON output:\n${result.stdout}${result.stderr}`);
 		}
 		const failures = pluginHostFailures(report, authoredPathMap([[join(mirror, relativePath), path]]));
 		if (failures.length > 0) throw new Error(failures.join("\n"));
@@ -807,7 +807,7 @@ async function runJsPluginLaneHost({ cwd = process.cwd(), input = process.stdin,
 * symlink often enough that comparing them raw would silently never match.
 */
 function invokedAsLaneHost() {
-	if (!process.argv.includes("--oxc-tsrx-js-plugin-lane-host")) return false;
+	if (!process.argv.includes("--oxc-tsui-js-plugin-lane-host")) return false;
 	const entry = process.argv[1];
 	if (typeof entry !== "string" || entry === "") return false;
 	for (const candidate of [entry, (() => {
@@ -826,7 +826,7 @@ if (invokedAsLaneHost()) {
 	runJsPluginLaneHost({ cwd: index === -1 ? process.cwd() : process.argv[index + 1] ?? process.cwd() }).then((status) => {
 		process.exitCode = status;
 	}, (error) => {
-		process.stderr.write(`oxc-tsrx-lsp: the JS plugin lane host stopped: ${error instanceof Error ? error.message : String(error)}\n`);
+		process.stderr.write(`oxc-tsui-lsp: the JS plugin lane host stopped: ${error instanceof Error ? error.message : String(error)}\n`);
 		process.exitCode = 1;
 	});
 }

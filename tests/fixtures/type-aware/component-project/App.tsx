@@ -1,6 +1,6 @@
 /// <reference path="./jsx.d.ts" />
 
-import { View } from "./View.tsrx";
+import { View } from "./View.tsui";
 
 declare function load(): Promise<void>;
 

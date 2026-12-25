@@ -7,20 +7,20 @@ import test from "node:test";
 import { Linter } from "eslint";
 
 import demoPlugin from "../../examples/custom-js-plugins/demo-lint-plugin.mjs";
-import tsrxEslintParser, {
+import tsuiEslintParser, {
   parseForESLint,
-} from "../../examples/custom-js-plugins/tsrx-eslint-parser.mjs";
+} from "../../examples/custom-js-plugins/tsui-eslint-parser.mjs";
 import {
-  withTsrxParser,
-} from "../../examples/custom-js-plugins/tsrx-parser-service.mjs";
-import { tsrxDemoLint } from "../../examples/custom-js-plugins/vite-demo-lint.mjs";
+  withTsuiParser,
+} from "../../examples/custom-js-plugins/tsui-parser-service.mjs";
+import { tsuiDemoLint } from "../../examples/custom-js-plugins/vite-demo-lint.mjs";
 
 const require = createRequire(import.meta.url);
 const root = resolve(import.meta.dirname, "../..");
 const fixture = join(root, "tests/fixtures/vite/react");
 
 async function makeViteProject() {
-  const project = await mkdtemp(join(tmpdir(), "oxc-tsrx-vite-parser-service-"));
+  const project = await mkdtemp(join(tmpdir(), "oxc-tsui-vite-parser-service-"));
   await cp(fixture, project, { recursive: true });
   const modules = join(project, "node_modules");
   await mkdir(modules, { recursive: true });
@@ -41,13 +41,13 @@ async function outputFiles(directory) {
   return files;
 }
 
-test("the ESLint parser adapter exposes authored TSRX nodes to a custom JavaScript rule", async () => {
-  const filename = join(root, "examples/vscode-lints/LintDemo.tsrx");
+test("the ESLint parser adapter exposes authored TSUI nodes to a custom JavaScript rule", async () => {
+  const filename = join(root, "examples/vscode-lints/LintDemo.tsui");
   const source = await readFile(filename, "utf8");
   const parsed = parseForESLint(source, { filePath: filename, sourceType: "module" });
   assert.ok(parsed.visitorKeys.JSXIfExpression.includes("test"));
   assert.ok(parsed.visitorKeys.JSXIfExpression.includes("consequent"));
-  assert.equal(parsed.services.isTsrx, true);
+  assert.equal(parsed.services.isTsui, true);
   assert.deepEqual(parsed.ast.tokens, []);
 
   const linter = new Linter({ configType: "flat" });
@@ -55,13 +55,13 @@ test("the ESLint parser adapter exposes authored TSRX nodes to a custom JavaScri
     source,
     [
       {
-        files: ["**/*.tsrx"],
+        files: ["**/*.tsui"],
         languageOptions: {
-          parser: tsrxEslintParser,
+          parser: tsuiEslintParser,
           parserOptions: { filePath: filename, sourceType: "module" },
         },
-        plugins: { "tsrx-demo": demoPlugin },
-        rules: { "tsrx-demo/no-tsrx-if": "error" },
+        plugins: { "tsui-demo": demoPlugin },
+        rules: { "tsui-demo/no-tsui-if": "error" },
       },
     ],
     { filename },
@@ -76,8 +76,8 @@ test("the ESLint parser adapter exposes authored TSRX nodes to a custom JavaScri
     })),
     [
       {
-        ruleId: "tsrx-demo/no-tsrx-if",
-        message: "Demo rule: prefer a declarative component over this TSRX @if block.",
+        ruleId: "tsui-demo/no-tsui-if",
+        message: "Demo rule: prefer a declarative component over this TSUI @if block.",
         line: 9,
         column: 3,
       },
@@ -85,8 +85,8 @@ test("the ESLint parser adapter exposes authored TSRX nodes to a custom JavaScri
   );
 });
 
-test("the Vite parser service composes before the existing TSRX React transform", async () => {
-  const [{ build }, { tsrxReact }] = await Promise.all([
+test("the Vite parser service composes before the existing TSUI React transform", async () => {
+  const [{ build }, { tsuiReact }] = await Promise.all([
     import("vite"),
     import("@tsrx/vite-plugin-react"),
   ]);
@@ -101,10 +101,10 @@ test("the Vite parser service composes before the existing TSRX React transform"
       configFile: false,
       logLevel: "silent",
       plugins: [
-        withTsrxParser(
-          tsrxReact(),
+        withTsuiParser(
+          tsuiReact(),
           (parser) =>
-            tsrxDemoLint(parser, {
+            tsuiDemoLint(parser, {
               onFinding(finding) {
                 findings.push(finding);
               },
@@ -123,7 +123,7 @@ test("the Vite parser service composes before the existing TSRX React transform"
       },
     });
 
-    assert.equal(parsed.length, 1, "the raw TSRX module should be parsed once");
+    assert.equal(parsed.length, 1, "the raw TSUI module should be parsed once");
     assert.equal(parsed[0].result.program.type, "Program");
     assert.equal(findings.length, 1);
     assert.equal(findings[0].node.type, "JSXIfExpression");
@@ -138,7 +138,7 @@ test("the Vite parser service composes before the existing TSRX React transform"
         files.filter((file) => file.endsWith(".js")).map((file) => readFile(file, "utf8")),
       )
     ).join("\n");
-    assert.match(output, /OXC TSRX BUILD/u);
+    assert.match(output, /OXC TSUI BUILD/u);
     assert.doesNotMatch(output, /@if|@\{/u);
   } finally {
     await rm(project, { recursive: true, force: true });

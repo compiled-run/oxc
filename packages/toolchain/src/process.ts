@@ -40,7 +40,7 @@ function traceRunEnd(trace, started, executable, args, status, signal) {
 
 export function runCaptured(executable, args, options: any = {}) {
   return new Promise<any>((resolveRun, rejectRun) => {
-    const trace = process.env.OXC_TSRX_TRACE_FILE;
+    const trace = process.env.OXC_TSUI_TRACE_FILE;
     const started = Date.now();
     if (trace) traceRunStart(trace, started, executable, args);
     const child = spawn(executable, args, {
@@ -68,7 +68,7 @@ export function runCaptured(executable, args, options: any = {}) {
 // instead of closing stdin and buffering output until the child exits.
 export function runPassthrough(executable, args, options: any = {}) {
   return new Promise<any>((resolveRun, rejectRun) => {
-    const trace = process.env.OXC_TSRX_TRACE_FILE;
+    const trace = process.env.OXC_TSUI_TRACE_FILE;
     const started = Date.now();
     if (trace) traceRunStart(trace, started, executable, args);
     const child = spawn(executable, args, {

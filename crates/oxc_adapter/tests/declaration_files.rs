@@ -19,7 +19,7 @@ fn ambient_exports_format_and_reparse_for_all_declaration_extensions() {
                 source_kind: kind,
                 dynamic_tags: None,
                 options: None,
-                tsrx: false,
+                tsui: false,
             })
             .unwrap_or_else(|error| panic!("{filename}: {error}"));
             assert!(first.code.contains("export"), "{}", first.code);
@@ -33,7 +33,7 @@ fn ambient_exports_format_and_reparse_for_all_declaration_extensions() {
                 source_kind: kind,
                 dynamic_tags: None,
                 options: None,
-                tsrx: false,
+                tsui: false,
             })
             .unwrap();
             assert_eq!(second.code, first.code, "{filename}");
@@ -52,7 +52,7 @@ fn ordinary_typescript_still_requires_const_initializers() {
             source_kind: kind,
             dynamic_tags: None,
             options: None,
-            tsrx: false,
+            tsui: false,
         })
         .unwrap_err();
         assert!(error.to_string().contains("Missing initializer in const declaration"));
@@ -61,7 +61,7 @@ fn ordinary_typescript_still_requires_const_initializers() {
             source_kind: kind,
             dynamic_tags: None,
             options: None,
-            tsrx: false,
+            tsui: false,
         })
         .unwrap();
     }

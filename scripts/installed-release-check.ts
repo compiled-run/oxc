@@ -11,7 +11,7 @@ import { npmChildEnvironment, resolveNpmInvocation } from "../tests/helpers/npm-
  *
  * Both halves of the release gate need exactly this: the pre-publish gate hands
  * it the tarballs that are about to be published, and the post-publish backstop
- * hands it `@tsrx/oxc@<version>` resolved from the registry. Neither one asserts
+ * hands it `@markless/oxc@<version>` resolved from the registry. Neither one asserts
  * anything about the source tree. The project is created outside the workspace,
  * the environment carries none of this repository's overrides, and the only
  * evidence accepted is a diagnostic produced by the installed binary and an AST
@@ -20,12 +20,12 @@ import { npmChildEnvironment, resolveNpmInvocation } from "../tests/helpers/npm-
  * 0.1.0 is the reason the addon is exercised as well as the linter. Every
  * platform package shipped without `parser.node`, and the CLI was unaffected:
  * a lint alone would have gone green on a release that was broken for every
- * `@tsrx/oxc/parser` importer on every platform.
+ * `@markless/oxc/parser` importer on every platform.
  */
 
 const root = resolve(import.meta.dirname, "..");
 /** The one name a consumer installs; the platform packages hang off it. */
-const PUBLIC_PACKAGE = "@tsrx/oxc";
+const PUBLIC_PACKAGE = "@markless/oxc";
 
 class ReleaseCheckError extends Error {
   project: string | null;
@@ -68,7 +68,7 @@ function run(file, args, options: any = {}) {
 }
 
 /**
- * An environment with no memory of this repository. Every `OXC_TSRX_*` override
+ * An environment with no memory of this repository. Every `OXC_TSUI_*` override
  * is what the CI lanes use to point the suites at a locally built binary, so a
  * check that inherited them could pass while the installed package was empty.
  */
@@ -78,7 +78,7 @@ function consumerEnvironment(project, registry) {
     if (
       key === "NODE_PATH" ||
       key === "NODE_OPTIONS" ||
-      key.startsWith("OXC_TSRX_") ||
+      key.startsWith("OXC_TSUI_") ||
       key.startsWith("OXLINT_TSGOLINT")
     ) {
       delete environment[key];
@@ -100,16 +100,16 @@ function binCommand(project, binary) {
 
 const LINT_FIXTURES = {
   ".oxlintrc.json": `${JSON.stringify({ rules: { "no-var": "error" } }, null, 2)}\n`,
-  "View.tsrx": "export function View( ) @{var count=0;<button>{count}</button>}\n",
+  "View.tsui": "export function View( ) @{var count=0;<button>{count}</button>}\n",
   "ordinary.tsx": "export var ordinary={value:1}\n",
-  // Loaded through the installed package's own `@tsrx/oxc/parser` export, so the
+  // Loaded through the installed package's own `@markless/oxc/parser` export, so the
   // addon that answers is whichever one npm actually put in `node_modules`.
-  "parser-probe.mjs": `const parser = await import("@tsrx/oxc/parser");
+  "parser-probe.mjs": `const parser = await import("@markless/oxc/parser");
 const parsed = parser.parseSync(
-  "Gate.tsrx",
+  "Gate.tsui",
   "const bytes = 9007199254740993n;\\nfunction View() @{ <main>{bytes}</main> }\\n",
 );
-const broken = parser.parseSync("Gate.tsrx", "function View() @{ <main> }\\n");
+const broken = parser.parseSync("Gate.tsui", "function View() @{ <main> }\\n");
 process.stdout.write(
   \`\${JSON.stringify({
     program: parsed.program.type,
@@ -141,7 +141,7 @@ export async function installAndExerciseRelease({
   if (!Array.isArray(specs) || specs.length === 0) {
     throw new TypeError("installAndExerciseRelease needs at least one install spec");
   }
-  const project = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsrx-release-check-")));
+  const project = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsui-release-check-")));
   const workspace = await realpath(root);
   if (project === workspace || project.startsWith(`${workspace}/`) || project.startsWith(`${workspace}\\`)) {
     throw new ReleaseCheckError(
@@ -154,7 +154,7 @@ export async function installAndExerciseRelease({
     await writeFile(
       join(project, "package.json"),
       `${JSON.stringify(
-        { name: "oxc-tsrx-release-check", version: "0.0.0", private: true, type: "module" },
+        { name: "oxc-tsui-release-check", version: "0.0.0", private: true, type: "module" },
         null,
         2,
       )}\n`,
@@ -163,7 +163,7 @@ export async function installAndExerciseRelease({
     // Optional dependencies stay on. The public package reaches its platform
     // artifact through one, and so does the official `oxlint` this package
     // delegates plain TypeScript to: omitting them produces a tree that lints
-    // TSRX and crashes on `.tsx`, which is a broken check rather than a strict
+    // TSUI and crashes on `.tsx`, which is a broken check rather than a strict
     // one. An optional dependency npm cannot resolve is skipped rather than
     // fatal, which is what makes this work for a version that is not published
     // yet.
@@ -230,7 +230,7 @@ export async function installAndExerciseRelease({
     const addonStat = await stat(addonPath).catch(() => null);
     if (!addonStat?.isFile()) {
       throw new ReleaseCheckError(
-        `${host.name} installed without parser.node; every @tsrx/oxc/parser import would fail on ${host.target.target}`,
+        `${host.name} installed without parser.node; every @markless/oxc/parser import would fail on ${host.target.target}`,
         { project },
       );
     }
@@ -270,7 +270,7 @@ export async function installAndExerciseRelease({
 
     const lint = await run(
       binCommand(project, "oxlint"),
-      ["--format=json", "View.tsrx", "ordinary.tsx"],
+      ["--format=json", "View.tsui", "ordinary.tsx"],
       { cwd: project, env: environment },
     );
     if (lint.status !== 1) {
@@ -291,7 +291,7 @@ export async function installAndExerciseRelease({
     const diagnosed = new Set<string>(
       (lintReport.diagnostics ?? []).map((diagnostic) => diagnostic.filename.replaceAll("\\", "/")),
     );
-    for (const file of ["View.tsrx", "ordinary.tsx"]) {
+    for (const file of ["View.tsui", "ordinary.tsx"]) {
       if (![...diagnosed].some((name) => name.endsWith(file))) {
         throw new ReleaseCheckError(
           `the installed linter reported no diagnostic for ${file}: ${[...diagnosed].join(", ") || "no diagnostics"}`,
@@ -299,10 +299,10 @@ export async function installAndExerciseRelease({
         );
       }
     }
-    if (lintReport.oxcTsrx?.parseCount !== 1) {
+    if (lintReport.oxcTsui?.parseCount !== 1) {
       throw new ReleaseCheckError(
-        `the installed linter parsed ${lintReport.oxcTsrx?.parseCount ?? "no"} TSRX files, expected 1; ` +
-          "this is the shape of a lint answered by a linter that is not the TSRX one",
+        `the installed linter parsed ${lintReport.oxcTsui?.parseCount ?? "no"} TSUI files, expected 1; ` +
+          "this is the shape of a lint answered by a linter that is not the TSUI one",
         { project },
       );
     }
@@ -310,8 +310,8 @@ export async function installAndExerciseRelease({
       .map((diagnostic) => diagnostic.rule ?? diagnostic.code)
       .filter(Boolean);
     log(
-      `  lint     ${lintReport.diagnostics.length} diagnostics across View.tsrx and ordinary.tsx ` +
-        `(${[...new Set(rules)].join(", ")}), parseCount ${lintReport.oxcTsrx.parseCount}`,
+      `  lint     ${lintReport.diagnostics.length} diagnostics across View.tsui and ordinary.tsx ` +
+        `(${[...new Set(rules)].join(", ")}), parseCount ${lintReport.oxcTsui.parseCount}`,
     );
 
     const parse = await run(process.execPath, ["parser-probe.mjs"], {
@@ -320,20 +320,20 @@ export async function installAndExerciseRelease({
     });
     if (parse.status !== 0) {
       throw new ReleaseCheckError(
-        `@tsrx/oxc/parser failed through the installed package:\n${parse.stderr || parse.stdout}`,
+        `@markless/oxc/parser failed through the installed package:\n${parse.stderr || parse.stdout}`,
         { project },
       );
     }
     const parsed = JSON.parse(parse.stdout);
     if (parsed.program !== "Program" || parsed.errors !== 0 || parsed.literal !== "9007199254740993") {
       throw new ReleaseCheckError(
-        `@tsrx/oxc/parser produced an unexpected AST through the installed package: ${parse.stdout}`,
+        `@markless/oxc/parser produced an unexpected AST through the installed package: ${parse.stdout}`,
         { project },
       );
     }
     if (!parsed.diagnostic) {
       throw new ReleaseCheckError(
-        "@tsrx/oxc/parser produced no diagnostic for a malformed view, so nothing proves the addon answered",
+        "@markless/oxc/parser produced no diagnostic for a malformed view, so nothing proves the addon answered",
         { project },
       );
     }
@@ -351,7 +351,7 @@ export async function installAndExerciseRelease({
       },
       lint: {
         diagnostics: lintReport.diagnostics.length,
-        parseCount: lintReport.oxcTsrx.parseCount,
+        parseCount: lintReport.oxcTsui.parseCount,
         rules: [...new Set(rules)],
       },
       parser: { diagnostic: parsed.diagnostic },

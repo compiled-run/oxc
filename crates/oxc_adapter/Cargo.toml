@@ -12,7 +12,7 @@ parser = [
   "dep:oxc_data_structures",
   "dep:oxc_diagnostics",
   "dep:oxc_estree",
-  "dep:tsrx_tape_schema",
+  "dep:tsui_tape_schema",
   "oxc_ast/serialize",
   "oxc_ast_visit/serialize",
 ]
@@ -61,7 +61,7 @@ serde = { version = "1.0.228", features = ["derive"], optional = true }
 serde_json = { version = "1.0.150", optional = true }
 tokio = { version = "1.52.3", features = ["rt-multi-thread"], optional = true }
 tower-lsp-server = { version = "0.23.0", optional = true }
-tsrx_tape_schema = { path = "../tsrx_tape_schema", optional = true }
+tsui_tape_schema = { path = "../tsui_tape_schema", optional = true }
 
 [[test]]
 name = "parser_results"

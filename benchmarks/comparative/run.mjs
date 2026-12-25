@@ -1,12 +1,12 @@
 // Like-for-like ecosystem benchmark: lint one deterministic 1,000-file TSX
-// application with ESLint, official Oxlint, and OXC for TSRX. All three use
+// application with ESLint, official Oxlint, and OXC for TSUI. All three use
 // the same explicit file list, the same no-debugger rule, zero-diagnostic
 // default output, and the same launch boundary: every lane runs through its
-// npm CLI entry point, exactly as a project would invoke it. The OXC for TSRX
-// lane is the @tsrx/oxc `oxlint` launcher. Proven ordinary-only lists enter the exact
+// npm CLI entry point, exactly as a project would invoke it. The OXC for TSUI
+// lane is the @markless/oxc `oxlint` launcher. Proven ordinary-only lists enter the exact
 // binary declared by oxlint-current in the launcher process; mixed lists use
-// official Oxlint plus the native TSRX lane. A separate paired workload
-// measures the product's own all-TSX versus 20%-TSRX overhead; it is not a
+// official Oxlint plus the native TSUI lane. A separate paired workload
+// measures the product's own all-TSX versus 20%-TSUI overhead; it is not a
 // cross-tool speed comparison.
 //
 // Run: node benchmarks/comparative/run.mjs [--assert]
@@ -41,7 +41,7 @@ const packageDirectory = (require_, name) =>
 const budgetsPath = path.join(here, 'budgets.json')
 const budgets = JSON.parse(readFileSync(budgetsPath, 'utf8'))
 const FILES = budgets.files
-const TSRX_SHARE = budgets.tsrxShare
+const TSUI_SHARE = budgets.tsuiShare
 const RULES = ['no-debugger']
 const OXC_REVISION = readFileSync(path.join(repoRoot, 'crates', 'oxc_adapter', 'Cargo.toml'), 'utf8')
   .match(/rev = "([0-9a-f]{40})"/u)?.[1]
@@ -97,7 +97,7 @@ export function ${spec.noun}Card${spec.index}({ title, items, ready }: ${spec.no
 `
 }
 
-function componentTsrx(spec) {
+function componentTsui(spec) {
   return `export type ${spec.noun}${spec.index}Props = {
   title: string;
   items: string[];
@@ -135,9 +135,9 @@ function writeCorpus(directory, mixed) {
   const entries = []
   for (let index = 0; index < FILES; index += 1) {
     const spec = specification(index)
-    const useTsrx = mixed && index % Math.round(1 / TSRX_SHARE) === 0
-    const name = `component-${String(index).padStart(4, '0')}.${useTsrx ? 'tsrx' : 'tsx'}`
-    const content = useTsrx ? componentTsrx(spec) : componentTsx(spec)
+    const useTsui = mixed && index % Math.round(1 / TSUI_SHARE) === 0
+    const name = `component-${String(index).padStart(4, '0')}.${useTsui ? 'tsui' : 'tsx'}`
+    const content = useTsui ? componentTsui(spec) : componentTsx(spec)
     writeFileSync(path.join(directory, name), content)
     entries.push({ name, content })
   }
@@ -214,9 +214,9 @@ function readTrace(pathname) {
     .map((line) => JSON.parse(line))
 }
 
-function validateLanes({ eslintBin, oxlintBin, oxcTsrxBin, nativeLintBin, oxcTsrxEnv, tsxDir, mixedDir, tsxFiles, mixedFiles }) {
-  const ordinaryTrace = path.join(tsxDir, '.oxc-tsrx-route.jsonl')
-  const mixedTrace = path.join(mixedDir, '.oxc-tsrx-route.jsonl')
+function validateLanes({ eslintBin, oxlintBin, oxcTsuiBin, nativeLintBin, oxcTsuiEnv, tsxDir, mixedDir, tsxFiles, mixedFiles }) {
+  const ordinaryTrace = path.join(tsxDir, '.oxc-tsui-route.jsonl')
+  const mixedTrace = path.join(mixedDir, '.oxc-tsui-route.jsonl')
   const eslintResult = runProcess(
     'ESLint validation',
     eslintBin,
@@ -240,26 +240,26 @@ function validateLanes({ eslintBin, oxlintBin, oxcTsrxBin, nativeLintBin, oxcTsr
         'pipe',
       ),
     ),
-    oxcTsrx: parseOxcValidation(
-      'OXC for TSRX validation',
+    oxcTsui: parseOxcValidation(
+      'OXC for TSUI validation',
       runProcess(
-        'OXC for TSRX validation',
-        oxcTsrxBin,
+        'OXC for TSUI validation',
+        oxcTsuiBin,
         ['--allow', 'all', '--deny', RULES[0], '--no-ignore', '--format=json', ...tsxFiles],
         tsxDir,
         'pipe',
-        { ...oxcTsrxEnv, OXC_TSRX_TRACE_FILE: ordinaryTrace },
+        { ...oxcTsuiEnv, OXC_TSUI_TRACE_FILE: ordinaryTrace },
       ),
     ),
-    oxcTsrxMixed: parseOxcValidation(
-      'OXC for TSRX mixed validation',
+    oxcTsuiMixed: parseOxcValidation(
+      'OXC for TSUI mixed validation',
       runProcess(
-        'OXC for TSRX mixed validation',
-        oxcTsrxBin,
+        'OXC for TSUI mixed validation',
+        oxcTsuiBin,
         ['--allow', 'all', '--deny', RULES[0], '--no-ignore', '--format=json', ...mixedFiles],
         mixedDir,
         'pipe',
-        { ...oxcTsrxEnv, OXC_TSRX_TRACE_FILE: mixedTrace },
+        { ...oxcTsuiEnv, OXC_TSUI_TRACE_FILE: mixedTrace },
       ),
     ),
   }
@@ -275,31 +275,31 @@ function validateLanes({ eslintBin, oxlintBin, oxcTsrxBin, nativeLintBin, oxcTsr
       event.executable === process.execPath &&
       path.resolve(event.args?.[0] ?? '') === path.resolve(oxlintBin),
   )
-  const nativeTsrxChildren = mixedStarts.filter(
+  const nativeTsuiChildren = mixedStarts.filter(
     (event) => path.resolve(event.executable) === path.resolve(nativeLintBin),
   )
   const privateAdapterChildren = mixedStarts.filter((event) =>
     String(event.executable).startsWith('in-process:'),
   )
   if (ordinaryEvents.length !== 0) {
-    throw new Error('ordinary npm validation entered the TSRX process-dispatch layer')
+    throw new Error('ordinary npm validation entered the TSUI process-dispatch layer')
   }
   if (
     mixedStarts.length !== 2 ||
     publicCanonicalChildren.length !== 1 ||
-    nativeTsrxChildren.length !== 1 ||
+    nativeTsuiChildren.length !== 1 ||
     privateAdapterChildren.length !== 0
   ) {
-    throw new Error('mixed validation did not prove the public canonical child plus native TSRX route')
+    throw new Error('mixed validation did not prove the public canonical child plus native TSUI route')
   }
   validation.routeEvidence = {
     ordinaryDispatchEvents: ordinaryEvents.length,
     mixedDispatchEvents: mixedStarts.length,
     publicCanonicalNodeChildren: publicCanonicalChildren.length,
-    nativeTsrxChildren: nativeTsrxChildren.length,
+    nativeTsuiChildren: nativeTsuiChildren.length,
     privateInProcessAdapterChildren: privateAdapterChildren.length,
     mixedUsesPublicCanonicalNodeChild: publicCanonicalChildren.length === 1,
-    mixedUsesNativeTsrxChild: nativeTsrxChildren.length === 1,
+    mixedUsesNativeTsuiChild: nativeTsuiChildren.length === 1,
     mixedUsesPrivateInProcessAdapter: privateAdapterChildren.length !== 0,
   }
   return validation
@@ -345,19 +345,19 @@ export default [{
 
   const eslintBin = path.join(packageDirectory(fromTests, 'eslint'), 'bin', 'eslint.js')
   const oxlintBin = path.join(packageDirectory(fromToolchain, 'oxlint-current'), 'bin', 'oxlint')
-  const nativeLintBin = path.join(repoRoot, 'target', 'release', 'oxc-tsrx')
-  // The product lane crosses the same boundary users do: the @tsrx/oxc npm
+  const nativeLintBin = path.join(repoRoot, 'target', 'release', 'oxc-tsui')
+  // The product lane crosses the same boundary users do: the @markless/oxc npm
   // launcher, pinned to the release binary under test. The all-TSX route
   // imports oxlint-current's declared CLI directly; only the mixed route also
-  // launches the native TSRX binary.
-  const oxcTsrxBin = path.join(repoRoot, 'packages', 'toolchain', 'bin', 'oxlint')
-  const oxcTsrxEnv = { OXC_TSRX_LINT_BIN: nativeLintBin }
+  // launches the native TSUI binary.
+  const oxcTsuiBin = path.join(repoRoot, 'packages', 'toolchain', 'bin', 'oxlint')
+  const oxcTsuiEnv = { OXC_TSUI_LINT_BIN: nativeLintBin }
   const validation = validateLanes({
     eslintBin,
     oxlintBin,
-    oxcTsrxBin,
+    oxcTsuiBin,
     nativeLintBin,
-    oxcTsrxEnv,
+    oxcTsuiEnv,
     tsxDir,
     mixedDir,
     tsxFiles: tsx.files,
@@ -372,36 +372,36 @@ export default [{
     ...tsx.files,
   ]
   const oxlintArgs = ['--allow', 'all', '--deny', RULES[0], '--no-ignore', ...tsx.files]
-  const oxcTsrxArgs = ['--allow', 'all', '--deny', RULES[0], '--no-ignore', ...tsx.files]
-  const oxcTsrxMixedArgs = ['--allow', 'all', '--deny', RULES[0], '--no-ignore', ...mixed.files]
+  const oxcTsuiArgs = ['--allow', 'all', '--deny', RULES[0], '--no-ignore', ...tsx.files]
+  const oxcTsuiMixedArgs = ['--allow', 'all', '--deny', RULES[0], '--no-ignore', ...mixed.files]
   console.log(`corpus: ${FILES} paired components, ${(tsx.bytes / 1024).toFixed(0)} KiB TSX\n`)
   const eslint = measure('ESLint + typescript-eslint', eslintBin, eslintArgs, tsxDir)
   const oxlint = measure('official Oxlint', oxlintBin, oxlintArgs, tsxDir)
-  const oxcTsrx = measure('OXC for TSRX npm CLI · TSX', oxcTsrxBin, oxcTsrxArgs, tsxDir, oxcTsrxEnv)
-  const oxcTsrxMixed = measure('OXC for TSRX npm CLI · mixed file types', oxcTsrxBin, oxcTsrxMixedArgs, mixedDir, oxcTsrxEnv)
+  const oxcTsui = measure('OXC for TSUI npm CLI · TSX', oxcTsuiBin, oxcTsuiArgs, tsxDir, oxcTsuiEnv)
+  const oxcTsuiMixed = measure('OXC for TSUI npm CLI · mixed file types', oxcTsuiBin, oxcTsuiMixedArgs, mixedDir, oxcTsuiEnv)
 
   const ratios = {
-    oxcTsrxVsOxlint: oxcTsrx.medianMs / oxlint.medianMs,
-    eslintVsOxcTsrx: eslint.medianMs / oxcTsrx.medianMs,
-    mixedVsTsx: oxcTsrxMixed.medianMs / oxcTsrx.medianMs,
+    oxcTsuiVsOxlint: oxcTsui.medianMs / oxlint.medianMs,
+    eslintVsOxcTsui: eslint.medianMs / oxcTsui.medianMs,
+    mixedVsTsx: oxcTsuiMixed.medianMs / oxcTsui.medianMs,
   }
   const assertions = {
-    nearOxlintParity: ratios.oxcTsrxVsOxlint <= budgets.oxcTsrxVsOxlintMax,
-    fasterThanEslint: ratios.eslintVsOxcTsrx >= budgets.eslintVsOxcTsrxMin,
+    nearOxlintParity: ratios.oxcTsuiVsOxlint <= budgets.oxcTsuiVsOxlintMax,
+    fasterThanEslint: ratios.eslintVsOxcTsui >= budgets.eslintVsOxcTsuiMin,
     mixedNoBlowup: ratios.mixedVsTsx <= budgets.mixedVsTsxMax,
   }
   const assertionDetails = [
     {
       name: 'nearOxlintParity',
-      observed: ratios.oxcTsrxVsOxlint,
-      threshold: budgets.oxcTsrxVsOxlintMax,
+      observed: ratios.oxcTsuiVsOxlint,
+      threshold: budgets.oxcTsuiVsOxlintMax,
       comparison: '<=',
       pass: assertions.nearOxlintParity,
     },
     {
       name: 'fasterThanEslint',
-      observed: ratios.eslintVsOxcTsrx,
-      threshold: budgets.eslintVsOxcTsrxMin,
+      observed: ratios.eslintVsOxcTsui,
+      threshold: budgets.eslintVsOxcTsuiMin,
       comparison: '>=',
       pass: assertions.fasterThanEslint,
     },
@@ -419,24 +419,24 @@ export default [{
     output: 'zero-diagnostic default output',
     crossToolCorpus: 'byte-identical TSX files',
     launch: 'every lane measured through its npm CLI entry point, Node launcher included',
-    compileCache: '@tsrx/oxc enables the Node module compile cache before routing; five fresh-process warmups precede measurements',
+    compileCache: '@markless/oxc enables the Node module compile cache before routing; five fresh-process warmups precede measurements',
     productRouting: {
-      allTsx: '@tsrx/oxc npm launcher -> oxlint-current declared npm binary in the same Node process',
-      mixed: '@tsrx/oxc npm launcher -> public oxlint-current declared npm binary in a Node subprocess plus target/release/oxc-tsrx; the canonical child starts while the bridge loads',
+      allTsx: '@markless/oxc npm launcher -> oxlint-current declared npm binary in the same Node process',
+      mixed: '@markless/oxc npm launcher -> public oxlint-current declared npm binary in a Node subprocess plus target/release/oxc-tsui; the canonical child starts while the bridge loads',
     },
     executables: {
       eslint: 'node_modules/.bin/eslint',
       oxlint: 'node_modules/oxlint-current/bin/oxlint',
-      oxcTsrx: 'node_modules/@tsrx/oxc/bin/oxlint',
-      oxcTsrxMixed: 'node_modules/@tsrx/oxc/bin/oxlint',
+      oxcTsui: 'node_modules/@markless/oxc/bin/oxlint',
+      oxcTsuiMixed: 'node_modules/@markless/oxc/bin/oxlint',
     },
     argumentShape: {
       eslint: '--config eslint.config.mjs --no-ignore --no-warn-ignored <1,000 explicit TSX files>',
       oxlint: '--allow all --deny no-debugger --no-ignore <1,000 explicit TSX files>',
-      oxcTsrx: '--allow all --deny no-debugger --no-ignore <1,000 explicit TSX files>',
-      oxcTsrxMixed: '--allow all --deny no-debugger --no-ignore <1,000 explicit paired TSX/TSRX files>',
+      oxcTsui: '--allow all --deny no-debugger --no-ignore <1,000 explicit TSX files>',
+      oxcTsuiMixed: '--allow all --deny no-debugger --no-ignore <1,000 explicit paired TSX/TSUI files>',
     },
-    mixedComparison: 'paired generated component specifications; internal OXC for TSRX workload ratio only',
+    mixedComparison: 'paired generated component specifications; internal OXC for TSUI workload ratio only',
     configSha256: createHash('sha256')
       .update(eslintConfig)
       .update(JSON.stringify({ rules: RULES, selection: 'explicit', output: 'zero-diagnostic default' }))
@@ -456,12 +456,12 @@ export default [{
     },
     build: {
       profile: 'release',
-      binary: 'node_modules/@tsrx/oxc/bin/oxlint (all TSX -> in-process oxlint-current declared bin; mixed -> public oxlint-current Node child + target/release/oxc-tsrx)',
+      binary: 'node_modules/@markless/oxc/bin/oxlint (all TSX -> in-process oxlint-current declared bin; mixed -> public oxlint-current Node child + target/release/oxc-tsui)',
       oxcRevision: OXC_REVISION,
     },
     corpus: {
       files: FILES,
-      tsrxShare: TSRX_SHARE,
+      tsuiShare: TSUI_SHARE,
       tsxBytes: tsx.bytes,
       mixedBytes: mixed.bytes,
       tsxSha256: tsx.sha256,
@@ -477,13 +477,13 @@ export default [{
         readFileSync(path.join(packageDirectory(fromTests, 'typescript-eslint'), 'package.json'), 'utf8'),
       ).version,
       oxlint: version(oxlintBin),
-      oxcTsrx: version(nativeLintBin, '--version'),
-      oxcTsrxLauncher: `@tsrx/oxc ${
+      oxcTsui: version(nativeLintBin, '--version'),
+      oxcTsuiLauncher: `@markless/oxc ${
         JSON.parse(readFileSync(path.join(repoRoot, 'packages', 'toolchain', 'package.json'), 'utf8')).version
       }`,
     },
     validation,
-    tools: { eslint, oxlint, oxcTsrx, oxcTsrxMixed },
+    tools: { eslint, oxlint, oxcTsui, oxcTsuiMixed },
     ratios,
     budgets,
     assertions,
@@ -493,7 +493,7 @@ export default [{
   const output = path.join(here, `results-${report.generatedAtUnixMs}.json`)
   writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`)
   console.log(
-    `\nratios: OXC for TSRX / Oxlint ${ratios.oxcTsrxVsOxlint.toFixed(3)}× · ESLint / OXC for TSRX ${ratios.eslintVsOxcTsrx.toFixed(1)}× · mixed / TSX ${ratios.mixedVsTsx.toFixed(3)}×`,
+    `\nratios: OXC for TSUI / Oxlint ${ratios.oxcTsuiVsOxlint.toFixed(3)}× · ESLint / OXC for TSUI ${ratios.eslintVsOxcTsui.toFixed(1)}× · mixed / TSX ${ratios.mixedVsTsx.toFixed(3)}×`,
   )
   console.log(`passed: ${report.passed} -> ${path.relative(repoRoot, output)}`)
 } finally {

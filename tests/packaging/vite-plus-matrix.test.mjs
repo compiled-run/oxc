@@ -4,7 +4,7 @@
  * step, and drives `vp lint`, `vp fmt`, `vp check`, `vp build`, and `vp dev`
  * end to end.
  *
- * This file covers the *compatibility* route, where TSRX owns the `oxlint` and
+ * This file covers the *compatibility* route, where TSUI owns the `oxlint` and
  * `oxfmt` package names. The provider-discovery route, where Vite+ is asked to
  * reach a wrapper it did not install, is a separate lane in
  * tests/packaging/vite-plus-provider.test.mjs. That lane also records the
@@ -32,7 +32,7 @@ const supportedLanes = [
   { name: "current", vitePlusVersion: "1.10.0" },
 ];
 const legacyLane = { name: "legacy", vitePlusVersion: "0.1.20" };
-const legacyMode = process.env.OXC_TSRX_VITE_PLUS_LEGACY;
+const legacyMode = process.env.OXC_TSUI_VITE_PLUS_LEGACY;
 const lanes =
   legacyMode === "only"
     ? [legacyLane]
@@ -145,7 +145,7 @@ async function proveViteDev(vp, consumer, environment) {
     child.once("exit", (status, signal) => resolveExit({ status, signal })),
   );
   const origin = `http://127.0.0.1:${port}`;
-  const appPath = join(consumer, "src/App.tsrx");
+  const appPath = join(consumer, "src/App.tsui");
   try {
     await eventually(async () => {
       const response = await fetch(origin);
@@ -155,7 +155,7 @@ async function proveViteDev(vp, consumer, environment) {
       const response = await fetch(`${origin}/src/main.jsx`);
       assert.equal(response.ok, true);
       const source = await response.text();
-      const match = /["']([^"']*App\.tsrx[^"']*)["']/u.exec(source);
+      const match = /["']([^"']*App\.tsui[^"']*)["']/u.exec(source);
       assert.ok(match, source);
       return new URL(match[1], origin).href;
     }, "Vite-transformed entry import");
@@ -166,7 +166,7 @@ async function proveViteDev(vp, consumer, environment) {
       assert.match(source, /VITE PLUS BUILD/);
       assert.doesNotMatch(source, /@if|@\{/u);
       return source;
-    }, "initial TSRX transform");
+    }, "initial TSUI transform");
     const authored = await readFile(appPath, "utf8");
     await writeFile(appPath, authored.replace("VITE PLUS BUILD", "VITE PLUS DEV"));
     const updated = await eventually(async () => {
@@ -176,7 +176,7 @@ async function proveViteDev(vp, consumer, environment) {
       assert.match(source, /VITE PLUS DEV/);
       assert.doesNotMatch(source, /@if|@\{/u);
       return source;
-    }, "updated TSRX transform");
+    }, "updated TSUI transform");
     assert.notEqual(updated, initial);
   } finally {
     if (process.platform === "win32") {
@@ -225,7 +225,7 @@ function cleanEnvironment(cache) {
   for (const key of Object.keys(environment)) {
     if (
       key === "NODE_PATH" ||
-      key.startsWith("OXC_TSRX_") ||
+      key.startsWith("OXC_TSUI_") ||
       key.startsWith("OXLINT_TSGOLINT") ||
       key.startsWith("VP_")
     ) {
@@ -279,15 +279,15 @@ async function installArtifacts(artifacts, environment) {
 }
 
 async function exerciseLane(lane, artifacts, environment) {
-  const consumer = await mkdtemp(join(tmpdir(), `oxc-tsrx-vite-plus-${lane.name}-`));
+  const consumer = await mkdtemp(join(tmpdir(), `oxc-tsui-vite-plus-${lane.name}-`));
   try {
     const packageJson = {
-      name: `oxc-tsrx-vite-plus-${lane.name}`,
+      name: `oxc-tsui-vite-plus-${lane.name}`,
       private: true,
       type: "module",
       dependencies: {
         "@tsrx/vite-plugin-react": "0.0.72",
-        "@tsrx/oxc": "0.26.0",
+        "@markless/oxc": "0.26.0",
         react: "19.2.7",
         "react-dom": "19.2.7",
         "vite-plus": lane.vitePlusVersion,
@@ -300,10 +300,10 @@ async function exerciseLane(lane, artifacts, environment) {
       { cwd: consumer, env: environment },
     );
     await mustRun(npm, ["ls", "--all"], { cwd: consumer, env: environment });
-    const toolchainRoot = join(consumer, "node_modules/@tsrx/oxc");
+    const toolchainRoot = join(consumer, "node_modules/@markless/oxc");
     const activation = await mustRun(
       process.execPath,
-      [join(toolchainRoot, "bin/oxc-tsrx"), "setup", "--json"],
+      [join(toolchainRoot, "bin/oxc-tsui"), "setup", "--json"],
       { cwd: consumer, env: environment },
     );
     assert.deepEqual(JSON.parse(activation.stdout).changed, [
@@ -339,7 +339,7 @@ async function exerciseLane(lane, artifacts, environment) {
     );
     for (const packagePath of [
       "node_modules/vite-plus",
-      "node_modules/@tsrx/oxc",
+      "node_modules/@markless/oxc",
       "node_modules/oxlint",
       "node_modules/oxfmt",
     ]) {
@@ -352,24 +352,24 @@ async function exerciseLane(lane, artifacts, environment) {
     assert.equal((await realpath(nativeRoot)).startsWith(consumerRoot), true);
     assert.deepEqual(
       Object.keys(packageJson.dependencies).filter((name) =>
-        name.includes("tsrx") || ["oxlint", "oxfmt", "oxc-parser"].includes(name),
+        name.includes("tsui") || ["oxlint", "oxfmt", "oxc-parser"].includes(name),
       ),
-      ["@tsrx/vite-plugin-react", "@tsrx/oxc"],
+      ["@tsrx/vite-plugin-react", "@markless/oxc"],
     );
 
     await writeFile(
       join(consumer, "vite.config.mjs"),
-      `import { tsrxReact } from "@tsrx/vite-plugin-react";
+      `import { tsuiReact } from "@tsrx/vite-plugin-react";
 
 export default {
-  plugins: [tsrxReact()],
+  plugins: [tsuiReact()],
   lint: { rules: { "no-var": "error" } },
   fmt: { singleQuote: true, semi: true },
 };
 `,
     );
     await writeFile(
-      join(consumer, "View.tsrx"),
+      join(consumer, "View.tsui"),
       `export function View( ) @{var count=0;<button>{count}</button>}`,
     );
     await writeFile(join(consumer, "ordinary.tsx"), `export var ordinary={value:1}\n`);
@@ -380,46 +380,46 @@ export default {
     );
     await writeFile(
       join(consumer, "src/main.jsx"),
-      'import { createRoot } from "react-dom/client"; import { App } from "./App.tsrx"; createRoot(document.querySelector("#root")).render(<App />);\n',
+      'import { createRoot } from "react-dom/client"; import { App } from "./App.tsui"; createRoot(document.querySelector("#root")).render(<App />);\n',
     );
     await writeFile(
-      join(consumer, "src/App.tsrx"),
+      join(consumer, "src/App.tsui"),
       'export function App() @{ const label = "VITE PLUS BUILD"; <main>@if (label) { <h1>{label}</h1> }</main> }\n',
     );
 
     const bin = (name) => join(consumer, "node_modules/.bin", name);
-    const lint = await run(bin("vp"), ["lint", "View.tsrx", "ordinary.tsx"], {
+    const lint = await run(bin("vp"), ["lint", "View.tsui", "ordinary.tsx"], {
       cwd: consumer,
       env: environment,
     });
     assert.equal(lint.status, 1, lint.stderr || lint.stdout);
-    assert.match(lint.stdout + lint.stderr, /View\.tsrx/);
+    assert.match(lint.stdout + lint.stderr, /View\.tsui/);
     assert.match(lint.stdout + lint.stderr, /ordinary\.tsx/);
     assert.match(lint.stdout + lint.stderr, /no-var/);
 
-    const format = await run(bin("vp"), ["fmt", "--check", "View.tsrx", "ordinary.tsx"], {
+    const format = await run(bin("vp"), ["fmt", "--check", "View.tsui", "ordinary.tsx"], {
       cwd: consumer,
       env: environment,
     });
     assert.equal(format.status, 1, format.stderr || format.stdout);
-    assert.match(format.stdout + format.stderr, /View\.tsrx/);
+    assert.match(format.stdout + format.stderr, /View\.tsui/);
     assert.match(format.stdout + format.stderr, /ordinary\.tsx/);
 
-    await mustRun(bin("vp"), ["check", "--fix", "View.tsrx", "ordinary.tsx"], {
+    await mustRun(bin("vp"), ["check", "--fix", "View.tsui", "ordinary.tsx"], {
       cwd: consumer,
       env: environment,
     });
-    await mustRun(bin("vp"), ["check", "View.tsrx", "ordinary.tsx"], {
+    await mustRun(bin("vp"), ["check", "View.tsui", "ordinary.tsx"], {
       cwd: consumer,
       env: environment,
     });
-    const [tsrx, tsx] = await Promise.all([
-      readFile(join(consumer, "View.tsrx"), "utf8"),
+    const [tsui, tsx] = await Promise.all([
+      readFile(join(consumer, "View.tsui"), "utf8"),
       readFile(join(consumer, "ordinary.tsx"), "utf8"),
     ]);
-    assert.doesNotMatch(tsrx, /\bvar\b/);
+    assert.doesNotMatch(tsui, /\bvar\b/);
     assert.doesNotMatch(tsx, /\bvar\b/);
-    assert.match(tsrx, /function View\(\) @\{/);
+    assert.match(tsui, /function View\(\) @\{/);
 
     await mustRun(bin("vp"), ["build", "--logLevel", "silent"], {
       cwd: consumer,
@@ -463,8 +463,8 @@ export default {
     assert.equal(vitePlus.version, lane.vitePlusVersion);
     assert.equal(lintCompanion.name, "oxlint");
     assert.equal(formatCompanion.name, "oxfmt");
-    assert.equal(lintCompanion.oxcTsrxCompatibility.provider, "oxc-tsrx");
-    assert.equal(formatCompanion.oxcTsrxCompatibility.provider, "oxc-tsrx");
+    assert.equal(lintCompanion.oxcTsuiCompatibility.provider, "oxc-tsui");
+    assert.equal(formatCompanion.oxcTsuiCompatibility.provider, "oxc-tsui");
 
     return {
       lane: lane.name,
@@ -479,7 +479,7 @@ export default {
         bundledTsgolint: vitePlus.dependencies?.["oxlint-tsgolint"],
       },
       companions: {
-        provider: "oxc-tsrx",
+        provider: "oxc-tsui",
         providerVersion: artifacts.toolchain.manifest.version,
         delegatedOxlint: officialLint.version,
         delegatedOxfmt: officialFormat.version,
@@ -506,10 +506,10 @@ export default {
 test(
   legacyMode === "only"
     ? "legacy Vite+ passes its isolated clean-install compatibility control"
-    : "published Vite+ minimum and current releases pass a clean mixed TSRX toolchain matrix",
+    : "published Vite+ minimum and current releases pass a clean mixed TSUI toolchain matrix",
   { timeout: 240_000 },
   async () => {
-    const directory = await mkdtemp(join(tmpdir(), "oxc-tsrx-vite-plus-matrix-"));
+    const directory = await mkdtemp(join(tmpdir(), "oxc-tsui-vite-plus-matrix-"));
     const artifactsDirectory = join(directory, "artifacts");
     const cache = join(directory, "npm-cache");
     await mkdir(artifactsDirectory, { recursive: true });
@@ -538,7 +538,7 @@ test(
       assert.equal(environment.NODE_PATH, undefined);
       assert.equal(
         Object.keys(environment).some(
-          (key) => key.startsWith("OXC_TSRX_") || key.startsWith("OXLINT_TSGOLINT"),
+          (key) => key.startsWith("OXC_TSUI_") || key.startsWith("OXLINT_TSGOLINT"),
         ),
         false,
       );
@@ -574,7 +574,7 @@ test(
         },
         lanes: results,
       };
-      if (process.env.OXC_TSRX_RETAIN_MATRIX_REPORT === "1") {
+      if (process.env.OXC_TSUI_RETAIN_MATRIX_REPORT === "1") {
         await writeFile(
           join(root, "tests/packaging/vite-plus-matrix-report.json"),
           `${JSON.stringify(report, null, 2)}\n`,

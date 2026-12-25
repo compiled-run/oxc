@@ -1,54 +1,54 @@
 <p align="center">
-  <a href="https://oxc.tsrx.dev">
-    <img alt="OXC for TSRX" width="600" src="https://raw.githubusercontent.com/tsrx-org/oxc/HEAD/.github/assets/readme-hero.png">
+  <a href="https://github.com/compiled-run/oxc">
+    <img alt="OXC for TSUI" width="600" src="https://raw.githubusercontent.com/compiled-run/oxc/HEAD/.github/assets/readme-hero.png">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@tsrx/oxc"><img alt="npm version" src="https://img.shields.io/npm/v/@tsrx/oxc"></a>
-  <a href="https://nodejs.org/en/about/previous-releases"><img alt="supported Node.js versions" src="https://img.shields.io/node/v/@tsrx/oxc"></a>
-  <a href="https://github.com/tsrx-org/oxc/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/tsrx-org/oxc/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://www.npmjs.com/package/@markless/oxc"><img alt="npm version" src="https://img.shields.io/npm/v/@markless/oxc"></a>
+  <a href="https://nodejs.org/en/about/previous-releases"><img alt="supported Node.js versions" src="https://img.shields.io/node/v/@markless/oxc"></a>
+  <a href="https://github.com/compiled-run/oxc/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/compiled-run/oxc/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://discord.gg/HCYpT5QHQR"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join%20the%20community-7289da?logo=discord&logoColor=white"></a>
-  <a href="https://github.com/tsrx-org/oxc/blob/HEAD/LICENSE"><img alt="MIT license" src="https://img.shields.io/npm/l/@tsrx/oxc"></a>
+  <a href="https://github.com/compiled-run/oxc/blob/HEAD/LICENSE"><img alt="MIT license" src="https://img.shields.io/npm/l/@markless/oxc"></a>
 </p>
 
-The official OXC integration for TSRX. `@tsrx/oxc` gives you three tools for
-`.tsrx` files:
+The official OXC integration for TSUI. `@markless/oxc` gives you three tools for
+`.tsui` files:
 
 - a **linter**, which warns you about likely mistakes before you run your code
 - a **formatter**, which fixes spacing and punctuation so every file matches
 - a **parser**, which reads a file into a form your own tools can work with
 
-A `.tsrx` file is TypeScript with HTML-like markup in it, plus blocks like `@if`
+A `.tsui` file is TypeScript with HTML-like markup in it, plus blocks like `@if`
 and `@for` for showing something only sometimes, or once per item in a list.
 [OXC](https://oxc.rs) is a set of fast tools for JavaScript and TypeScript,
-written in Rust. This package teaches them to read `.tsrx` too.
+written in Rust. This package teaches them to read `.tsui` too.
 
-_OXC for TSRX is the official OXC integration maintained by the TSRX project._
+_OXC for TSUI is the official OXC integration maintained by the TSUI project._
 
-[**Docs**](https://oxc.tsrx.dev) &nbsp;·&nbsp; [**Getting started**](https://oxc.tsrx.dev/guide/getting-started) &nbsp;·&nbsp; [**Playground**](https://oxc.tsrx.dev/playground)
+[**Docs**](https://github.com/compiled-run/oxc) &nbsp;·&nbsp; [**Getting started**](https://github.com/compiled-run/oxc/guide/getting-started) &nbsp;·&nbsp; [**Playground**](https://github.com/compiled-run/oxc/playground)
 
 ## Install
 
 ```sh
-npm install --save-dev @tsrx/oxc
+npm install --save-dev @markless/oxc
 ```
 
 That is the whole setup, for the command line and for your editor. You get
 `oxlint` and `oxfmt`, the real [OXC](https://oxc.rs) commands, now able to read
-`.tsrx`, with no config file, no ignore file, and no install script. [Vite+ needs
-one more command](https://oxc.tsrx.dev/guide/getting-started#try-it-with-vite).
+`.tsui`, with no config file, no ignore file, and no install script. [Vite+ needs
+one more command](https://github.com/compiled-run/oxc/guide/getting-started#try-it-with-vite).
 
 You do not need Rust installed: the install downloads a ready-built program for
 your machine, one of eight published for macOS, Linux, and Windows. See
-[Platform support](https://oxc.tsrx.dev/reference/platform-support).
+[Platform support](https://github.com/compiled-run/oxc/reference/platform-support).
 
 ## Usage
 
 ```sh
-npx oxlint src/Cart.tsrx        # Lint the file.
-npx oxfmt --check src/Cart.tsrx # Show what formatting would change.
-npx oxfmt --write src/Cart.tsrx # Apply it.
+npx oxlint src/Cart.tsui        # Lint the file.
+npx oxfmt --check src/Cart.tsui # Show what formatting would change.
+npx oxfmt --write src/Cart.tsui # Apply it.
 ```
 
 Always give these commands a path. A bare `npx oxlint` also checks
@@ -56,53 +56,53 @@ Always give these commands a path. A bare `npx oxlint` also checks
 rewrite files in there.
 
 Your `.js`, `.jsx`, `.ts`, and `.tsx` files go straight to OXC, exactly as they
-would without this package. Only `.tsrx` files do anything TSRX-specific.
+would without this package. Only `.tsui` files do anything TSUI-specific.
 
 ## What works today
 
-These are the TSRX blocks the linter and formatter understand: `@{` blocks,
+These are the TSUI blocks the linter and formatter understand: `@{` blocks,
 `@if` / `@else if` / `@else`, `@for` / `@empty`, `@switch` / `@case` /
 `@default`, `@try` / `@pending` / `@catch`, tags whose name is an expression,
 `<{expression}>`, and plain `<style>` blocks
-([TSRX syntax](https://oxc.tsrx.dev/guide/tsrx-syntax) shows each one). Anything
+([TSUI syntax](https://github.com/compiled-run/oxc/guide/tsui-syntax) shows each one). Anything
 outside that list **fails closed**: the command stops and says what it found and
 where, rather than guessing and maybe producing wrong output.
 
 **This package compiles nothing.** It never builds or runs your app. Turning
-`.tsrx` into something a browser can run is your framework's TSRX plugin's job,
+`.tsui` into something a browser can run is your framework's TSUI plugin's job,
 such as `@tsrx/vite-plugin-react`. See
 [tsrx.dev/getting-started](https://tsrx.dev/getting-started). Without one, your
-build tool reads `.tsrx` as plain TypeScript and stops at the first `@{`.
+build tool reads `.tsui` as plain TypeScript and stops at the first `@{`.
 
 ## In your editor
 
-Install the official OXC extension, `oxc.oxc-vscode`. With `@tsrx/oxc` in the
+Install the official OXC extension, `oxc.oxc-vscode`. With `@markless/oxc` in the
 project there is nothing else to install or configure, and your editor
-underlines the same problems the terminal reports. One catch: the TSRX
-toolchain's own extension owns `.tsrx`, and the OXC extension lists no
+underlines the same problems the terminal reports. One catch: the TSUI
+toolchain's own extension owns `.tsui`, and the OXC extension lists no
 activation event for it, so it does not start on its own. Open any JavaScript,
-TypeScript, or JSON file in the project once, and `.tsrx` works for the rest of
-the session. See the [editor guide](https://oxc.tsrx.dev/integrations/editor).
+TypeScript, or JSON file in the project once, and `.tsui` works for the rest of
+the session. See the [editor guide](https://github.com/compiled-run/oxc/integrations/editor).
 
 ## Using it from your own code
 
 ```js
-import { parseSync } from "@tsrx/oxc/parser";
-import { defineConfig } from "@tsrx/oxc/lint";
-import { format } from "@tsrx/oxc/format";
+import { parseSync } from "@markless/oxc/parser";
+import { defineConfig } from "@markless/oxc/lint";
+import { format } from "@markless/oxc/format";
 ```
 
 The parser hands back the structure of your file and the formatter hands back
 tidied text, so you can build your own tools on the same reader the commands
-use. [Parsing](https://oxc.tsrx.dev/guide/parsing) has the shape it returns.
-None of these compiles `.tsrx` either; that stays your framework's TSRX
+use. [Parsing](https://github.com/compiled-run/oxc/guide/parsing) has the shape it returns.
+None of these compiles `.tsui` either; that stays your framework's TSUI
 plugin's job.
 
 Framework compilers that currently call `@tsrx/core`'s parser can use the
 compatibility facade from the same package:
 
 ```js
-import { parseModule } from "@tsrx/oxc/tsrx-core-compat";
+import { parseModule } from "@markless/oxc/tsui-core-compat";
 ```
 
 It preserves TypeScript fields and supplies the source locations, directive
@@ -111,31 +111,31 @@ keyword origins, comments, and complete scoped-CSS tree expected by
 
 ## Your own JavaScript lint plugins
 
-A plugin listed in `jsPlugins` runs on `.tsrx` from the `oxlint` command and
+A plugin listed in `jsPlugins` runs on `.tsui` from the `oxlint` command and
 inside your editor, but it sees a translated copy of your file rather than the
-TSRX you wrote, so each `.tsrx` file is read once more. The command and the
+TSUI you wrote, so each `.tsui` file is read once more. The command and the
 editor both say when they have done that, and
-`settings.oxcTsrx.jsPluginsOnTsrx: false` turns it off.
+`settings.oxcTsui.jsPluginsOnTsui: false` turns it off.
 
-`oxc-tsrx-lint`, the standalone Rust command, has no Node.js to run a plugin in,
+`oxc-tsui-lint`, the standalone Rust command, has no Node.js to run a plugin in,
 so it refuses `jsPlugins` and names `oxlint` as the command that can.
-`@tsrx/oxc/lint/plugins-dev` is for *writing* a plugin, since it re-exports the
+`@markless/oxc/lint/plugins-dev` is for *writing* a plugin, since it re-exports the
 `RuleTester` from `oxlint`. See [Custom JavaScript
-plugins](https://oxc.tsrx.dev/integrations/custom-js-plugins).
+plugins](https://github.com/compiled-run/oxc/integrations/custom-js-plugins).
 
 ## Documentation
 
-- [Getting started](https://oxc.tsrx.dev/guide/getting-started): install, first file, first run.
-- [Configuration](https://oxc.tsrx.dev/integrations/configuration): every supported setting.
-- [CLI reference](https://oxc.tsrx.dev/reference/cli): commands, flags, and exit codes.
-- [Platform support](https://oxc.tsrx.dev/reference/platform-support): which of the eight published platforms are tested on every change.
-- [Limitations](https://oxc.tsrx.dev/reference/limitations): what is not claimed yet.
-- [Provider protocol](https://oxc.tsrx.dev/architecture/provider-protocol): the `oxc.provider` block, what reads it today, and how a plain install reaches released hosts.
+- [Getting started](https://github.com/compiled-run/oxc/guide/getting-started): install, first file, first run.
+- [Configuration](https://github.com/compiled-run/oxc/integrations/configuration): every supported setting.
+- [CLI reference](https://github.com/compiled-run/oxc/reference/cli): commands, flags, and exit codes.
+- [Platform support](https://github.com/compiled-run/oxc/reference/platform-support): which of the eight published platforms are tested on every change.
+- [Limitations](https://github.com/compiled-run/oxc/reference/limitations): what is not claimed yet.
+- [Provider protocol](https://github.com/compiled-run/oxc/architecture/provider-protocol): the `oxc.provider` block, what reads it today, and how a plain install reaches released hosts.
 
-`@tsrx/oxc` is the only package to depend on. The eight `@tsrx/oxc-*`
+`@markless/oxc` is the only package to depend on. The eight `@markless/oxc-*`
 packages are platform binaries in `optionalDependencies`, and you never name one
 yourself.
 
 ## License
 
-[MIT](https://github.com/tsrx-org/oxc/blob/HEAD/LICENSE).
+[MIT](https://github.com/compiled-run/oxc/blob/HEAD/LICENSE).

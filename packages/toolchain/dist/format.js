@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "pathe";
 import { defineConfig, format as format$1, jsTextToDoc as jsTextToDoc$1 } from "oxfmt-current";
 //#region src/format.ts
-function isTsrx(fileName) {
-	return fileName.split("?")[0].endsWith(".tsrx");
+function isTsui(fileName) {
+	return fileName.split("?")[0].endsWith(".tsui");
 }
 function serializeOptions(options) {
 	if (!options || Object.keys(options).length === 0) return null;
@@ -14,28 +14,28 @@ function serializeOptions(options) {
 	try {
 		json = JSON.stringify(options);
 	} catch (error) {
-		throw new TypeError(`TSRX formatter options must be JSON-serializable: ${error}`);
+		throw new TypeError(`TSUI formatter options must be JSON-serializable: ${error}`);
 	}
-	if (json === void 0) throw new TypeError("TSRX formatter options must be JSON-serializable");
+	if (json === void 0) throw new TypeError("TSUI formatter options must be JSON-serializable");
 	return json;
 }
 async function format(fileName, sourceText, options) {
 	if (typeof fileName !== "string") throw new TypeError("`fileName` must be a string");
 	if (typeof sourceText !== "string") throw new TypeError("`sourceText` must be a string");
-	if (!isTsrx(fileName)) return format$1(fileName, sourceText, options);
+	if (!isTsui(fileName)) return format$1(fileName, sourceText, options);
 	const serialized = serializeOptions(options);
 	let directory = null;
 	const args = [`--stdin-filepath=${fileName}`];
 	try {
 		if (serialized !== null) {
-			directory = await mkdtemp(join(tmpdir(), "oxc-tsrx-format-api-"));
+			directory = await mkdtemp(join(tmpdir(), "oxc-tsui-format-api-"));
 			const config = join(directory, ".oxfmtrc.json");
 			await writeFile(config, serialized);
 			args.unshift(`--config=${config}`);
 		}
 		const native = resolveNativeCommand("format", args);
 		const result = await runCaptured(native.executable, native.args, { input: sourceText });
-		if (result.status !== 0) throw new Error(result.stderr.trim() || `native TSRX formatter exited ${result.status}`);
+		if (result.status !== 0) throw new Error(result.stderr.trim() || `native TSUI formatter exited ${result.status}`);
 		return {
 			code: result.stdout,
 			errors: []
@@ -48,7 +48,7 @@ async function format(fileName, sourceText, options) {
 	}
 }
 async function jsTextToDoc(sourceExt, sourceText, optionsJson, parentContext) {
-	if (sourceExt !== "tsrx" && sourceExt !== ".tsrx") return jsTextToDoc$1(sourceExt, sourceText, optionsJson, parentContext);
+	if (sourceExt !== "tsui" && sourceExt !== ".tsui") return jsTextToDoc$1(sourceExt, sourceText, optionsJson, parentContext);
 	const options = optionsJson ? JSON.parse(optionsJson) : void 0;
 	return format(`snippet.${sourceExt.replace(/^\./, "")}`, sourceText, options);
 }

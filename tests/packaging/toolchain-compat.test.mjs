@@ -121,11 +121,11 @@ function cleanEnvironment(temporary, manager, registry) {
   };
   delete environment.NODE_PATH;
   for (const key of Object.keys(environment)) {
-    if (key.startsWith("OXC_TSRX_") || key.startsWith("OXLINT_TSGOLINT")) {
+    if (key.startsWith("OXC_TSUI_") || key.startsWith("OXLINT_TSGOLINT")) {
       delete environment[key];
     }
   }
-  environment.OXC_TSRX_TEST_PACKAGE_MANAGER = manager;
+  environment.OXC_TSUI_TEST_PACKAGE_MANAGER = manager;
   return environment;
 }
 
@@ -136,7 +136,7 @@ test(
     const availableManagers = packageManagers.filter(available);
     assert.ok(availableManagers.some((manager) => manager.name === "npm"));
 
-    const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-compat-"));
+    const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-compat-"));
     const artifacts = join(temporary, "artifacts");
     const cache = join(temporary, "pack-cache");
     await mkdir(artifacts, { recursive: true });
@@ -152,10 +152,10 @@ test(
           const consumer = join(temporary, `consumer-${manager.name}`);
           await mkdir(consumer, { recursive: true });
           const manifest = {
-            name: `oxc-tsrx-${manager.name}-consumer`,
+            name: `oxc-tsui-${manager.name}-consumer`,
             private: true,
             type: "module",
-            devDependencies: { "@tsrx/oxc": "0.26.0" },
+            devDependencies: { "@markless/oxc": "0.26.0" },
           };
           await writeFile(
             join(consumer, "package.json"),
@@ -172,9 +172,9 @@ test(
               JSON.parse(await readFile(join(consumer, "package.json"), "utf8"))
                 .devDependencies,
             ),
-            ["@tsrx/oxc"],
+            ["@markless/oxc"],
           );
-          const cli = join(consumer, "node_modules/@tsrx/oxc/bin/oxc-tsrx");
+          const cli = join(consumer, "node_modules/@markless/oxc/bin/oxc-tsui");
 
           // The four ways a reader asks this command what it is, before any of
           // them can change the project. `--help` and `--version` are the first
@@ -187,15 +187,15 @@ test(
               cwd: consumer,
               env: environment,
             });
-            assert.match(help.stdout, /^oxc-tsrx\n\nUsage:\n/u, argument);
-            assert.match(help.stdout, /oxc-tsrx setup \[--project <directory>\]/u, argument);
+            assert.match(help.stdout, /^oxc-tsui\n\nUsage:\n/u, argument);
+            assert.match(help.stdout, /oxc-tsui setup \[--project <directory>\]/u, argument);
           }
           for (const argument of ["--version", "-V", "version"]) {
             const version = await mustRun(process.execPath, [cli, argument], {
               cwd: consumer,
               env: environment,
             });
-            assert.equal(version.stdout, `oxc-tsrx ${toolchainVersion}\n`, argument);
+            assert.equal(version.stdout, `oxc-tsui ${toolchainVersion}\n`, argument);
           }
           const unknown = await run(process.execPath, [cli, "frobnicate"], {
             cwd: consumer,
@@ -216,12 +216,12 @@ test(
           assert.ok(firstReport.slots.every((slot) => slot.state === "active"));
 
           // The fourth slot, on the install this package manager actually
-          // wrote. Nothing but `@tsrx/oxc` is installed here, so `.bin/oxlint`
+          // wrote. Nothing but `@markless/oxc` is installed here, so `.bin/oxlint`
           // is already this package's and the editor setting would be noise.
           // This is the assertion that says the detection reads a real shim
           // rather than a fixture, per package manager.
           assert.equal(firstReport.editorSlot.state, "unnecessary");
-          assert.equal(firstReport.editorSlot.linterShim.owner, "@tsrx/oxc");
+          assert.equal(firstReport.editorSlot.linterShim.owner, "@markless/oxc");
           assert.ok(
             ["symlink", "shim-text"].includes(firstReport.editorSlot.linterShim.resolvedBy),
             `${manager.name}: ${firstReport.editorSlot.linterShim.resolvedBy}`,
@@ -271,9 +271,9 @@ test(
               await readFile(join(consumer, "node_modules", name, "package.json"), "utf8"),
             );
             assert.equal(facade.name, name);
-            assert.deepEqual(facade.oxcTsrxCompatibility, {
+            assert.deepEqual(facade.oxcTsuiCompatibility, {
               schemaVersion: 1,
-              provider: "oxc-tsrx",
+              provider: "oxc-tsui",
               providerVersion: "0.26.0",
               capability,
             });
@@ -345,7 +345,7 @@ test(
           // --- the editor slot, with the lookup taken away ------------------
           // A Vite+ project is this shape: `node_modules/.bin/oxlint` belongs to
           // another tool, so the official OXC extension finds that tool and
-          // serves no `.tsrx` diagnostics, with nothing anywhere saying why.
+          // serves no `.tsui` diagnostics, with nothing anywhere saying why.
           // Every `oxlint*` entry the package manager wrote is replaced, which
           // covers the POSIX symlink and the Windows `.cmd`/`.ps1` text shims in
           // one step.
@@ -371,7 +371,7 @@ test(
           assert.equal(editorSetup.editorSlot.state, "active");
           assert.ok(editorSetup.changed.includes("oxc.path.oxlint"));
           assert.deepEqual(JSON.parse(await readFile(settings, "utf8")), {
-            "oxc.path.oxlint": "node_modules/@tsrx/oxc/bin/oxlint",
+            "oxc.path.oxlint": "node_modules/@markless/oxc/bin/oxlint",
           });
 
           const settled = await readFile(settings, "utf8");
@@ -390,7 +390,7 @@ test(
             "{",
             "  // team-wide",
             '  "editor.tabSize": 2,',
-            '  "oxc.path.oxlint": "node_modules/@tsrx/oxc/bin/oxlint",',
+            '  "oxc.path.oxlint": "node_modules/@markless/oxc/bin/oxlint",',
             '  "files.eol": "\\n",',
             "}",
             "",
@@ -424,11 +424,11 @@ test(
 );
 
 /**
- * tsrx-org/oxc#69. A project that declares the official `oxlint` package itself
+ * old report 69. A project that declares the official `oxlint` package itself
  * is the layout the bridge used to refuse outright. That package keeps its slot
  * and its command name, which is right; what was wrong is that `setup` stopped
  * there, so the editor never got the one key that makes the official extension
- * serve `.tsrx`. The slot is now reported as a `collision` of kind
+ * serve `.tsui`. The slot is now reported as a `collision` of kind
  * `direct-dependency`, with prose saying what that means, and everything else
  * `setup` does still happens: the other facades, and the editor key whenever
  * `node_modules/.bin/oxlint` is not this package's launcher. Under pnpm it is
@@ -448,7 +448,7 @@ test(
         "utf8",
       ),
     ).version;
-    const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-compat-direct-"));
+    const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-compat-direct-"));
     const artifacts = join(temporary, "artifacts");
     const cache = join(temporary, "pack-cache");
     await mkdir(artifacts, { recursive: true });
@@ -462,10 +462,10 @@ test(
           join(consumer, "package.json"),
           `${JSON.stringify(
             {
-              name: `oxc-tsrx-${manager.name}-direct-consumer`,
+              name: `oxc-tsui-${manager.name}-direct-consumer`,
               private: true,
               type: "module",
-              devDependencies: { "@tsrx/oxc": "0.26.0", oxlint: officialVersion },
+              devDependencies: { "@markless/oxc": "0.26.0", oxlint: officialVersion },
             },
             null,
             2,
@@ -476,7 +476,7 @@ test(
           cwd: consumer,
           env: environment,
         });
-        const cli = join(consumer, "node_modules/@tsrx/oxc/bin/oxc-tsrx");
+        const cli = join(consumer, "node_modules/@markless/oxc/bin/oxc-tsui");
         const officialManifest = join(consumer, "node_modules/oxlint/package.json");
         const officialBefore = await readFile(officialManifest, "utf8");
 
@@ -491,8 +491,8 @@ test(
         const prose = (await mustRun(process.execPath, [cli, "status"], { cwd: consumer, env: environment })).stdout;
         assert.match(prose, /oxlint: +collision/u, manager.name);
         assert.match(prose, /declared in your package\.json/u, manager.name);
-        assert.match(prose, /does not read \.tsrx files/u, manager.name);
-        assert.match(prose, /oxc-tsrx-lint/u, manager.name);
+        assert.match(prose, /does not read \.tsui files/u, manager.name);
+        assert.match(prose, /oxc-tsui-lint/u, manager.name);
 
         const setup = JSON.parse(
           (await mustRun(process.execPath, [cli, "setup", "--json"], { cwd: consumer, env: environment })).stdout,
@@ -513,7 +513,7 @@ test(
         assert.ok(setup.unchanged.includes("oxlint"), manager.name);
 
         const editor = setup.editorSlot;
-        if (editor.linterShim.owner === "@tsrx/oxc") {
+        if (editor.linterShim.owner === "@markless/oxc") {
           // npm links this package's launcher, which composes for --lsp on its own.
           assert.equal(editor.state, "unnecessary", manager.name);
         } else {
@@ -521,7 +521,7 @@ test(
           assert.equal(editor.state, "active", `${manager.name}: ${JSON.stringify(editor)}`);
           assert.deepEqual(
             JSON.parse(await readFile(join(consumer, ".vscode/settings.json"), "utf8")),
-            { "oxc.path.oxlint": "node_modules/@tsrx/oxc/bin/oxlint" },
+            { "oxc.path.oxlint": "node_modules/@markless/oxc/bin/oxlint" },
             manager.name,
           );
         }

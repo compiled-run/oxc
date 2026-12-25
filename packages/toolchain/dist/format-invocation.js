@@ -82,10 +82,10 @@ function canRunCanonicalOxfmt(args, cwd = process.cwd()) {
 	const invocation = parseOxfmtInvocation(args);
 	if (invocation.delegateOnly) return true;
 	if (!invocation.known) return false;
-	if (invocation.stdinFilepath !== null) return invocation.stdinFilepath.length > 0 && !invocation.stdinFilepath.split("?")[0].endsWith(".tsrx");
+	if (invocation.stdinFilepath !== null) return invocation.stdinFilepath.length > 0 && !invocation.stdinFilepath.split("?")[0].endsWith(".tsui");
 	if (invocation.positionals.length === 0) return false;
 	return invocation.positionals.every((argument) => {
-		if (argument.split("?")[0].endsWith(".tsrx")) return false;
+		if (argument.split("?")[0].endsWith(".tsui")) return false;
 		try {
 			return statSync(resolve(cwd, argument)).isFile();
 		} catch {

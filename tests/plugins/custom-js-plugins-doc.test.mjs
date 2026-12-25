@@ -22,7 +22,7 @@ const transcriptsPath = join(root, "docs/terminal-transcripts.json");
 const companion = join(root, "packages/toolchain/bin/oxlint");
 const toolchain = join(root, "packages/toolchain");
 // Same resolution order as tests/config/native-lint-config.test.mjs.
-const binary = resolve(process.env.OXLINT_BIN ?? join(root, "target/release/oxc-tsrx"));
+const binary = resolve(process.env.OXLINT_BIN ?? join(root, "target/release/oxc-tsui"));
 const eslintCli = join(
   dirname(require.resolve("eslint/package.json", { paths: [join(root, "tests")] })),
   "bin/eslint.js",
@@ -75,7 +75,7 @@ function run(cwd, executable, args, environment = process.env) {
 function oxlint(cwd, args) {
   return run(cwd, process.execPath, [companion, ...args], {
     ...process.env,
-    OXC_TSRX_LINT_BIN: binary,
+    OXC_TSUI_LINT_BIN: binary,
   });
 }
 
@@ -83,7 +83,7 @@ function oxlint(cwd, args) {
 // environment: the compact `agent` form inside a coding agent, GitHub's
 // annotations when GITHUB_ACTIONS is exactly `true`, and the graphical form with
 // source excerpts otherwise. The rule is restated here independently of
-// packages/toolchain/dist/lint-cli.js, which reproduces it so a composed `.tsrx`
+// packages/toolchain/dist/lint-cli.js, which reproduces it so a composed `.tsui`
 // batch and an ordinary one answer in the same shape. These assertions ask for
 // the diagnostic in whichever reporter this environment selects rather than
 // pinning one, because a divergence between the two is a real defect on a
@@ -133,29 +133,29 @@ function diagnosticPattern(reporter, { file, line = "\\d+", column = "\\d+", sev
   return new RegExp(`${title}:[\\s\\S]*?,-\\[${escaped}:${line}:${column}\\]`, "u");
 }
 
-// The page's project is the examples directory plus an installed oxc-tsrx. The
+// The page's project is the examples directory plus an installed oxc-tsui. The
 // only edit is the parser adapter's import specifier, which the page itself
 // tells the reader to change; docs/generate-transcripts.mjs makes the same swap.
 async function makeProject() {
-  const project = await mkdtemp(join(tmpdir(), "oxc-tsrx-custom-plugins-doc-"));
+  const project = await mkdtemp(join(tmpdir(), "oxc-tsui-custom-plugins-doc-"));
   await cp(examples, project, { recursive: true });
-  const adapter = join(project, "tsrx-eslint-parser.mjs");
+  const adapter = join(project, "tsui-eslint-parser.mjs");
   const source = await readFile(adapter, "utf8");
   const swapped = source.replace(
     '"../../packages/toolchain/dist/parser.js"',
-    '"@tsrx/oxc/parser"',
+    '"@markless/oxc/parser"',
   );
   assert.notEqual(swapped, source, "the adapter's relative parser import moved");
   await writeFile(adapter, swapped);
-  await mkdir(join(project, "node_modules/@tsrx"), { recursive: true });
-  await symlink(toolchain, join(project, "node_modules/@tsrx/oxc"), "dir");
+  await mkdir(join(project, "node_modules/@tsui"), { recursive: true });
+  await symlink(toolchain, join(project, "node_modules/@markless/oxc"), "dir");
   return project;
 }
 
 test("the native binary the page's commands need is built", () => {
   assert.ok(
     existsSync(binary),
-    `missing ${binary}. Build it with:\n  cargo build --release --locked -p oxc_tsrx_cli --bins\nor point OXLINT_BIN at an existing binary.`,
+    `missing ${binary}. Build it with:\n  cargo build --release --locked -p oxc_tsui_cli --bins\nor point OXLINT_BIN at an existing binary.`,
   );
 });
 
@@ -191,7 +191,7 @@ test("the Vite+ section still answers the questions it exists for", () => {
   assert.ok(viteStart >= 0, `the page lost its "${VITE_HEADING}" section`);
   assert.ok(viteEnd > viteStart, "the Vite+ section never ends");
   const section = page.slice(viteStart, viteEnd);
-  // Two facts a plugin author cannot guess, and one pointer. The TSRX language
+  // Two facts a plugin author cannot guess, and one pointer. The TSUI language
   // prerequisites moved to the Vite+ page, which this section links.
   assert.match(
     section,
@@ -284,19 +284,19 @@ test("the page prints no hand-typed terminal output", () => {
       continue;
     }
     assert.ok(
-      ["js", "json", "jsonc", "tsrx", "tsx", "ts", "rust"].includes(fence.lang),
+      ["js", "json", "jsonc", "tsui", "tsx", "ts", "rust"].includes(fence.lang),
       `fence with language "${fence.lang}" looks like pasted terminal output; use <!-- terminal-demo:NAME -->`,
     );
   }
 });
 
-// The refusal did not disappear when JS plugins started running on `.tsrx`; it
+// The refusal did not disappear when JS plugins started running on `.tsui`; it
 // moved. It is now what you get if you switch the projection lane off, or if you
 // drive the native lint target directly instead of through `oxlint`. The page
 // still has to print it in the exact words the source writes, because a reader
 // who sees it needs to recognise it.
 const REFUSAL_PATTERN =
-  /"(JavaScript plugins are not hosted by the native TSRX lint target itself:[^"]*)"/;
+  /"(JavaScript plugins are not hosted by the native TSUI lint target itself:[^"]*)"/;
 
 test("the page prints the native refusal exactly as the source writes it", async () => {
   const rust = await readFile(rejectionSource, "utf8");
@@ -307,8 +307,8 @@ test("the page prints the native refusal exactly as the source writes it", async
   );
   const message = quoted[1];
 
-  const optOut = transcripts.demos?.["custom-plugins-tsrx-opt-out"];
-  assert.ok(optOut, "the .tsrx opt-out demo is missing");
+  const optOut = transcripts.demos?.["custom-plugins-tsui-opt-out"];
+  assert.ok(optOut, "the .tsui opt-out demo is missing");
   assert.ok(
     optOut.transcript.some((entry) => entry.output.includes(message)),
     "the captured opt-out transcript no longer contains the native refusal",
@@ -323,18 +323,18 @@ test("the page prints the native refusal exactly as the source writes it", async
   }
 });
 
-test("the page no longer claims a JavaScript plugin cannot run on .tsrx", async () => {
+test("the page no longer claims a JavaScript plugin cannot run on .tsui", async () => {
   const rust = await readFile(rejectionSource, "utf8");
   assert.ok(
     !rust.includes("does not expose its zero-copy plugin host"),
     "the refusal still asserts a claim the projection lane disproves",
   );
   assert.ok(
-    !page.includes("a JavaScript plugin does not run on `.tsrx`"),
+    !page.includes("a JavaScript plugin does not run on `.tsui`"),
     "the page still describes the removed wall",
   );
   assert.ok(
-    transcripts.demos?.["custom-plugins-tsrx-wall"] === undefined,
+    transcripts.demos?.["custom-plugins-tsui-wall"] === undefined,
     "the captured wall transcript outlived the wall",
   );
 });
@@ -346,10 +346,10 @@ test("the editor page documents the editor half of the lane", async () => {
   assert.match(editor, /jsPlugins/u, "the editor page never mentions jsPlugins");
   assert.match(
     editor,
-    /parses every linted \.tsrx file once more|extra parse of each `\.tsrx` file/u,
+    /parses every linted \.tsui file once more|extra parse of each `\.tsui` file/u,
     "the editor page does not disclose the extra parse",
   );
-  assert.match(editor, /jsPluginsOnTsrx/u, "the editor page omits the opt-out key");
+  assert.match(editor, /jsPluginsOnTsui/u, "the editor page omits the opt-out key");
   assert.match(
     editor,
     /context\.filename/u,
@@ -369,14 +369,14 @@ test("the editor page documents the editor half of the lane", async () => {
   );
 });
 
-test("no page still claims a plain install serves .tsrx before activation", async () => {
+test("no page still claims a plain install serves .tsui before activation", async () => {
   for (const path of [editorPagePath, readmePath]) {
     // Prose wraps at 80 columns, so match against a single-line copy: a phrase
     // must not stop counting because a rewrap split it across two lines.
     const text = (await readFile(path, "utf8")).replaceAll(/\s+/gu, " ");
     // Every page that promises editor diagnostics has to name the activation
-    // step in the same breath, because the TSRX toolchain's extension owns
-    // `.tsrx` under its own language id and the official OXC extension
+    // step in the same breath, because the TSUI toolchain's extension owns
+    // `.tsui` under its own language id and the official OXC extension
     // activates on neither. The id itself is that extension's to name, so the
     // pages describe the ownership rather than pinning the string.
     assert.match(
@@ -386,26 +386,26 @@ test("no page still claims a plain install serves .tsrx before activation", asyn
     );
     assert.match(
       text,
-      /(claims|contributes|owns) `\.tsrx`/u,
-      `${path} does not name the extension that owns .tsrx`,
+      /(claims|contributes|owns) `\.tsui`/u,
+      `${path} does not name the extension that owns .tsui`,
     );
   }
 });
 
-test("the pages that describe the .tsrx lint boundary no longer wall off plugins", async () => {
+test("the pages that describe the .tsui lint boundary no longer wall off plugins", async () => {
   const claims = [
     // Each entry is a page and a phrase that was true before this lane shipped.
-    [join(root, "docs/reference/limitations.md"), /JavaScript lint plugins do not run in the native TSRX CLI/u],
-    [join(root, "docs/integrations/configuration.md"), /JavaScript plugins \(`jsPlugins`\) on the `\.tsrx` lane\./u],
-    [join(root, "packages/toolchain/README.md"), /They are not a\s+host that executes one against `\.tsrx`/u],
-    [readmePath, /On `\.tsrx` they fail loudly/u],
+    [join(root, "docs/reference/limitations.md"), /JavaScript lint plugins do not run in the native TSUI CLI/u],
+    [join(root, "docs/integrations/configuration.md"), /JavaScript plugins \(`jsPlugins`\) on the `\.tsui` lane\./u],
+    [join(root, "packages/toolchain/README.md"), /They are not a\s+host that executes one against `\.tsui`/u],
+    [readmePath, /On `\.tsui` they fail loudly/u],
   ];
   for (const [path, stale] of claims) {
     const text = await readFile(path, "utf8");
     assert.doesNotMatch(text, stale, `${path} still describes the removed wall`);
     assert.match(
       text,
-      /jsPluginsOnTsrx|extra parse|once more/u,
+      /jsPluginsOnTsui|extra parse|once more/u,
       `${path} describes the lane without its cost`,
     );
   }
@@ -417,7 +417,7 @@ test("the pages that describe the .tsrx lint boundary no longer wall off plugins
 // `--lsp` mode the official OXC extension speaks. A position that disagrees
 // between the two is the failure this catches.
 async function makeWalkthroughProject() {
-  const project = await mkdtemp(join(tmpdir(), "oxc-tsrx-walkthrough-doc-"));
+  const project = await mkdtemp(join(tmpdir(), "oxc-tsui-walkthrough-doc-"));
   await cp(join(examples, "vite-plus"), project, { recursive: true });
   // vite.config.ts is the `vp lint` half. It needs Vite+ to run, which this
   // suite does not install, so it ships unexecuted: the docs link to it rather
@@ -428,31 +428,31 @@ async function makeWalkthroughProject() {
   await writeFile(
     join(project, "package.json"),
     `${JSON.stringify(
-      { name: "my-app", private: true, type: "module", devDependencies: { "@tsrx/oxc": "0.26.0" } },
+      { name: "my-app", private: true, type: "module", devDependencies: { "@markless/oxc": "0.26.0" } },
       null,
       2,
     )}\n`,
   );
-  await mkdir(join(project, "node_modules/@tsrx"), { recursive: true });
-  await symlink(toolchain, join(project, "node_modules/@tsrx/oxc"), "dir");
+  await mkdir(join(project, "node_modules/@tsui"), { recursive: true });
+  await symlink(toolchain, join(project, "node_modules/@markless/oxc"), "dir");
   return project;
 }
 
 test("the fresh-scaffold walkthrough reports on both file types, at the printed positions", async (t) => {
   if (!existsSync(binary)) {
     assert.fail(
-      `missing ${binary}. Build it with: cargo build --release --locked -p oxc_tsrx_cli --bins`,
+      `missing ${binary}. Build it with: cargo build --release --locked -p oxc_tsui_cli --bins`,
     );
   }
   const project = await makeWalkthroughProject();
   // The page prints these two positions in prose, so they are the contract.
-  const tsrx = { file: "src/Greeting.tsrx", line: 5, column: 9 };
+  const tsui = { file: "src/Greeting.tsui", line: 5, column: 9 };
   const tsx = { file: "src/Panel.tsx", line: 2, column: 19 };
   try {
     await t.test("one command, one top-level jsPlugins, both halves", async () => {
       const result = await oxlint(project, ["src"]);
       assert.equal(result.code, 0, result.stdout + result.stderr);
-      for (const { file, line, column } of [tsrx, tsx]) {
+      for (const { file, line, column } of [tsui, tsx]) {
         assert.match(
           result.stdout + result.stderr,
           diagnosticPattern(composedReporter, {
@@ -467,21 +467,21 @@ test("the fresh-scaffold walkthrough reports on both file types, at the printed 
       }
       assert.match(
         result.stderr,
-        /^oxlint \(oxc-tsrx\): running JS plugins on 1 \.tsrx file\(s\)/mu,
+        /^oxlint \(oxc-tsui\): running JS plugins on 1 \.tsui file\(s\)/mu,
         `expected the extra-parse disclosure on stderr, got:\n${result.stderr}`,
       );
     });
 
     await t.test("the same rule, at the same position, from the language server", async () => {
-      const source = await readFile(join(project, tsrx.file), "utf8");
-      const uri = pathToFileUri(join(project, tsrx.file));
+      const source = await readFile(join(project, tsui.file), "utf8");
+      const uri = pathToFileUri(join(project, tsui.file));
       const client = new LspClient(process.execPath, {
         args: [companion, "--lsp"],
         cwd: project,
         // In a reader's project both of these are the installed native package.
         // This repository builds it, so the two source-development overrides
         // point the multiplexer's lint and server halves at that build.
-        env: { ...process.env, OXC_TSRX_LINT_BIN: binary, OXC_TSRX_LSP_BIN: binary },
+        env: { ...process.env, OXC_TSUI_LINT_BIN: binary, OXC_TSUI_LSP_BIN: binary },
       });
       try {
         await client.initialize(pathToFileUri(project));
@@ -504,7 +504,7 @@ test("the fresh-scaffold walkthrough reports on both file types, at the printed 
         assert.equal(mine.length, 1, JSON.stringify(published.params.diagnostics, null, 2));
         assert.deepEqual(
           mine[0].range.start,
-          { line: tsrx.line - 1, character: tsrx.column - 1 },
+          { line: tsui.line - 1, character: tsui.column - 1 },
           "the editor and the command line disagree about where the rule fired",
         );
         await client.close();
@@ -541,19 +541,19 @@ test("the fresh-scaffold walkthrough reports on both file types, at the printed 
 test("the page's commands really do what the page says", async (t) => {
   if (!existsSync(binary)) {
     assert.fail(
-      `missing ${binary}. Build it with: cargo build --release --locked -p oxc_tsrx_cli --bins`,
+      `missing ${binary}. Build it with: cargo build --release --locked -p oxc_tsui_cli --bins`,
     );
   }
   const project = await makeProject();
   try {
-    await t.test("oxlint lints .tsrx with a built-in rule and no config", async () => {
+    await t.test("oxlint lints .tsui with a built-in rule and no config", async () => {
       await rm(join(project, ".oxlintrc.json"));
-      const result = await oxlint(project, ["src/TaskList.tsrx"]);
+      const result = await oxlint(project, ["src/TaskList.tsui"]);
       assert.equal(result.code, 0, result.stderr);
       assert.match(
         result.stdout,
         diagnosticPattern(composedReporter, {
-          file: "src/TaskList.tsrx",
+          file: "src/TaskList.tsui",
           line: 4,
           column: 3,
           severity: "warning",
@@ -574,26 +574,26 @@ test("the page's commands really do what the page says", async (t) => {
         diagnosticPattern(canonicalReporter, {
           file: "src/TaskRow.tsx",
           severity: "error",
-          code: "tsrx-demo(require-keyed-map)",
+          code: "tsui-demo(require-keyed-map)",
         }),
         result.stdout + result.stderr,
       );
     });
 
-    await t.test("oxlint runs the same plugin on .tsrx, and says what it cost", async () => {
-      const result = await oxlint(project, ["src/TaskList.tsrx"]);
-      // `require-keyed-map` looks for `.map()`, and TaskList.tsrx has an `@for`
+    await t.test("oxlint runs the same plugin on .tsui, and says what it cost", async () => {
+      const result = await oxlint(project, ["src/TaskList.tsui"]);
+      // `require-keyed-map` looks for `.map()`, and TaskList.tsui has an `@for`
       // block, so the rule runs and finds nothing. The page says exactly that.
       assert.equal(result.code, 0, result.stdout + result.stderr);
       assert.match(
         result.stderr,
-        /^oxlint \(oxc-tsrx\): running JS plugins on 1 \.tsrx file\(s\)/mu,
+        /^oxlint \(oxc-tsui\): running JS plugins on 1 \.tsui file\(s\)/mu,
         `expected the extra-parse disclosure on stderr, got:\n${result.stderr}`,
       );
       assert.match(
         result.stdout + result.stderr,
         diagnosticPattern(composedReporter, {
-          file: "src/TaskList.tsrx",
+          file: "src/TaskList.tsui",
           line: 4,
           column: 3,
           severity: "warning",
@@ -603,27 +603,27 @@ test("the page's commands really do what the page says", async (t) => {
       );
     });
 
-    await t.test("the page's own src/TaskFeed.tsrx really reports the plugin rule", async () => {
+    await t.test("the page's own src/TaskFeed.tsui really reports the plugin rule", async () => {
       // The fence the page tells you to add is executed here rather than
       // trusted, because it is the one file on the page that is not mirrored in
       // examples/custom-js-plugins.
-      const fence = page.match(/`src\/TaskFeed\.tsrx`:\r?\n\r?\n```tsrx\r?\n([\s\S]*?)^```/mu);
-      assert.ok(fence, "the page stopped telling readers to add src/TaskFeed.tsrx");
-      await writeFile(join(project, "src/TaskFeed.tsrx"), fence[1]);
-      const result = await oxlint(project, ["src/TaskFeed.tsrx"]);
+      const fence = page.match(/`src\/TaskFeed\.tsui`:\r?\n\r?\n```tsui\r?\n([\s\S]*?)^```/mu);
+      assert.ok(fence, "the page stopped telling readers to add src/TaskFeed.tsui");
+      await writeFile(join(project, "src/TaskFeed.tsui"), fence[1]);
+      const result = await oxlint(project, ["src/TaskFeed.tsui"]);
       assert.equal(result.code, 1, result.stdout + result.stderr);
       assert.match(
         result.stdout + result.stderr,
         diagnosticPattern(composedReporter, {
-          file: "src/TaskFeed.tsrx",
+          file: "src/TaskFeed.tsui",
           line: 4,
           column: 36,
           severity: "error",
-          code: "tsrx-demo(require-keyed-map)",
+          code: "tsui-demo(require-keyed-map)",
         }),
         result.stdout + result.stderr,
       );
-      await rm(join(project, "src/TaskFeed.tsrx"));
+      await rm(join(project, "src/TaskFeed.tsui"));
     });
 
     await t.test("the settings opt-out restores the native refusal with exit 2", async () => {
@@ -632,10 +632,10 @@ test("the page's commands really do what the page says", async (t) => {
       const config = JSON.parse(await readFile(join(project, ".oxlintrc.json"), "utf8"));
       await writeFile(
         join(project, ".oxlintrc.json"),
-        JSON.stringify({ ...config, settings: { oxcTsrx: { jsPluginsOnTsrx: false } } }, null, 2),
+        JSON.stringify({ ...config, settings: { oxcTsui: { jsPluginsOnTsui: false } } }, null, 2),
       );
       try {
-        const result = await oxlint(project, ["src/TaskList.tsrx"]);
+        const result = await oxlint(project, ["src/TaskList.tsui"]);
         assert.equal(result.code, 2, result.stdout);
         assert.ok(
           result.stderr.includes(message),
@@ -646,11 +646,11 @@ test("the page's commands really do what the page says", async (t) => {
       }
     });
 
-    await t.test("the ESLint escape hatch reports both tsrx-demo rules", async () => {
-      const result = await run(project, process.execPath, [eslintCli, "src/TaskList.tsrx"]);
+    await t.test("the ESLint escape hatch reports both tsui-demo rules", async () => {
+      const result = await run(project, process.execPath, [eslintCli, "src/TaskList.tsui"]);
       assert.equal(result.code, 1, result.stderr);
-      assert.match(result.stdout, /warning.+tsrx-demo\/no-tsrx-if/u);
-      assert.match(result.stdout, /error.+tsrx-demo\/require-keyed-for/u);
+      assert.match(result.stdout, /warning.+tsui-demo\/no-tsui-if/u);
+      assert.match(result.stdout, /error.+tsui-demo\/require-keyed-for/u);
     });
   } finally {
     await rm(project, { recursive: true, force: true });

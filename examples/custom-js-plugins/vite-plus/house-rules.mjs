@@ -1,6 +1,6 @@
 // A house rule: an ordinary Oxlint JavaScript plugin. The default export is
 // `{ meta, rules }`, and each rule's `create(context)` returns a visitor keyed
-// by AST node type. Nothing here is TSRX-specific.
+// by AST node type. Nothing here is TSUI-specific.
 
 const noInlineStyleObject = {
   meta: {

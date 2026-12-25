@@ -6,11 +6,11 @@ use oxc_span::{GetSpan, Span};
 
 use crate::DynamicTagContract;
 
-/// `@tsrx/core`'s message for a dynamic tag expression that isn't one of the allowed forms.
+/// The reference parser's message for a dynamic tag expression that isn't one of the allowed forms.
 pub const DYNAMIC_TAG_EXPRESSION_MESSAGE: &str = "A dynamic tag expression must be an identifier, a member access such as `props.as` or `registry[name]`, or a string literal. Compute anything else before the element: `const Tag = c ? Child : Fallback;`, then `<{Tag} />`.";
 
-/// `@tsrx/core`'s diagnostic code for a dynamic tag expression that isn't one of the allowed forms.
-pub const DYNAMIC_TAG_EXPRESSION_CODE: &str = "TSRX2014";
+/// The reference parser's diagnostic code for a dynamic tag expression that isn't one of the allowed forms.
+pub const DYNAMIC_TAG_EXPRESSION_CODE: &str = "TSUI2014";
 
 /// The part of one dynamic tag expression that isn't an allowed form, in projected-source bytes.
 ///
@@ -27,10 +27,10 @@ pub struct InvalidDynamicTag {
 }
 
 /// Validates the dynamic-tag scaffolds of a toolchain (format or lint) projection and returns the
-/// authored expressions `@tsrx/core` reports, in toolchain-projection bytes.
+/// authored expressions the reference parser reports, in toolchain-projection bytes.
 ///
 /// The toolchain lanes format and lint a file whose dynamic tag expressions the parser only
-/// reports, as `@tsrx/core` formatters do, so only the scaffold contract can fail here. The lint
+/// reports, as the reference parser formatters do, so only the scaffold contract can fail here. The lint
 /// lane surfaces the reports as error diagnostics, as core's editor tooling does. The toolchain
 /// projection writes the expression as `{expression}`, without the parser projection's generated
 /// parentheses, so every parenthesis inside the container is authored.
@@ -42,11 +42,11 @@ pub(crate) fn find_invalid_dynamic_tags(
     validate(program, contract, &[], false)
 }
 
-/// Why a TSRX dynamic-tag scaffold did not validate against the parsed OXC AST.
+/// Why a TSUI dynamic-tag scaffold did not validate against the parsed OXC AST.
 ///
 /// Every variant describes an inconsistent scaffold contract, which is a projector or adapter
 /// defect rather than anything an author wrote. An authored expression that isn't an allowed tag
-/// form is no error: `@tsrx/core` reports it without changing the parse, so it comes back as an
+/// form is no error: the reference parser reports it without changing the parse, so it comes back as an
 /// [`InvalidDynamicTag`] next to a valid scaffold.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DynamicTagError {
@@ -81,32 +81,32 @@ impl fmt::Display for DynamicTagError {
                 formatter.write_str("unordered synthetic callee span contract")
             }
             Self::CountExceedsAddressableMemory => {
-                formatter.write_str("TSRX dynamic-tag count exceeds addressable memory")
+                formatter.write_str("TSUI dynamic-tag count exceeds addressable memory")
             }
             Self::EmptyContract => {
-                formatter.write_str("invalid empty TSRX dynamic-tag scaffold contract")
+                formatter.write_str("invalid empty TSUI dynamic-tag scaffold contract")
             }
-            Self::MalformedScaffold => formatter.write_str("malformed TSRX dynamic-tag scaffold"),
+            Self::MalformedScaffold => formatter.write_str("malformed TSUI dynamic-tag scaffold"),
             Self::InvalidScaffold { index } => {
-                write!(formatter, "invalid TSRX dynamic-tag scaffold {index}")
+                write!(formatter, "invalid TSUI dynamic-tag scaffold {index}")
             }
             Self::LostScaffold { index } => {
-                write!(formatter, "OXC parse lost TSRX dynamic-tag scaffold {index}")
+                write!(formatter, "OXC parse lost TSUI dynamic-tag scaffold {index}")
             }
             Self::MismatchedEndScaffold { index } => {
-                write!(formatter, "mismatched TSRX dynamic-tag end scaffold {index}")
+                write!(formatter, "mismatched TSUI dynamic-tag end scaffold {index}")
             }
             Self::MalformedAttribute { index } => {
-                write!(formatter, "malformed TSRX dynamic-tag attribute {index}")
+                write!(formatter, "malformed TSUI dynamic-tag attribute {index}")
             }
             Self::MismatchedAttribute { index } => {
-                write!(formatter, "mismatched TSRX dynamic-tag attribute {index}")
+                write!(formatter, "mismatched TSUI dynamic-tag attribute {index}")
             }
             Self::MissingExpression { index } => {
-                write!(formatter, "missing TSRX dynamic-tag expression {index}")
+                write!(formatter, "missing TSUI dynamic-tag expression {index}")
             }
             Self::MissingEndScaffold { index } => {
-                write!(formatter, "missing TSRX dynamic-tag end scaffold {index}")
+                write!(formatter, "missing TSUI dynamic-tag end scaffold {index}")
             }
         }
     }
@@ -225,7 +225,7 @@ impl<'a> Visit<'a> for DynamicTagValidator<'_> {
         let parts = DynamicTagParts { source: self.source, authored };
         let invalid = parts.invalid_part(expression);
         self.seen[index] = true;
-        // `@tsrx/core` checks an opening tag once its name is parsed, so a dynamic tag nested in
+        // The reference parser checks an opening tag once its name is parsed, so a dynamic tag nested in
         // the name expression reports first. A nested tag in the closing name is a child here and
         // reports after, as it does there.
         walk::walk_jsx_opening_element(self, element);
@@ -303,7 +303,7 @@ fn scaffold_ordinal(name: &str, prefix: &str, kind: char, suffix: bool) -> Optio
     digits.parse().ok()
 }
 
-/// `@tsrx/core`'s `find_invalid_dynamic_tag_part` over OXC's AST.
+/// The reference parser's `find_invalid_dynamic_tag_part` over OXC's AST.
 ///
 /// A dynamic tag expression is an identifier, a member access chain that starts at an identifier
 /// or `this` and whose computed keys are identifiers, string or number literals, or member

@@ -16,7 +16,7 @@ async function waitFor(read, predicate, label, timeout = 7000) {
 
 async function run() {
   assert.equal(
-    vscode.extensions.getExtension("thejackshelton.oxc-tsrx-vscode"),
+    vscode.extensions.getExtension("thejackshelton.oxc-tsui-vscode"),
     undefined,
     "the companion extension must not be installed in this proof",
   );
@@ -24,7 +24,7 @@ async function run() {
   assert.ok(extension, "the official OXC extension is not installed in the test host");
   const config = await vscode.workspace.openTextDocument(
     vscode.Uri.file(
-      join(dirname(process.env.OXC_TSRX_EDITOR_FILE), "oxlint-custom-parser.json"),
+      join(dirname(process.env.OXC_TSUI_EDITOR_FILE), "oxlint-custom-parser.json"),
     ),
   );
   await vscode.window.showTextDocument(config);
@@ -38,7 +38,7 @@ async function run() {
   // the file, so the official client owns the first didOpen notification.
   await new Promise((resolve) => setTimeout(resolve, 250));
 
-  const uri = vscode.Uri.file(process.env.OXC_TSRX_EDITOR_FILE);
+  const uri = vscode.Uri.file(process.env.OXC_TSUI_EDITOR_FILE);
   const document = await vscode.workspace.openTextDocument(uri);
   await vscode.window.showTextDocument(document);
   const diagnostics = await waitFor(
@@ -47,13 +47,13 @@ async function run() {
       items.some(
         (item) =>
           item.source === "oxc" &&
-          item.code === "tsrx-demo(no-tsrx-if)" &&
+          item.code === "tsui-demo(no-tsui-if)" &&
           item.message.includes("prefer a declarative component"),
       ),
     "official OXC custom JavaScript-plugin diagnostic",
   );
   const diagnostic = diagnostics.find(
-    (item) => item.source === "oxc" && item.code === "tsrx-demo(no-tsrx-if)",
+    (item) => item.source === "oxc" && item.code === "tsui-demo(no-tsui-if)",
   );
   assert.ok(diagnostic);
   assert.equal(document.getText(diagnostic.range).startsWith("@if"), true);
@@ -69,10 +69,10 @@ async function run() {
       items.some(
         (item) =>
           item.source === "oxc" &&
-          item.code === "tsrx-demo(no-tsrx-if)" &&
+          item.code === "tsui-demo(no-tsui-if)" &&
           item.range.start.line === originalLine + 1,
       ),
-    "official OXC custom rule after an unsaved .tsrx edit",
+    "official OXC custom rule after an unsaved .tsui edit",
   );
 }
 

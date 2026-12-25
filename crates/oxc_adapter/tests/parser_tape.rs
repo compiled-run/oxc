@@ -5,7 +5,7 @@ use oxc_adapter::{
         parse_ordinary, parse_to_projected_tape,
     },
 };
-use tsrx_tape_schema::{FlatTape, ValueKind, ValueRef};
+use tsui_tape_schema::{FlatTape, ValueKind, ValueRef};
 
 fn write_value(tape: &FlatTape, value: ValueRef, output: &mut String) {
     match value.kind() {
@@ -49,7 +49,7 @@ fn projected_dynamic_scaffold_is_validated_and_serialized_in_one_parse() {
     let source = "const value=<_t0_D0 _t0_A0_={tag} _t0_Z0_={null}/>;";
     let offsets = [14];
     let projected = parse_to_projected_tape(ProjectedParseRequest {
-        filename: "dynamic.tsrx",
+        filename: "dynamic.tsui",
         source,
         source_type: None,
         include_ts_fields: false,
@@ -92,7 +92,7 @@ fn flat_serializer_matches_public_oxc_estree_serialization() {
     assert!(ordinary.errors.is_empty());
 
     let projected = parse_to_projected_tape(ProjectedParseRequest {
-        filename: "plain.tsrx",
+        filename: "plain.tsui",
         source,
         source_type: None,
         include_ts_fields: false,

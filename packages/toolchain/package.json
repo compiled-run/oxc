@@ -1,7 +1,7 @@
 {
-  "name": "@tsrx/oxc",
+  "name": "@markless/oxc",
   "version": "0.26.0",
-  "description": "The official OXC integration for TSRX — Rust-native Oxlint and Oxfmt for .tsrx, JavaScript, TypeScript, and JSX",
+  "description": "The official OXC integration for TSUI — Rust-native Oxlint and Oxfmt for .tsui, JavaScript, TypeScript, and JSX",
   "keywords": [
     "formatter",
     "javascript",
@@ -11,16 +11,16 @@
     "oxlint",
     "parser",
     "tsx",
-    "tsrx",
+    "tsui",
     "typescript"
   ],
-  "homepage": "https://oxc.tsrx.dev",
+  "homepage": "https://github.com/compiled-run/oxc",
   "bugs": {
-    "url": "https://github.com/tsrx-org/oxc/issues"
+    "url": "https://github.com/compiled-run/oxc/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tsrx-org/oxc.git",
+    "url": "git+https://github.com/compiled-run/oxc.git",
     "directory": "packages/toolchain"
   },
   "type": "module",
@@ -29,25 +29,25 @@
   "oxc": {
     "provider": {
       "protocol": 1,
-      "id": "tsrx",
+      "id": "tsui",
       "languages": [
         {
-          "id": "tsrx",
+          "id": "tsui",
           "extensions": [
-            ".tsrx"
+            ".tsui"
           ],
           "capabilities": {
             "parse": {
               "module": "./parser"
             },
             "lint": {
-              "bin": "oxc-tsrx-lint"
+              "bin": "oxc-tsui-lint"
             },
             "format": {
-              "bin": "oxc-tsrx-fmt"
+              "bin": "oxc-tsui-fmt"
             },
             "lsp": {
-              "bin": "oxc-tsrx-lsp"
+              "bin": "oxc-tsui-lsp"
             }
           }
         }
@@ -55,12 +55,12 @@
     }
   },
   "bin": {
-    "oxc-tsrx": "./bin/oxc-tsrx",
+    "oxc-tsui": "./bin/oxc-tsui",
     "oxlint": "./bin/oxlint",
     "oxfmt": "./bin/oxfmt",
-    "oxc-tsrx-lint": "./bin/oxc-tsrx-lint",
-    "oxc-tsrx-fmt": "./bin/oxc-tsrx-fmt",
-    "oxc-tsrx-lsp": "./bin/oxc-tsrx-lsp"
+    "oxc-tsui-lint": "./bin/oxc-tsui-lint",
+    "oxc-tsui-fmt": "./bin/oxc-tsui-fmt",
+    "oxc-tsui-lsp": "./bin/oxc-tsui-lsp"
   },
   "exports": {
     ".": {
@@ -93,16 +93,16 @@
       "import": "./dist/compat.js",
       "default": "./dist/compat.js"
     },
-    "./tsrx-core-compat": {
-      "types": "./dist/tsrx-core-compat/index.d.ts",
-      "import": "./dist/tsrx-core-compat/index.js",
-      "default": "./dist/tsrx-core-compat/index.js"
+    "./tsui-core-compat": {
+      "types": "./dist/tsui-core-compat/index.d.ts",
+      "import": "./dist/tsui-core-compat/index.js",
+      "default": "./dist/tsui-core-compat/index.js"
     },
-    "./tsrx-core-compat/types": {
-      "types": "./dist/tsrx-core-compat/types/index.d.ts"
+    "./tsui-core-compat/types": {
+      "types": "./dist/tsui-core-compat/types/index.d.ts"
     },
-    "./tsrx-core-compat/types/estree": {
-      "types": "./dist/tsrx-core-compat/types/estree.d.ts"
+    "./tsui-core-compat/types/estree": {
+      "types": "./dist/tsui-core-compat/types/estree.d.ts"
     },
     "./provider-resolve": {
       "types": "./dist/provider-resolve.d.ts",
@@ -128,14 +128,14 @@
     "tinyglobby": "0.2.17"
   },
   "optionalDependencies": {
-    "@tsrx/oxc-darwin-arm64": "0.26.0",
-    "@tsrx/oxc-darwin-x64": "0.26.0",
-    "@tsrx/oxc-linux-arm64-gnu": "0.26.0",
-    "@tsrx/oxc-linux-arm64-musl": "0.26.0",
-    "@tsrx/oxc-linux-x64-gnu": "0.26.0",
-    "@tsrx/oxc-linux-x64-musl": "0.26.0",
-    "@tsrx/oxc-win32-arm64-msvc": "0.26.0",
-    "@tsrx/oxc-win32-x64-msvc": "0.26.0"
+    "@markless/oxc-darwin-arm64": "0.26.0",
+    "@markless/oxc-darwin-x64": "0.26.0",
+    "@markless/oxc-linux-arm64-gnu": "0.26.0",
+    "@markless/oxc-linux-arm64-musl": "0.26.0",
+    "@markless/oxc-linux-x64-gnu": "0.26.0",
+    "@markless/oxc-linux-x64-musl": "0.26.0",
+    "@markless/oxc-win32-arm64-msvc": "0.26.0",
+    "@markless/oxc-win32-x64-msvc": "0.26.0"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

@@ -91,12 +91,12 @@ function harness(providers) {
 }
 
 test("document routing follows the discovered extensions, not a fixed language", () => {
-  const extensions = [".tsrx", ".demo"];
+  const extensions = [".tsui", ".demo"];
   assert.equal(
     isProviderDocumentMessage(
       {
         method: "textDocument/didOpen",
-        params: { textDocument: { uri: "file:///tmp/View.TSRX" } },
+        params: { textDocument: { uri: "file:///tmp/View.TSUI" } },
       },
       extensions,
     ),
@@ -129,7 +129,7 @@ test("document routing follows the discovered extensions, not a fixed language",
   }
   assert.equal(
     isProviderDocumentMessage(
-      { method: "workspace/executeCommand", params: { uri: "file:///tmp/View.tsrx" } },
+      { method: "workspace/executeCommand", params: { uri: "file:///tmp/View.tsui" } },
       extensions,
     ),
     false,
@@ -137,7 +137,7 @@ test("document routing follows the discovered extensions, not a fixed language",
   assert.equal(isProviderDocumentMessage({ method: "textDocument/didOpen" }, extensions), false);
   assert.equal(
     isProviderDocumentMessage(
-      { method: "textDocument/didOpen", params: { textDocument: { uri: "file:///a/View.tsrx" } } },
+      { method: "textDocument/didOpen", params: { textDocument: { uri: "file:///a/View.tsui" } } },
       [],
     ),
     false,
@@ -146,11 +146,11 @@ test("document routing follows the discovered extensions, not a fixed language",
 
 test("the document selector is derived from the discovered extensions", () => {
   assert.deepEqual(
-    registrationRequest([".tsrx", ".demo"]).params.registrations[0].registerOptions
+    registrationRequest([".tsui", ".demo"]).params.registrations[0].registerOptions
       .documentSelector,
     [
       { scheme: "file", pattern: "**/*.demo" },
-      { scheme: "file", pattern: "**/*.tsrx" },
+      { scheme: "file", pattern: "**/*.tsui" },
     ],
   );
 });
@@ -172,7 +172,7 @@ test("an empty index leaves the session a pure passthrough that spawns nothing",
   sendClient({
     jsonrpc: "2.0",
     method: "textDocument/didOpen",
-    params: { textDocument: { uri: "file:///w/View.tsrx", version: 1, text: "" } },
+    params: { textDocument: { uri: "file:///w/View.tsui", version: 1, text: "" } },
   });
   await waitFor(
     () => canonical.messages,
@@ -240,7 +240,7 @@ test("a provider server starts only at the first document it claims", async () =
     (message) => message.method === "initialize",
     "provider initialize",
   );
-  assert.equal(initialize.id, "$/oxc-tsrx/provider/demo/initialize");
+  assert.equal(initialize.id, "$/oxc-tsui/provider/demo/initialize");
   assert.equal(
     provider.messages.some((message) => message.method === "textDocument/didOpen"),
     false,
@@ -249,7 +249,7 @@ test("a provider server starts only at the first document it claims", async () =
 
   writeLspMessage(provider.stdout, {
     jsonrpc: "2.0",
-    id: "$/oxc-tsrx/provider/demo/initialize",
+    id: "$/oxc-tsui/provider/demo/initialize",
     result: {},
   });
   await waitFor(
@@ -370,7 +370,7 @@ test("the multiplexer isolates traffic and request IDs across two providers", as
   const alpha = starts[0].child;
   writeLspMessage(alpha.stdout, {
     jsonrpc: "2.0",
-    id: "$/oxc-tsrx/provider/alpha/initialize",
+    id: "$/oxc-tsui/provider/alpha/initialize",
     result: {},
   });
   await waitFor(
@@ -429,7 +429,7 @@ test("the multiplexer isolates traffic and request IDs across two providers", as
   const beta = starts.find(({ id }) => id === "beta").child;
   writeLspMessage(beta.stdout, {
     jsonrpc: "2.0",
-    id: "$/oxc-tsrx/provider/beta/initialize",
+    id: "$/oxc-tsui/provider/beta/initialize",
     result: {},
   });
   await waitFor(() => beta.messages, (message) => message.id === 6, "beta formatting");
@@ -493,7 +493,7 @@ test("the multiplexer isolates traffic and request IDs across two providers", as
     () => clientMessages,
     (message) =>
       message.method === "workspace/configuration" &&
-      String(message.id).startsWith("$/oxc-tsrx/provider/alpha/request/"),
+      String(message.id).startsWith("$/oxc-tsui/provider/alpha/request/"),
     "remapped provider server request",
   );
   sendClient({ jsonrpc: "2.0", id: providerRequest.id, result: [] });
@@ -524,7 +524,7 @@ test("the multiplexer isolates traffic and request IDs across two providers", as
     () => clientMessages,
     (message) =>
       message.method === "workspace/configuration" &&
-      String(message.id).startsWith("$/oxc-tsrx/canonical-request/"),
+      String(message.id).startsWith("$/oxc-tsui/canonical-request/"),
     "remapped canonical server request",
   );
   assert.notEqual(canonicalRequest.id, providerRequest.id);
@@ -550,16 +550,16 @@ test("the multiplexer isolates traffic and request IDs across two providers", as
   await waitFor(() => canonical.messages, (message) => message.id === 5, "canonical shutdown");
   await waitFor(
     () => alpha.messages,
-    (message) => message.id === "$/oxc-tsrx/provider/alpha/shutdown",
+    (message) => message.id === "$/oxc-tsui/provider/alpha/shutdown",
     "alpha shutdown",
   );
   writeLspMessage(alpha.stdout, {
     jsonrpc: "2.0",
-    id: "$/oxc-tsrx/provider/alpha/shutdown",
+    id: "$/oxc-tsui/provider/alpha/shutdown",
     result: null,
   });
   assert.equal(
-    clientMessages.some((message) => message.id === "$/oxc-tsrx/provider/alpha/shutdown"),
+    clientMessages.some((message) => message.id === "$/oxc-tsui/provider/alpha/shutdown"),
     false,
   );
   sendClient({ jsonrpc: "2.0", method: "exit", params: {} });
@@ -683,14 +683,14 @@ test("the real entry point discovers the index and still starts only canonical O
     return;
   }
 
-  const project = await mkdtemp(join(tmpdir(), "oxc-tsrx-lsp-host-"));
+  const project = await mkdtemp(join(tmpdir(), "oxc-tsui-lsp-host-"));
   context.after(() => rm(project, { recursive: true, force: true }));
   await writeFile(
     join(project, "package.json"),
-    `${JSON.stringify({ name: "host", private: true, dependencies: { "@tsrx/oxc": "0.26.0" } })}\n`,
+    `${JSON.stringify({ name: "host", private: true, dependencies: { "@markless/oxc": "0.26.0" } })}\n`,
   );
-  await mkdir(join(project, "node_modules/@tsrx"), { recursive: true });
-  await symlink(toolchainRoot, join(project, "node_modules/@tsrx/oxc"), "dir");
+  await mkdir(join(project, "node_modules/@tsui"), { recursive: true });
+  await symlink(toolchainRoot, join(project, "node_modules/@markless/oxc"), "dir");
 
   const spawns = [];
   const clientInput = new PassThrough();
@@ -724,9 +724,9 @@ test("the real entry point discovers the index and still starts only canonical O
   assert.equal(await finished, 0);
 });
 
-test("a folder with no package.json above it still formats .tsrx through the installing project", async (context) => {
-  // tsrx-org/oxc#240. The editor opened a plain folder and the package lives in
-  // `frontend/`; with no project root the session used to serve no `.tsrx`.
+test("a folder with no package.json above it still formats .tsui through the installing project", async (context) => {
+  // old report 240. The editor opened a plain folder and the package lives in
+  // `frontend/`; with no project root the session used to serve no `.tsui`.
   const require = createRequire(join(toolchainRoot, "dist/oxlint-lsp-multiplexer.js"));
   try {
     require.resolve("oxlint-current/package.json");
@@ -735,30 +735,30 @@ test("a folder with no package.json above it still formats .tsrx through the ins
     return;
   }
 
-  const opened = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsrx-lsp-bare-")));
+  const opened = await realpath(await mkdtemp(join(tmpdir(), "oxc-tsui-lsp-bare-")));
   context.after(() => rm(opened, { recursive: true, force: true }));
   for (let directory = opened; ; directory = dirname(directory)) {
     assert.equal(existsSync(join(directory, "package.json")), false, `${directory}/package.json`);
     if (dirname(directory) === directory) break;
   }
   const frontend = join(opened, "frontend");
-  await mkdir(join(frontend, "node_modules/@tsrx"), { recursive: true });
+  await mkdir(join(frontend, "node_modules/@tsui"), { recursive: true });
   await writeFile(
     join(frontend, "package.json"),
-    `${JSON.stringify({ name: "frontend", private: true, devDependencies: { "@tsrx/oxc": "0.26.0" } })}\n`,
+    `${JSON.stringify({ name: "frontend", private: true, devDependencies: { "@markless/oxc": "0.26.0" } })}\n`,
   );
-  await symlink(toolchainRoot, join(frontend, "node_modules/@tsrx/oxc"), "dir");
-  const sourcePath = join(frontend, "Hello.tsrx");
+  await symlink(toolchainRoot, join(frontend, "node_modules/@markless/oxc"), "dir");
+  const sourcePath = join(frontend, "Hello.tsui");
   const source = "export function Hello( ) @{ <p>Hello</p> }\n";
   await writeFile(sourcePath, source);
 
   const client = new LspClient(process.execPath, {
-    args: [join(frontend, "node_modules/@tsrx/oxc/bin/oxlint"), "--lsp"],
+    args: [join(frontend, "node_modules/@markless/oxc/bin/oxlint"), "--lsp"],
     cwd: opened,
     env: {
       ...process.env,
-      OXC_TSRX_LSP_BIN: resolve(
-        process.env.OXC_TSRX_LSP_BIN ?? join(repositoryRoot, "target/release/oxc-tsrx"),
+      OXC_TSUI_LSP_BIN: resolve(
+        process.env.OXC_TSUI_LSP_BIN ?? join(repositoryRoot, "target/release/oxc-tsui"),
       ),
     },
   });
@@ -769,7 +769,7 @@ test("a folder with no package.json above it still formats .tsrx through the ins
     ]);
     const uri = pathToFileUri(sourcePath);
     client.notify("textDocument/didOpen", {
-      textDocument: { uri, languageId: "tsrx", version: 1, text: source },
+      textDocument: { uri, languageId: "tsui", version: 1, text: source },
     });
     const edits = await client.request(
       "textDocument/formatting",
@@ -789,20 +789,20 @@ test("a folder with no package.json above it still formats .tsrx through the ins
 });
 
 test("a project's own official Oxlint is the canonical upstream when the launcher says so", async (context) => {
-  // tsrx-org/oxc#69. A project that declares the official `oxlint` package
+  // old report 69. A project that declares the official `oxlint` package
   // directly keeps the command name, and before this the launcher handed
-  // `--lsp` to that package too, so the editor served no `.tsrx` at all. Now
+  // `--lsp` to that package too, so the editor served no `.tsui` at all. Now
   // the launcher names that binary as the canonical upstream: ordinary files
-  // stay on the exact Oxlint the project pinned, `.tsrx` goes native, and the
+  // stay on the exact Oxlint the project pinned, `.tsui` goes native, and the
   // session says so once on stderr.
-  const project = await mkdtemp(join(tmpdir(), "oxc-tsrx-lsp-direct-"));
+  const project = await mkdtemp(join(tmpdir(), "oxc-tsui-lsp-direct-"));
   context.after(() => rm(project, { recursive: true, force: true }));
   await writeFile(
     join(project, "package.json"),
-    `${JSON.stringify({ name: "host", private: true, dependencies: { "@tsrx/oxc": "0.26.0", oxlint: "1.81.0" } })}\n`,
+    `${JSON.stringify({ name: "host", private: true, dependencies: { "@markless/oxc": "0.26.0", oxlint: "1.81.0" } })}\n`,
   );
-  await mkdir(join(project, "node_modules/@tsrx"), { recursive: true });
-  await symlink(toolchainRoot, join(project, "node_modules/@tsrx/oxc"), "dir");
+  await mkdir(join(project, "node_modules/@tsui"), { recursive: true });
+  await symlink(toolchainRoot, join(project, "node_modules/@markless/oxc"), "dir");
   const official = join(project, "node_modules/oxlint/bin/oxlint");
 
   const spawns = [];
@@ -832,23 +832,23 @@ test("a project's own official Oxlint is the canonical upstream when the launche
   assert.equal(spawns[0].command, process.execPath);
   assert.deepEqual(spawns[0].args, [official, "--lsp"]);
   assert.match(errors, /official oxlint 1\.81\.0 this project declares/u);
-  assert.match(errors, /\.tsrx documents by the native server/u);
+  assert.match(errors, /\.tsui documents by the native server/u);
 
   canonical.emit("close", 0, null);
   assert.equal(await finished, 0);
 });
 
-test("canonical Oxlint's tsgolint is the native proxy that resolves .tsrx imports", async (context) => {
-  // tsrx-org/oxc#223. An ordinary file served by canonical Oxlint imports
-  // `.tsrx` modules its tsgolint cannot read, so the canonical server runs the
+test("canonical Oxlint's tsgolint is the native proxy that resolves .tsui imports", async (context) => {
+  // old report 223. An ordinary file served by canonical Oxlint imports
+  // `.tsui` modules its tsgolint cannot read, so the canonical server runs the
   // native executable as its tsgolint, which overlays their projections and
   // hands the payload on to the tsgolint Oxlint would have run.
-  const project = await mkdtemp(join(tmpdir(), "oxc-tsrx-lsp-tsgolint-"));
+  const project = await mkdtemp(join(tmpdir(), "oxc-tsui-lsp-tsgolint-"));
   context.after(() => rm(project, { recursive: true, force: true }));
   const tsgolint = join(project, "tsgolint");
   await writeFile(tsgolint, "");
   const saved = {
-    OXC_TSRX_LINT_BIN: process.env.OXC_TSRX_LINT_BIN,
+    OXC_TSUI_LINT_BIN: process.env.OXC_TSUI_LINT_BIN,
     OXLINT_TSGOLINT_PATH: process.env.OXLINT_TSGOLINT_PATH,
   };
   context.after(() => {
@@ -858,7 +858,7 @@ test("canonical Oxlint's tsgolint is the native proxy that resolves .tsrx import
     }
   });
   // Any executable file stands in for the native binary; it is never started.
-  process.env.OXC_TSRX_LINT_BIN = process.execPath;
+  process.env.OXC_TSUI_LINT_BIN = process.execPath;
   process.env.OXLINT_TSGOLINT_PATH = tsgolint;
 
   const spawns = [];
@@ -879,13 +879,13 @@ test("canonical Oxlint's tsgolint is the native proxy that resolves .tsrx import
 
   await waitFor(() => spawns, () => true, "canonical Oxlint spawn");
   assert.equal(spawns[0].options.env.OXLINT_TSGOLINT_PATH, process.execPath);
-  assert.equal(spawns[0].options.env.OXC_TSRX_TSGOLINT_PROXY, tsgolint);
+  assert.equal(spawns[0].options.env.OXC_TSUI_TSGOLINT_PROXY, tsgolint);
   // A configured tsgolint is every root's, as it is for Oxlint itself.
-  assert.equal(spawns[0].options.env.OXC_TSRX_TSGOLINT_PROXY_SEARCH, undefined);
+  assert.equal(spawns[0].options.env.OXC_TSUI_TSGOLINT_PROXY_SEARCH, undefined);
   assert.equal(spawns[0].options.env.NO_COLOR, "1");
   // The process's own environment, which the native server inherits, is untouched.
   assert.equal(process.env.OXLINT_TSGOLINT_PATH, tsgolint);
-  assert.equal(process.env.OXC_TSRX_TSGOLINT_PROXY, undefined);
+  assert.equal(process.env.OXC_TSUI_TSGOLINT_PROXY, undefined);
 
   canonical.emit("close", 0, null);
   assert.equal(await finished, 0);
@@ -896,10 +896,10 @@ test("with no configured tsgolint the proxy looks one up from each root it serve
   // root with its own `node_modules/.bin/tsgolint` must not be handed the one
   // found from the editor's directory. The proxy is told to search per
   // payload, and stands in even when the editor's directory has no tsgolint.
-  const project = await mkdtemp(join(tmpdir(), "oxc-tsrx-lsp-tsgolint-roots-"));
+  const project = await mkdtemp(join(tmpdir(), "oxc-tsui-lsp-tsgolint-roots-"));
   context.after(() => rm(project, { recursive: true, force: true }));
   const saved = {
-    OXC_TSRX_LINT_BIN: process.env.OXC_TSRX_LINT_BIN,
+    OXC_TSUI_LINT_BIN: process.env.OXC_TSUI_LINT_BIN,
     OXLINT_TSGOLINT_PATH: process.env.OXLINT_TSGOLINT_PATH,
     PATH: process.env.PATH,
   };
@@ -909,7 +909,7 @@ test("with no configured tsgolint the proxy looks one up from each root it serve
       else process.env[key] = value;
     }
   });
-  process.env.OXC_TSRX_LINT_BIN = process.execPath;
+  process.env.OXC_TSUI_LINT_BIN = process.execPath;
   delete process.env.OXLINT_TSGOLINT_PATH;
   process.env.PATH = "";
 
@@ -931,8 +931,8 @@ test("with no configured tsgolint the proxy looks one up from each root it serve
 
   await waitFor(() => spawns, () => true, "canonical Oxlint spawn");
   assert.equal(spawns[0].options.env.OXLINT_TSGOLINT_PATH, process.execPath);
-  assert.equal(spawns[0].options.env.OXC_TSRX_TSGOLINT_PROXY, "");
-  assert.equal(spawns[0].options.env.OXC_TSRX_TSGOLINT_PROXY_SEARCH, "1");
+  assert.equal(spawns[0].options.env.OXC_TSUI_TSGOLINT_PROXY, "");
+  assert.equal(spawns[0].options.env.OXC_TSUI_TSGOLINT_PROXY_SEARCH, "1");
 
   canonical.emit("close", 0, null);
   assert.equal(await finished, 0);

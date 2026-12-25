@@ -1,6 +1,6 @@
 import { runCaptured, runPassthrough } from "./process.js";
 import { resolveCanonicalOxlint, selectCanonicalOxlint } from "./package-binary.js";
-import { argumentValue, canonicalToolEnvironment, discoverTsrxFiles, ensureSupportedOutput, isViteConfigPath, pathArguments, prepareVitePlusConfig, removeExplicitTsrx, replaceConfigArgument, resolveNativeCommand } from "./runtime.js";
+import { argumentValue, canonicalToolEnvironment, discoverTsuiFiles, ensureSupportedOutput, isViteConfigPath, pathArguments, prepareVitePlusConfig, removeExplicitTsui, replaceConfigArgument, resolveNativeCommand } from "./runtime.js";
 import { DELEGATE_ONLY, VALUE_OPTIONS, parseOxlintInvocation, parseOxlintOption, withOxlintOutputFormat } from "./lint-invocation.js";
 import { jsPluginUnmappedNote, preparePluginLane } from "./lint-js-plugins.js";
 import { withTsgolintProxy } from "./tsgolint-proxy.js";
@@ -45,10 +45,10 @@ function unknownCanonicalOption(args) {
 	return null;
 }
 function attributeNativeErrors(stderr) {
-	return stderr.replace(/^oxc-tsrx(?:-lint)?: /gmu, "oxlint (oxc-tsrx): ");
+	return stderr.replace(/^oxc-tsui(?:-lint)?: /gmu, "oxlint (oxc-tsui): ");
 }
-function hasTsrxPositional(positionals) {
-	return positionals.some((argument) => argument.split("?")[0].endsWith(".tsrx"));
+function hasTsuiPositional(positionals) {
+	return positionals.some((argument) => argument.split("?")[0].endsWith(".tsui"));
 }
 const WRAPPER_OPTIONS = /* @__PURE__ */ new Set([
 	"--quiet",
@@ -93,7 +93,7 @@ function nativeArguments(args, files, resolvedConfig) {
 			continue;
 		}
 		if (WRAPPER_OPTIONS.has(name)) continue;
-		throw new Error(`${name} is not yet supported for .tsrx by the drop-in Oxlint command; canonical Oxlint still handles ordinary files`);
+		throw new Error(`${name} is not yet supported for .tsui by the drop-in Oxlint command; canonical Oxlint still handles ordinary files`);
 	}
 	if (resolvedConfig) {
 		output.push("--config", resolvedConfig.path, "--config-base", resolvedConfig.base);
@@ -184,11 +184,11 @@ function parseJson(result, label, hint = "") {
 * A configuration this command could not parse is the one failure whose cause
 * is absent from the output: the rule really is unknown to the binary that read
 * it. Name that binary and where it came from, instead of leaving the user to
-* read about JSON composition they never asked about (tsrx-org/oxc#105).
+* read about JSON composition they never asked about (compiled-run/oxc#105).
 */
 function configRejectionHint(result, selected) {
 	if (!`${result.stdout}${result.stderr}`.includes("Failed to parse oxlint configuration file")) return "";
-	return ` ${selected.source === "project" ? "this project's own Oxlint" : "the Oxlint pinned by oxc-tsrx"}, version ${selected.version ?? "unknown"}, rejected this project's configuration.`;
+	return ` ${selected.source === "project" ? "this project's own Oxlint" : "the Oxlint pinned by oxc-tsui"}, version ${selected.version ?? "unknown"}, rejected this project's configuration.`;
 }
 function splitCapturedReport(result) {
 	if (result.stdout.trim() === "") return {
@@ -214,7 +214,7 @@ function combine(upstream, native) {
 		number_of_files: (upstream.number_of_files ?? 0) + (native.number_of_files ?? 0),
 		number_of_rules: Math.max(upstream.number_of_rules ?? 0, native.number_of_rules ?? 0),
 		threads_count: upstream.threads_count ?? native.threads_count,
-		oxcTsrx: native.oxcTsrx
+		oxcTsui: native.oxcTsui
 	};
 }
 function primaryLocation(diagnostic) {
@@ -367,8 +367,8 @@ async function runCli(args, options = {}) {
 	const startedAt = performance.now();
 	if (args.some((argument) => DELEGATE_ONLY.has(argument.split("=")[0]))) return delegate(args, cwd);
 	const positions = parseOxlintInvocation(args).positionals;
-	const files = await discoverTsrxFiles(positions, cwd);
-	if (files.length > 0 || hasTsrxPositional(positions)) {
+	const files = await discoverTsuiFiles(positions, cwd);
+	if (files.length > 0 || hasTsuiPositional(positions)) {
 		const unknown = unknownCanonicalOption(args);
 		if (unknown !== null) {
 			process.stderr.write(`${unknownOptionMessage(unknown)}\n`);
@@ -401,7 +401,7 @@ async function runCli(args, options = {}) {
 	if (pluginLaneActive && !args.includes("--silent")) process.stderr.write(`${pluginLane.notice}\n`);
 	let nativePaths = null;
 	try {
-		const stripped = removeExplicitTsrx(args, VALUE_OPTIONS);
+		const stripped = removeExplicitTsui(args, VALUE_OPTIONS);
 		const shouldRunUpstream = !stripped.hadPositionals || stripped.remainingPositionals > 0;
 		if (!shouldRunUpstream && files.length === 0) {
 			if (args.includes("--no-error-on-unmatched-pattern")) return 0;
@@ -473,13 +473,13 @@ async function runCli(args, options = {}) {
 		}
 		if (!laneOutcome.ok) throw laneOutcome.error;
 		const upstream = parseJson(upstreamResult, "canonical Oxlint", configRejectionHint(upstreamResult, selectCanonicalOxlint(import.meta.url, cwd)));
-		const native = parseJson(nativeResult, "OXC for TSRX");
+		const native = parseJson(nativeResult, "OXC for TSUI");
 		if (laneOutcome.value !== null) {
-			for (const failure of laneOutcome.value.failures ?? []) if (!args.includes("--silent")) process.stderr.write(`oxlint (oxc-tsrx): ${failure}\n`);
+			for (const failure of laneOutcome.value.failures ?? []) if (!args.includes("--silent")) process.stderr.write(`oxlint (oxc-tsui): ${failure}\n`);
 			const unmapped = laneOutcome.value.unmapped ?? 0;
 			if (unmapped > 0 && !args.includes("--silent")) process.stderr.write(`${jsPluginUnmappedNote(unmapped)}\n`);
 			native.diagnostics = [...native.diagnostics ?? [], ...laneOutcome.value.diagnostics];
-			if (native.oxcTsrx) native.oxcTsrx.jsPluginProjection = {
+			if (native.oxcTsui) native.oxcTsui.jsPluginProjection = {
 				files: laneOutcome.value.files,
 				extraParses: laneOutcome.value.extraParses,
 				unmapped

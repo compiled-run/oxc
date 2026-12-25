@@ -70,8 +70,8 @@ test("the product graph has no CSS crate, Cargo patch, or CSS subprocess path", 
   assert.doesNotMatch(lock, /name = "(?:oxc-css-parser|oxc_formatter_css)"/u);
 
   const formattingSources = [
-    ...(await rustSources(join(root, "crates/tsrx_format"))),
-    ...(await rustSources(join(root, "crates/tsrx_syntax"))),
+    ...(await rustSources(join(root, "crates/tsui_format"))),
+    ...(await rustSources(join(root, "crates/tsui_syntax"))),
   ];
   const source = (
     await Promise.all(formattingSources.map((path) => readFile(path, "utf8")))
@@ -88,10 +88,10 @@ test("real native formatting preserves CSS bytes and retained evidence reports z
   const executable = join(
     root,
     "target/release",
-    process.platform === "win32" ? "oxc-tsrx.exe" : "oxc-tsrx",
+    process.platform === "win32" ? "oxc-tsui.exe" : "oxc-tsui",
   );
   // `fmt` selects the formatter inside the one multi-call native binary.
-  const formatted = await run(executable, ["fmt", "--stdin-filepath=View.tsrx"], input);
+  const formatted = await run(executable, ["fmt", "--stdin-filepath=View.tsui"], input);
   assert.equal(formatted.stderr, "");
   assert.match(formatted.stdout, /<style>/u);
   assert.ok(formatted.stdout.includes(payload));

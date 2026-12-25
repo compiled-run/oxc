@@ -1,4 +1,4 @@
-//! Turning TSRX projections into one protocol-v2 payload, and its answers back into diagnostics.
+//! Turning TSUI projections into one protocol-v2 payload, and its answers back into diagnostics.
 
 use std::{
     borrow::Cow,

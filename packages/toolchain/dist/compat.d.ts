@@ -1,17 +1,17 @@
-export type OxcTsrxCompatibilityState =
+export type OxcTsuiCompatibilityState =
   | "missing"
   | "replaceable"
   | "active"
   | "stale"
   | "collision";
 
-export interface OxcTsrxCompatibilitySlot {
+export interface OxcTsuiCompatibilitySlot {
   readonly name: "oxc-parser" | "oxlint" | "oxfmt";
   readonly capability: "parser" | "lint" | "format";
   /** The command name the slot's package publishes, or null for the parser slot. */
   readonly binary: "oxlint" | "oxfmt" | null;
   readonly path: string;
-  readonly state: OxcTsrxCompatibilityState;
+  readonly state: OxcTsuiCompatibilityState;
   /**
    * Why a `collision` slot is left alone. `direct-dependency` is the project's
    * own official package; `setup` works around it and the report explains it.
@@ -42,7 +42,7 @@ export interface OxcTsrxCompatibilitySlot {
  * - `collision` — the key is set to something else and is left untouched.
  * - `unreadable` — the settings file is not a single top-level JSON object.
  */
-export type OxcTsrxEditorSlotState =
+export type OxcTsuiEditorSlotState =
   | "unnecessary"
   | "missing"
   | "active"
@@ -50,7 +50,7 @@ export type OxcTsrxEditorSlotState =
   | "collision"
   | "unreadable";
 
-export interface OxcTsrxEditorSlot {
+export interface OxcTsuiEditorSlot {
   readonly name: "oxc.path.oxlint";
   readonly capability: "editor";
   readonly key: "oxc.path.oxlint";
@@ -58,12 +58,12 @@ export interface OxcTsrxEditorSlot {
   readonly path: string;
   /** The value this package would write. */
   readonly value: string;
-  readonly state: OxcTsrxEditorSlotState;
+  readonly state: OxcTsuiEditorSlotState;
   readonly currentValue?: string | null;
   readonly linterShim: {
     readonly path: string;
     readonly target: string | null;
-    readonly owner: "oxc-tsrx" | "other" | "none" | "unknown";
+    readonly owner: "oxc-tsui" | "other" | "none" | "unknown";
     readonly resolvedBy:
       | "symlink"
       | "shim-text"
@@ -74,10 +74,10 @@ export interface OxcTsrxEditorSlot {
 }
 
 /**
- * TSRX editor support that this package deliberately does not own. Every field
+ * TSUI editor support that this package deliberately does not own. Every field
  * is read-only reporting: nothing here is installed, edited, or configured.
  */
-export interface OxcTsrxLanguageSupport {
+export interface OxcTsuiLanguageSupport {
   readonly typescriptPlugin: {
     readonly package: "@tsrx/typescript-plugin";
     readonly present: boolean;
@@ -104,7 +104,7 @@ export interface OxcTsrxLanguageSupport {
   readonly ok: boolean;
 }
 
-export interface OxcTsrxCompatibilityOptions {
+export interface OxcTsuiCompatibilityOptions {
   readonly projectRoot?: string;
   readonly userAgent?: string;
   readonly dryRun?: boolean;
@@ -116,48 +116,48 @@ export interface OxcTsrxCompatibilityOptions {
   readonly writeTsconfig?: boolean;
 }
 
-export interface OxcTsrxCompatibilityStatus {
+export interface OxcTsuiCompatibilityStatus {
   readonly projectRoot: string;
   readonly packageManager: "npm" | "pnpm" | "yarn" | "bun" | "unknown";
   readonly providerVersion: string;
   readonly selectedFrom: "dependencies" | "devDependencies" | "optionalDependencies";
-  readonly slots: readonly OxcTsrxCompatibilitySlot[];
-  readonly editorSlot: OxcTsrxEditorSlot;
-  readonly languageSupport: OxcTsrxLanguageSupport;
+  readonly slots: readonly OxcTsuiCompatibilitySlot[];
+  readonly editorSlot: OxcTsuiEditorSlot;
+  readonly languageSupport: OxcTsuiLanguageSupport;
 }
 
-export interface OxcTsrxTsconfigWrite {
+export interface OxcTsuiTsconfigWrite {
   readonly path: string;
   /** `written` on a fresh entry, `present` when it already named the plugin. */
   readonly state: "written" | "present" | "preview";
 }
 
-export interface OxcTsrxSetupResult extends OxcTsrxCompatibilityStatus {
+export interface OxcTsuiSetupResult extends OxcTsuiCompatibilityStatus {
   readonly action: "preview" | "setup";
   /** Present only when `writeTsconfig` was requested. */
-  readonly tsconfigWrite?: OxcTsrxTsconfigWrite;
+  readonly tsconfigWrite?: OxcTsuiTsconfigWrite;
   readonly changed: readonly string[];
   readonly unchanged: readonly string[];
 }
 
-export interface OxcTsrxRemoveResult extends OxcTsrxCompatibilityStatus {
+export interface OxcTsuiRemoveResult extends OxcTsuiCompatibilityStatus {
   readonly action: "preview-remove" | "remove";
   readonly removed: readonly string[];
 }
 
 export declare function findProjectRoot(start?: string): Promise<string>;
 export declare function compatibilityStatus(
-  options?: OxcTsrxCompatibilityOptions,
-): Promise<OxcTsrxCompatibilityStatus>;
+  options?: OxcTsuiCompatibilityOptions,
+): Promise<OxcTsuiCompatibilityStatus>;
 export declare function setupCompatibility(
-  options?: OxcTsrxCompatibilityOptions,
-): Promise<OxcTsrxSetupResult>;
+  options?: OxcTsuiCompatibilityOptions,
+): Promise<OxcTsuiSetupResult>;
 export declare function removeCompatibility(
-  options?: OxcTsrxCompatibilityOptions,
-): Promise<OxcTsrxRemoveResult>;
+  options?: OxcTsuiCompatibilityOptions,
+): Promise<OxcTsuiRemoveResult>;
 export declare function formatCompatibilityReport(
   result:
-    | OxcTsrxCompatibilityStatus
-    | OxcTsrxSetupResult
-    | OxcTsrxRemoveResult,
+    | OxcTsuiCompatibilityStatus
+    | OxcTsuiSetupResult
+    | OxcTsuiRemoveResult,
 ): string;

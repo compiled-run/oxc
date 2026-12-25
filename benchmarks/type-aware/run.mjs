@@ -7,13 +7,13 @@ import { join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 
 const root = resolve(import.meta.dirname, "../..");
-const binary = join(root, "target/release/oxc-tsrx");
-const defaultSource = join(root, "tests/fixtures/lint/native-lint.tsrx");
+const binary = join(root, "target/release/oxc-tsui");
+const defaultSource = join(root, "tests/fixtures/lint/native-lint.tsui");
 const singleRoot = join(root, "tests/fixtures/type-aware/single");
-const singleSource = join(singleRoot, "View.tsrx");
+const singleSource = join(singleRoot, "View.tsui");
 const projectRoot = join(root, "tests/fixtures/type-aware/project");
-const projectView = join(projectRoot, "View.tsrx");
-const projectService = join(projectRoot, "service.tsrx");
+const projectView = join(projectRoot, "View.tsui");
+const projectService = join(projectRoot, "service.tsui");
 const budgets = JSON.parse(
   await readFile(join(root, "benchmarks/type-aware/budgets.json"), "utf8"),
 );
@@ -80,7 +80,7 @@ async function corpusIdentity(files) {
     bytes += source.length;
   }
   return {
-    kind: "authored syntax-only, single-file type-aware, and explicit two-file TSRX project fixtures",
+    kind: "authored syntax-only, single-file type-aware, and explicit two-file TSUI project fixtures",
     files: files.map((file) => file.slice(root.length + 1)),
     bytes,
     sha256: hash.digest("hex"),
@@ -133,8 +133,8 @@ const summary = {
   },
   build: {
     profile: "release",
-    binary: "target/release/oxc-tsrx",
-    oxcRevision: defaultSyntax.output.oxcTsrx.oxcRevision,
+    binary: "target/release/oxc-tsui",
+    oxcRevision: defaultSyntax.output.oxcTsui.oxcRevision,
   },
   corpus,
   versions: {
@@ -152,11 +152,11 @@ const summary = {
   projectTypeAware: summarize(projectTypeAware),
   ratios: {},
   invariants: {
-    defaultParseCount: defaultSyntax.output.oxcTsrx.parseCount,
-    defaultTypeAwareProcesses: defaultSyntax.output.oxcTsrx.typeAwareProcesses,
-    singleTypeAwareProcesses: singleTypeAware.output.oxcTsrx.typeAwareProcesses,
-    projectTypeAwareProcesses: projectTypeAware.output.oxcTsrx.typeAwareProcesses,
-    projectParseCount: projectTypeAware.output.oxcTsrx.parseCount,
+    defaultParseCount: defaultSyntax.output.oxcTsui.parseCount,
+    defaultTypeAwareProcesses: defaultSyntax.output.oxcTsui.typeAwareProcesses,
+    singleTypeAwareProcesses: singleTypeAware.output.oxcTsui.typeAwareProcesses,
+    projectTypeAwareProcesses: projectTypeAware.output.oxcTsui.typeAwareProcesses,
+    projectParseCount: projectTypeAware.output.oxcTsui.parseCount,
   },
   budgets,
   assertions: {},

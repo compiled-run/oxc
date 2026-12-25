@@ -10,10 +10,10 @@ import { runInNewContext } from "node:vm";
 import {
   PROGRAM_BINARY_TRANSFER_MAGIC,
   PROGRAM_BINARY_TRANSFER_VERSION,
-  parseTrustedTsrxProgram,
-  parseTsrxProgram,
-} from "../../packages/toolchain/dist/tsrx-transfer.js";
-import { createTsrxCoreCompat } from "../../packages/tsrx-core-compat/dist/facade.js";
+  parseTrustedTsuiProgram,
+  parseTsuiProgram,
+} from "../../packages/toolchain/dist/tsui-transfer.js";
+import { createTsuiCoreCompat } from "../../packages/tsui-core-compat/dist/facade.js";
 import { scriptNode } from "../helpers/script-node.mjs";
 import { removeAddonFixture } from "./addon-fixture.mjs";
 
@@ -34,9 +34,9 @@ function run(executable, args) {
   });
 }
 
-test("TSRX crosses Node-API as one versioned Program payload", async () => {
-  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-bulk-transfer-"));
-  const previous = process.env.OXC_TSRX_PARSER_ADDON;
+test("TSUI crosses Node-API as one versioned Program payload", async () => {
+  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-bulk-transfer-"));
+  const previous = process.env.OXC_TSUI_PARSER_ADDON;
   try {
     const addon = join(temporary, "parser.node");
     await run(scriptNode(), [
@@ -52,7 +52,7 @@ test("TSRX crosses Node-API as one versioned Program payload", async () => {
       const matcher = /bulk\/transfer/gi;
       function View() @{ <main>{integer}</main> }
     `;
-    const nativeResult = native.parseSync("Bulk.tsrx", "", source, {}, 6);
+    const nativeResult = native.parseSync("Bulk.tsui", "", source, {}, 6);
     const payload = nativeResult.program;
 
     assert.equal(typeof payload, "string");
@@ -62,14 +62,14 @@ test("TSRX crosses Node-API as one versioned Program payload", async () => {
     assert.ok(Array.isArray(envelope.fixes));
     assert.ok(envelope.fixes.length >= 2);
 
-    const eagerResult = native.parseSync("Bulk.tsrx", "", source, {}, 7);
+    const eagerResult = native.parseSync("Bulk.tsui", "", source, {}, 7);
     assert.equal(typeof eagerResult.metadata, "string");
     assert.ok(eagerResult.words instanceof Uint32Array);
-    assert.equal(parseTsrxProgram(eagerResult).type, "Program");
+    assert.equal(parseTsuiProgram(eagerResult).type, "Program");
 
-    process.env.OXC_TSRX_PARSER_ADDON = addon;
+    process.env.OXC_TSUI_PARSER_ADDON = addon;
     const parser = await import(`../../packages/toolchain/dist/parser.js?bulk=${Date.now()}`);
-    const result = parser.parseSync("Bulk.tsrx", source);
+    const result = parser.parseSync("Bulk.tsui", source);
     const program = result.program;
     assert.equal(program.type, "Program");
     assert.equal(result.program, program);
@@ -77,17 +77,17 @@ test("TSRX crosses Node-API as one versioned Program payload", async () => {
     assert.deepEqual(program.body[1].declarations[0].init.value, /bulk\/transfer/gi);
 
     const eagerOptions = Object.defineProperty(
-      { lang: "tsrx", sourceType: "module", astType: "js", preserveParens: false },
-      Symbol.for("@oxc-tsrx/parser/tsrx-core-compat-eager"),
+      { lang: "tsui", sourceType: "module", astType: "js", preserveParens: false },
+      Symbol.for("@oxc-tsrx/parser/tsui-core-compat-eager"),
       { value: true },
     );
-    const eagerProgram = parser.parseSync("Bulk.tsrx", source, eagerOptions);
+    const eagerProgram = parser.parseSync("Bulk.tsui", source, eagerOptions);
     assert.equal(eagerProgram.type, "Program");
     assert.equal(Object.hasOwn(eagerProgram, "program"), false);
     assert.equal(Object.hasOwn(eagerProgram, "hashbang"), false);
     assert.equal(Object.hasOwn(eagerProgram.body[0].declarations[0].id, "decorators"), false);
     assert.equal(
-      eagerProgram[Symbol.for("@oxc-tsrx/parser/tsrx-core-compat-defaults-stripped")],
+      eagerProgram[Symbol.for("@oxc-tsrx/parser/tsui-core-compat-defaults-stripped")],
       true,
     );
 
@@ -100,16 +100,16 @@ test("TSRX crosses Node-API as one versioned Program payload", async () => {
       const pending = import("./dependency");
       function View() @{ <main>{result}</main> }
     `;
-    const facade = createTsrxCoreCompat(parser);
-    const eagerCompatibilityProgram = facade.parseModule(paritySource, "Parity.tsrx");
+    const facade = createTsuiCoreCompat(parser);
+    const eagerCompatibilityProgram = facade.parseModule(paritySource, "Parity.tsui");
     const comments = [];
-    const lazyCompatibilityProgram = facade.parseModule(paritySource, "Parity.tsrx", {
+    const lazyCompatibilityProgram = facade.parseModule(paritySource, "Parity.tsui", {
       comments,
     });
     assert.deepStrictEqual(lazyCompatibilityProgram, eagerCompatibilityProgram);
   } finally {
-    if (previous === undefined) delete process.env.OXC_TSRX_PARSER_ADDON;
-    else process.env.OXC_TSRX_PARSER_ADDON = previous;
+    if (previous === undefined) delete process.env.OXC_TSUI_PARSER_ADDON;
+    else process.env.OXC_TSUI_PARSER_ADDON = previous;
     await removeAddonFixture(temporary);
   }
 });
@@ -134,13 +134,13 @@ test("private Program graph decoder rejects malformed envelopes", () => {
     0,
     0,
   ]);
-  assert.deepEqual(parseTsrxProgram({ metadata, words }), { type: "Program" });
+  assert.deepEqual(parseTsuiProgram({ metadata, words }), { type: "Program" });
 
   const foreignWords = runInNewContext(`new Uint32Array([${words.join(",")}])`);
-  assert.deepEqual(parseTsrxProgram({ metadata, words: foreignWords }), {
+  assert.deepEqual(parseTsuiProgram({ metadata, words: foreignWords }), {
     type: "Program",
   });
-  assert.deepEqual(parseTrustedTsrxProgram({ metadata, words: foreignWords }), {
+  assert.deepEqual(parseTrustedTsuiProgram({ metadata, words: foreignWords }), {
     type: "Program",
   });
 
@@ -195,7 +195,7 @@ test("private Program graph decoder rejects malformed envelopes", () => {
     },
   ];
   for (const payload of malformed) {
-    assert.throws(() => parseTsrxProgram(payload), TypeError);
+    assert.throws(() => parseTsuiProgram(payload), TypeError);
   }
 });
 
@@ -223,15 +223,15 @@ test("trusted compatibility transfer omits reference-parser defaults before trav
   ]);
   const payload = { metadata, words };
 
-  assert.deepEqual(parseTrustedTsrxProgram(payload), {
+  assert.deepEqual(parseTrustedTsuiProgram(payload), {
     type: "Program",
     hashbang: null,
   });
 
-  const compatible = parseTrustedTsrxProgram(payload, true);
+  const compatible = parseTrustedTsuiProgram(payload, true);
   assert.deepEqual(compatible, { type: "Program" });
   assert.equal(
-    compatible[Symbol.for("@oxc-tsrx/parser/tsrx-core-compat-defaults-stripped")],
+    compatible[Symbol.for("@oxc-tsrx/parser/tsui-core-compat-defaults-stripped")],
     true,
   );
 
@@ -269,13 +269,13 @@ test("trusted compatibility transfer omits reference-parser defaults before trav
       0x40000001,
     ]),
   };
-  const reorderedCompatible = parseTrustedTsrxProgram(reorderedPayload, true);
+  const reorderedCompatible = parseTrustedTsuiProgram(reorderedPayload, true);
   assert.deepStrictEqual(reorderedCompatible, {
     type: "Program",
     body: [{ type: "Identifier" }],
   });
   assert.equal(
-    reorderedCompatible[Symbol.for("@oxc-tsrx/parser/tsrx-core-compat-defaults-stripped")],
+    reorderedCompatible[Symbol.for("@oxc-tsrx/parser/tsui-core-compat-defaults-stripped")],
     true,
   );
 });

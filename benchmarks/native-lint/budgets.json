@@ -7,7 +7,7 @@
   "rssProcessSamples": 5,
   "corpusTargetBytes": 1048576,
   "memoryCorpusTargetBytes": 8388608,
-  "candidateBinary": "target/release/oxc-tsrx",
+  "candidateBinary": "target/release/oxc-tsui",
   "stockOxlintBinary": "node_modules/oxlint-current/bin/oxlint",
   "p01": {
     "medianLatencyRatioMax": 1.05,

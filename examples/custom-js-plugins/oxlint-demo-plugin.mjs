@@ -29,6 +29,6 @@ const requireKeyedMap = {
 };
 
 export default {
-  meta: { name: "tsrx-demo", version: "0.1.0" },
+  meta: { name: "tsui-demo", version: "0.1.0" },
   rules: { "require-keyed-map": requireKeyedMap },
 };

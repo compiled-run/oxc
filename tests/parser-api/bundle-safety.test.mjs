@@ -18,7 +18,7 @@ function runNode(path) {
 }
 
 test("the parser can be bundled without a runtime package.json dependency", async () => {
-  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-parser-bundle-"));
+  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-parser-bundle-"));
   try {
     const entry = join(temporary, "entry.mjs");
     const bundle = join(temporary, "parser-bundle.cjs");

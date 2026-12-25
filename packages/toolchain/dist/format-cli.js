@@ -1,6 +1,6 @@
 import { runCaptured, runPassthrough } from "./process.js";
 import { resolvePackageBinary } from "./package-binary.js";
-import { argumentValue, canonicalToolEnvironment, discoverTsrxFiles, isViteConfigPath, pathArguments, prepareVitePlusConfig, removeExplicitTsrx, replaceConfigArgument, resolveNativeCommand } from "./runtime.js";
+import { argumentValue, canonicalToolEnvironment, discoverTsuiFiles, isViteConfigPath, pathArguments, prepareVitePlusConfig, removeExplicitTsui, replaceConfigArgument, resolveNativeCommand } from "./runtime.js";
 import { VALUE_OPTIONS, parseOxfmtInvocation, parseOxfmtOption } from "./format-invocation.js";
 import { isAbsolute, relative } from "node:path";
 import { readFileSync } from "node:fs";
@@ -28,10 +28,10 @@ function unknownCanonicalOption(args) {
 	return null;
 }
 function attributeNativeErrors(stderr) {
-	return stderr.replace(/^oxc-tsrx-fmt: /gmu, "oxfmt (oxc-tsrx): ");
+	return stderr.replace(/^oxc-tsui-fmt: /gmu, "oxfmt (oxc-tsui): ");
 }
-function hasTsrxPositional(positionals) {
-	return positionals.some((argument) => argument.split("?")[0].endsWith(".tsrx"));
+function hasTsuiPositional(positionals) {
+	return positionals.some((argument) => argument.split("?")[0].endsWith(".tsui"));
 }
 const NATIVE_VALUE_OPTIONS = /* @__PURE__ */ new Map([
 	["-c", "--config"],
@@ -63,7 +63,7 @@ function nativeArguments(args, files, resolvedConfig) {
 			continue;
 		}
 		if (WRAPPER_OPTIONS.has(name)) continue;
-		throw new Error(`${name} is not yet supported for .tsrx by the drop-in Oxfmt command; canonical Oxfmt still handles ordinary files`);
+		throw new Error(`${name} is not yet supported for .tsui by the drop-in Oxfmt command; canonical Oxfmt still handles ordinary files`);
 	}
 	if (resolvedConfig) output.push("--config", resolvedConfig.path, "--config-base", resolvedConfig.base);
 	return [...output, ...files];
@@ -204,7 +204,7 @@ async function runCli(args, options = {}) {
 	const requestedStdin = invocation.stdinFilepath;
 	if (requestedStdin !== null) {
 		const input = options.input ?? readFileSync(0);
-		if (!requestedStdin.split("?")[0].endsWith(".tsrx")) return delegate(args, cwd, input);
+		if (!requestedStdin.split("?")[0].endsWith(".tsui")) return delegate(args, cwd, input);
 		const unknownStdinOption = unknownCanonicalOption(args);
 		if (unknownStdinOption !== null) {
 			process.stderr.write(`${unknownOptionMessage(unknownStdinOption)}\n`);
@@ -231,8 +231,8 @@ async function runCli(args, options = {}) {
 		}
 	}
 	const positions = invocation.positionals;
-	const files = await discoverTsrxFiles(positions, cwd, "format");
-	if (files.length > 0 || hasTsrxPositional(positions)) {
+	const files = await discoverTsuiFiles(positions, cwd, "format");
+	if (files.length > 0 || hasTsuiPositional(positions)) {
 		const unknown = unknownCanonicalOption(args);
 		if (unknown !== null) {
 			process.stderr.write(`${unknownOptionMessage(unknown)}\n`);
@@ -244,7 +244,7 @@ async function runCli(args, options = {}) {
 	const viteConfig = files.length > 0 && bridgeViteConfig ? await prepareVitePlusConfig("fmt", cwd, isViteConfigPath(explicitConfig) ? explicitConfig : null) : null;
 	let nativePaths = null;
 	try {
-		const stripped = removeExplicitTsrx(args, VALUE_OPTIONS);
+		const stripped = removeExplicitTsui(args, VALUE_OPTIONS);
 		const shouldRunUpstream = !stripped.hadPositionals || stripped.remainingPositionals > 0;
 		const upstream = resolvePackageBinary("oxfmt-current", "oxfmt", import.meta.url);
 		const useMaterializedUpstreamConfig = Boolean(viteConfig && !viteConfig.requiresAuthoredBase);

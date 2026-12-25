@@ -81,7 +81,7 @@ function cleanEnvironment(consumer, registry) {
   for (const key of Object.keys(environment)) {
     if (
       key === "NODE_PATH" ||
-      key.startsWith("OXC_TSRX_") ||
+      key.startsWith("OXC_TSUI_") ||
       key.startsWith("OXLINT_TSGOLINT")
     ) {
       delete environment[key];
@@ -93,7 +93,7 @@ function cleanEnvironment(consumer, registry) {
 test("untouched tarballs run the complete supported workflow from an empty consumer", async (context) => {
   const startedAt = new Date().toISOString();
   const npmVersion = (await mustRun(npm, ["--version"], { cwd: root })).stdout.trim();
-  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsrx-clean-artifacts-"));
+  const artifacts = await mkdtemp(join(tmpdir(), "oxc-tsui-clean-artifacts-"));
   const cache = join(artifacts, ".npm-cache");
   const nativeResult = await mustRun(
     scriptNode(),
@@ -122,13 +122,13 @@ test("untouched tarballs run the complete supported workflow from an empty consu
   ]);
   context.after(() => registry.close());
 
-  const consumer = await mkdtemp(join(tmpdir(), "oxc-tsrx-clean-consumer-"));
+  const consumer = await mkdtemp(join(tmpdir(), "oxc-tsui-clean-consumer-"));
   const packageJson = {
-    name: "oxc-tsrx-clean-consumer",
+    name: "oxc-tsui-clean-consumer",
     private: true,
     type: "module",
     dependencies: {
-      "@tsrx/oxc": "0.26.0",
+      "@markless/oxc": "0.26.0",
       "vite-plus": "1.10.0",
     },
   };
@@ -151,11 +151,11 @@ test("untouched tarballs run the complete supported workflow from an empty consu
   const auditReport = JSON.parse(audit.stdout);
   assert.deepEqual(blockingAdvisories(auditReport), [], audit.stderr || audit.stdout);
 
-  assert.deepEqual(Object.keys(packageJson.dependencies), ["@tsrx/oxc", "vite-plus"]);
-  const toolchainRoot = join(consumer, "node_modules/@tsrx/oxc");
+  assert.deepEqual(Object.keys(packageJson.dependencies), ["@markless/oxc", "vite-plus"]);
+  const toolchainRoot = join(consumer, "node_modules/@markless/oxc");
   const activate = await mustRun(
     process.execPath,
-    [join(toolchainRoot, "bin/oxc-tsrx"), "setup", "--json"],
+    [join(toolchainRoot, "bin/oxc-tsui"), "setup", "--json"],
     { cwd: consumer, env: environment },
   );
   assert.deepEqual(JSON.parse(activate.stdout).changed, [
@@ -165,14 +165,14 @@ test("untouched tarballs run the complete supported workflow from an empty consu
   ]);
   const reactivate = await mustRun(
     process.execPath,
-    [join(toolchainRoot, "bin/oxc-tsrx"), "setup", "--json"],
+    [join(toolchainRoot, "bin/oxc-tsui"), "setup", "--json"],
     { cwd: consumer, env: environment },
   );
   assert.deepEqual(JSON.parse(reactivate.stdout).changed, []);
   const toolchainRequire = createRequire(join(toolchainRoot, "package.json"));
   const consumerRoot = await realpath(consumer);
   // The native resolution logic is the installed package's own, and it is the
-  // only first-party code under `@tsrx/oxc` now: there is no wrapper package
+  // only first-party code under `@markless/oxc` now: there is no wrapper package
   // between the toolchain and its platform artifact.
   const runtime = await import(pathToFileURL(join(toolchainRoot, "dist/runtime.js")).href);
   const nativeRoot = resolve(
@@ -205,40 +205,40 @@ test("untouched tarballs run the complete supported workflow from an empty consu
 `,
   );
   await writeFile(
-    join(consumer, "View.tsrx"),
+    join(consumer, "View.tsui"),
     `export function View( ) @{var count=0;<button>{count}</button>}`,
   );
   await writeFile(join(consumer, "ordinary.tsx"), `export var ordinary={value:1}\n`);
   await writeFile(
-    join(consumer, "TypeView.tsrx"),
+    join(consumer, "TypeView.tsui"),
     `export function TypeView() @{\n  Promise.resolve(1);\n  <div />;\n}\n`,
   );
 
   const bin = (name) => join(consumer, "node_modules/.bin", name);
   const lint = await run(
     bin("oxlint"),
-    ["--format=json", "View.tsrx", "ordinary.tsx"],
+    ["--format=json", "View.tsui", "ordinary.tsx"],
     { cwd: consumer, env: environment },
   );
   assert.equal(lint.status, 1, lint.stderr || lint.stdout);
   const lintOutput = JSON.parse(lint.stdout);
-  assert.equal(lintOutput.oxcTsrx.parseCount, 1);
-  assert.ok(lintOutput.diagnostics.some((diagnostic) => diagnostic.filename.endsWith("View.tsrx")));
+  assert.equal(lintOutput.oxcTsui.parseCount, 1);
+  assert.ok(lintOutput.diagnostics.some((diagnostic) => diagnostic.filename.endsWith("View.tsui")));
   assert.ok(
     lintOutput.diagnostics.some((diagnostic) => diagnostic.filename.endsWith("ordinary.tsx")),
   );
 
   const formatCheck = await run(
     bin("oxfmt"),
-    ["--check", "View.tsrx", "ordinary.tsx"],
+    ["--check", "View.tsui", "ordinary.tsx"],
     { cwd: consumer, env: environment },
   );
   assert.equal(formatCheck.status, 1, formatCheck.stderr || formatCheck.stdout);
-  await mustRun(bin("oxfmt"), ["--write", "View.tsrx", "ordinary.tsx"], {
+  await mustRun(bin("oxfmt"), ["--write", "View.tsui", "ordinary.tsx"], {
     cwd: consumer,
     env: environment,
   });
-  await mustRun(bin("oxfmt"), ["--check", "View.tsrx", "ordinary.tsx"], {
+  await mustRun(bin("oxfmt"), ["--check", "View.tsui", "ordinary.tsx"], {
     cwd: consumer,
     env: environment,
   });
@@ -247,7 +247,7 @@ test("untouched tarballs run the complete supported workflow from an empty consu
     pathToFileURL(join(toolchainRoot, "dist/format.js")).href
   );
   const api = await formatter.format(
-    "Api.tsrx",
+    "Api.tsui",
     `export function Api( ) @{<div title="api"/>}`,
   );
   assert.deepEqual(api.errors, []);
@@ -263,7 +263,7 @@ test("untouched tarballs run the complete supported workflow from an empty consu
   );
   const typeAware = await run(
     bin("oxlint"),
-    ["--format=json", "--type-aware", "--config", typeConfig, "TypeView.tsrx"],
+    ["--format=json", "--type-aware", "--config", typeConfig, "TypeView.tsui"],
     { cwd: consumer, env: environment },
   );
   assert.equal(typeAware.status, 1, typeAware.stderr || typeAware.stdout);
@@ -274,37 +274,37 @@ test("untouched tarballs run the complete supported workflow from an empty consu
   );
 
   await writeFile(
-    join(consumer, "View.tsrx"),
+    join(consumer, "View.tsui"),
     `export function View( ) @{var count=0;<button>{count}</button>}`,
   );
   await writeFile(join(consumer, "ordinary.tsx"), `export var ordinary={value:1}\n`);
   const vp = bin("vp");
-  const vpLint = await run(vp, ["lint", "View.tsrx", "ordinary.tsx"], {
+  const vpLint = await run(vp, ["lint", "View.tsui", "ordinary.tsx"], {
     cwd: consumer,
     env: environment,
   });
   assert.equal(vpLint.status, 1, vpLint.stderr || vpLint.stdout);
-  assert.match(vpLint.stdout + vpLint.stderr, /View\.tsrx/);
+  assert.match(vpLint.stdout + vpLint.stderr, /View\.tsui/);
   assert.match(vpLint.stdout + vpLint.stderr, /ordinary\.tsx/);
-  await mustRun(vp, ["check", "--fix", "View.tsrx", "ordinary.tsx"], {
+  await mustRun(vp, ["check", "--fix", "View.tsui", "ordinary.tsx"], {
     cwd: consumer,
     env: environment,
   });
-  await mustRun(vp, ["check", "View.tsrx", "ordinary.tsx"], {
+  await mustRun(vp, ["check", "View.tsui", "ordinary.tsx"], {
     cwd: consumer,
     env: environment,
   });
-  assert.doesNotMatch(await readFile(join(consumer, "View.tsrx"), "utf8"), /\bvar\b/);
+  assert.doesNotMatch(await readFile(join(consumer, "View.tsui"), "utf8"), /\bvar\b/);
   assert.doesNotMatch(await readFile(join(consumer, "ordinary.tsx"), "utf8"), /\bvar\b/);
 
-  const failClosedTsrx = `export function View( ) @{var count=0;<button>{count}</button>}`;
+  const failClosedTsui = `export function View( ) @{var count=0;<button>{count}</button>}`;
   const failClosedTsx = `export var ordinary={value:1}\n`;
   await rm(nativeRoot, { recursive: true, force: true });
   for (const [command, args] of [
-    [bin("oxfmt"), ["--write", "View.tsrx", "ordinary.tsx"]],
-    [bin("oxlint"), ["--fix", "View.tsrx", "ordinary.tsx"]],
+    [bin("oxfmt"), ["--write", "View.tsui", "ordinary.tsx"]],
+    [bin("oxlint"), ["--fix", "View.tsui", "ordinary.tsx"]],
   ]) {
-    await writeFile(join(consumer, "View.tsrx"), failClosedTsrx);
+    await writeFile(join(consumer, "View.tsui"), failClosedTsui);
     await writeFile(join(consumer, "ordinary.tsx"), failClosedTsx);
     const missingNative = await run(command, args, { cwd: consumer, env: environment });
     assert.notEqual(missingNative.status, 0, "missing native artifact must fail");
@@ -312,13 +312,13 @@ test("untouched tarballs run the complete supported workflow from an empty consu
       missingNative.stdout + missingNative.stderr,
       /native package .* unavailable|native artifact is missing/,
     );
-    assert.equal(await readFile(join(consumer, "View.tsrx"), "utf8"), failClosedTsrx);
+    assert.equal(await readFile(join(consumer, "View.tsui"), "utf8"), failClosedTsui);
     assert.equal(await readFile(join(consumer, "ordinary.tsx"), "utf8"), failClosedTsx);
   }
 
   assert.equal(environment.NODE_PATH, undefined);
   assert.equal(
-    Object.keys(environment).some((key) => key.startsWith("OXC_TSRX_")),
+    Object.keys(environment).some((key) => key.startsWith("OXC_TSUI_")),
     false,
   );
   assert.equal(
@@ -340,7 +340,7 @@ test("untouched tarballs run the complete supported workflow from an empty consu
           packageManager: `npm ${npmVersion}`,
           ignoreScripts: true,
           environmentOverrides: false,
-          oneDirectTsrxPackage: true,
+          oneDirectTsuiPackage: true,
           explicitCompatibilitySetup: true,
         },
         packages: {
@@ -370,7 +370,7 @@ test("untouched tarballs run the complete supported workflow from an empty consu
           missingNativeMixedWritesFailClosed: true,
           noSourceTreeBinaryOverride: true,
           noInstallScripts: true,
-          oneDirectTsrxPackage: true,
+          oneDirectTsuiPackage: true,
           compatibilitySetupIdempotent: true,
         },
       },

@@ -42,7 +42,7 @@ pub enum LintError {
     Parse { detail: String, diagnostics: Vec<EngineDiagnostic> },
     /// Canonical OXC could not build semantics. Same shape as `Parse`.
     Semantic { detail: String, diagnostics: Vec<EngineDiagnostic> },
-    /// The TSRX dynamic-tag scaffold did not survive the parse.
+    /// The TSUI dynamic-tag scaffold did not survive the parse.
     DynamicTags(DynamicTagError),
     /// The single-shot [`lint`] entry point could not compile a configuration first.
     Config(ConfigError),
@@ -237,14 +237,14 @@ impl LintEngine {
             let diagnostics = parsed.diagnostics.iter().map(map_oxc_diagnostic).collect();
             return Err(LintError::Parse { detail, diagnostics });
         }
-        // A dynamic tag expression `@tsrx/core` reports doesn't stop the lint: it is reported as
+        // A dynamic tag expression the reference parser reports doesn't stop the lint: it is reported as
         // an error next to the rules' own diagnostics, and only a broken scaffold contract fails.
         let invalid_dynamic_tags =
             find_invalid_dynamic_tags(&parsed.program, request.dynamic_tags)?;
         let parse_ns = elapsed_ns(started);
 
         // AST spans address the legal TSX projection. Expanded framework projections are mapped back
-        // by the TSRX adapter after linting, so source-sensitive rules must inspect this same buffer.
+        // by the TSUI adapter after linting, so source-sensitive rules must inspect this same buffer.
         parsed.program.source_text = request.parse_source;
 
         let started = Instant::now();
@@ -343,7 +343,7 @@ impl LintEngine {
     ///
     /// OXC's public single-source helper converts diagnostics to `Message` and drops `file_path`.
     /// The documented headless stream is therefore required for a correct multi-file project
-    /// batch. Rules are resolved against each authored path before its `.tsrx.tsx` virtual name is
+    /// batch. Rules are resolved against each authored path before its `.tsui.tsx` virtual name is
     /// sent, so user overrides retain their original meaning. Each overlay is readable to
     /// tsgolint but neither linted nor reported; a linted file of the same path wins.
     ///
@@ -395,7 +395,7 @@ impl RuntimeFileSystem for ProjectedFileSystem<'_> {
         } else {
             Err(io::Error::new(
                 io::ErrorKind::NotFound,
-                format!("no in-memory TSRX projection for {}", path.display()),
+                format!("no in-memory TSUI projection for {}", path.display()),
             ))
         }
     }

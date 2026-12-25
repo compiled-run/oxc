@@ -7,24 +7,24 @@ import { applyTextEdits, LspClient, pathToFileUri, SERVER_ARGUMENTS } from "./ls
 
 const root = resolve(import.meta.dirname, "../..");
 const workspace = join(root, "tests/fixtures/editor/workspace");
-const sourcePath = join(workspace, "View.tsrx");
+const sourcePath = join(workspace, "View.tsui");
 const server = resolve(
-  process.env.OXC_TSRX_LSP_BIN ?? join(root, "target/release/oxc-tsrx"),
+  process.env.OXC_TSUI_LSP_BIN ?? join(root, "target/release/oxc-tsui"),
 );
 const uri = pathToFileUri(sourcePath);
 
-test("native LSP activates TSRX formatting, live diagnostics, edits, and safe actions", async () => {
+test("native LSP activates TSUI formatting, live diagnostics, edits, and safe actions", async () => {
   let source = await readFile(sourcePath, "utf8");
   const client = new LspClient(server, { args: SERVER_ARGUMENTS, cwd: workspace });
   try {
     const initialized = await client.initialize(pathToFileUri(workspace));
-  assert.equal(initialized.serverInfo.name, "OXC for TSRX");
+  assert.equal(initialized.serverInfo.name, "OXC for TSUI");
   assert.equal(initialized.capabilities.documentFormattingProvider, true);
   assert.deepEqual(initialized.capabilities.codeActionProvider.codeActionKinds, ["quickfix"]);
   assert.equal(initialized.capabilities.textDocumentSync.change, 1);
 
   client.notify("textDocument/didOpen", {
-    textDocument: { uri, languageId: "markless-tsrx", version: 1, text: source },
+    textDocument: { uri, languageId: "markless-tsui", version: 1, text: source },
   });
   const opened = await client.waitFor(
     (message) => message.method === "textDocument/publishDiagnostics",
@@ -149,13 +149,13 @@ test("native LSP activates TSRX formatting, live diagnostics, edits, and safe ac
   }
 });
 
-// `@tsrx/core` reports a dynamic tag expression that isn't an allowed form, and a
+// the reference parser reports a dynamic tag expression that isn't an allowed form, and a
 // `</script` a script body keeps as text, without failing the parse, and its
 // editor tooling underlines both as errors. The editor here must too: at core's
 // spans, with core's codes, while the file's own rules still report and the file
 // still formats.
 test("native LSP underlines what @tsrx/core reports without failing the file", async () => {
-  const path = join(workspace, "CoreReports.tsrx");
+  const path = join(workspace, "CoreReports.tsui");
   const reportsUri = pathToFileUri(path);
   const source =
     "export function View(props) @{\n" +
@@ -168,7 +168,7 @@ test("native LSP underlines what @tsrx/core reports without failing the file", a
   try {
     await client.initialize(pathToFileUri(workspace));
     client.notify("textDocument/didOpen", {
-      textDocument: { uri: reportsUri, languageId: "markless-tsrx", version: 1, text: source },
+      textDocument: { uri: reportsUri, languageId: "markless-tsui", version: 1, text: source },
     });
     const published = await client.waitFor(
       (message) =>
@@ -185,16 +185,16 @@ test("native LSP underlines what @tsrx/core reports without failing the file", a
       };
     };
     const reports = published.params.diagnostics
-      .filter((diagnostic) => /^TSRX\d{4}$/u.test(diagnostic.code))
+      .filter((diagnostic) => /^TSUI\d{4}$/u.test(diagnostic.code))
       .map(({ code, severity, range }) => ({ code, severity, range }))
       .sort((left, right) => left.range.start.line - right.range.start.line);
     assert.deepEqual(reports, [
-      { code: "TSRX2014", severity: 1, range: rangeOf("getTag()") },
-      { code: "TSRX2014", severity: 1, range: rangeOf("props.open ? A : B") },
-      { code: "TSRX1004", severity: 1, range: rangeOf("</SCRIPT") },
+      { code: "TSUI2014", severity: 1, range: rangeOf("getTag()") },
+      { code: "TSUI2014", severity: 1, range: rangeOf("props.open ? A : B") },
+      { code: "TSUI1004", severity: 1, range: rangeOf("</SCRIPT") },
     ]);
     const script = published.params.diagnostics.find(
-      (diagnostic) => diagnostic.code === "TSRX1004",
+      (diagnostic) => diagnostic.code === "TSUI1004",
     );
     assert.equal(
       script.message,
@@ -223,8 +223,8 @@ test("native LSP underlines what @tsrx/core reports without failing the file", a
 // Issue #123: a nested dynamic tag or a control block inside a dynamic tag
 // expression failed the whole file in the editor, though core only reports the
 // expression.
-test("native LSP underlines a dynamic tag expression that holds nested TSRX", async () => {
-  const uri = pathToFileUri(join(workspace, "NestedDynamic.tsrx"));
+test("native LSP underlines a dynamic tag expression that holds nested TSUI", async () => {
+  const uri = pathToFileUri(join(workspace, "NestedDynamic.tsui"));
   const source =
     "export function View(props) @{\n" +
     "  var total = 0;\n" +
@@ -235,7 +235,7 @@ test("native LSP underlines a dynamic tag expression that holds nested TSRX", as
   try {
     await client.initialize(pathToFileUri(workspace));
     client.notify("textDocument/didOpen", {
-      textDocument: { uri, languageId: "markless-tsrx", version: 1, text: source },
+      textDocument: { uri, languageId: "markless-tsui", version: 1, text: source },
     });
     const published = await client.waitFor(
       (message) =>
@@ -251,7 +251,7 @@ test("native LSP underlines a dynamic tag expression that holds nested TSRX", as
       };
     };
     const reports = published.params.diagnostics
-      .filter((diagnostic) => diagnostic.code === "TSRX2014")
+      .filter((diagnostic) => diagnostic.code === "TSUI2014")
       .map(({ range }) => range);
     assert.deepEqual(reports, [
       rangeOf("c ? B : <{T} />"),
@@ -268,7 +268,7 @@ test("native LSP underlines a dynamic tag expression that holds nested TSRX", as
   }
 });
 
-// A `jsPlugins` config used to take every diagnostic away from every `.tsrx` file
+// A `jsPlugins` config used to take every diagnostic away from every `.tsui` file
 // in the editor, silently. The command line strips `jsPlugins` before it reaches
 // the native engine, because the `oxlint` wrapper hosts those plugins itself over
 // the TSX projection; the editor path did not, so the engine refused the whole
@@ -282,10 +282,10 @@ test("native LSP underlines a dynamic tag expression that holds nested TSRX", as
 const pluginFixtures = join(root, "tests/fixtures/lint/js-plugins");
 
 async function withPluginWorkspace(config, body) {
-  const workspace = await mkdtemp(join(tmpdir(), "oxc-tsrx-lsp-js-plugins-"));
+  const workspace = await mkdtemp(join(tmpdir(), "oxc-tsui-lsp-js-plugins-"));
   try {
     await cp(join(pluginFixtures, "demo-plugin.mjs"), join(workspace, "demo-plugin.mjs"));
-    await cp(join(pluginFixtures, "demo.tsrx"), join(workspace, "demo.tsrx"));
+    await cp(join(pluginFixtures, "demo.tsui"), join(workspace, "demo.tsui"));
     await writeFile(join(workspace, ".oxlintrc.json"), `${JSON.stringify(config, null, 2)}\n`);
     return await body(workspace);
   } finally {
@@ -293,14 +293,14 @@ async function withPluginWorkspace(config, body) {
   }
 }
 
-async function openTsrx(workspace) {
-  const path = join(workspace, "demo.tsrx");
+async function openTsui(workspace) {
+  const path = join(workspace, "demo.tsui");
   const uri = pathToFileUri(path);
   const source = await readFile(path, "utf8");
   const client = new LspClient(server, { args: SERVER_ARGUMENTS, cwd: workspace });
   await client.initialize(pathToFileUri(workspace));
   client.notify("textDocument/didOpen", {
-    textDocument: { uri, languageId: "markless-tsrx", version: 1, text: source },
+    textDocument: { uri, languageId: "markless-tsui", version: 1, text: source },
   });
   const published = await client.waitFor(
     (message) =>
@@ -322,18 +322,18 @@ function editorPositionOf(source, offset) {
 
 const JS_PLUGIN_CONFIG = {
   jsPlugins: ["./demo-plugin.mjs"],
-  rules: { "tsrx-js-demo/no-banned-identifier": "warn" },
+  rules: { "tsui-js-demo/no-banned-identifier": "warn" },
   overrides: [
     {
-      files: ["**/*.tsrx"],
-      rules: { "tsrx-js-demo/no-banned-identifier": "error" },
+      files: ["**/*.tsui"],
+      rules: { "tsui-js-demo/no-banned-identifier": "error" },
     },
   ],
 };
 
-test("native LSP still reports Rust rules on .tsrx while jsPlugins is configured", async () => {
+test("native LSP still reports Rust rules on .tsui while jsPlugins is configured", async () => {
   await withPluginWorkspace(JS_PLUGIN_CONFIG, async (workspace) => {
-    const { client, source, diagnostics } = await openTsrx(workspace);
+    const { client, source, diagnostics } = await openTsui(workspace);
     try {
       // Silence is the failure this test exists to catch, so the count is asserted
       // before anything is looked up inside it.
@@ -341,7 +341,7 @@ test("native LSP still reports Rust rules on .tsrx while jsPlugins is configured
       const reported = diagnostics.find((diagnostic) => diagnostic.code === "no-debugger");
       assert.ok(reported, JSON.stringify(diagnostics));
       assert.equal(reported.data.code, "eslint(no-debugger)");
-      assert.equal(reported.source, "oxlint-tsrx");
+      assert.equal(reported.source, "oxlint-tsui");
 
       // The position is checked against the authored source rather than trusted,
       // so a config swap that quietly linted something else would fail here.
@@ -357,15 +357,15 @@ test("native LSP still reports Rust rules on .tsrx while jsPlugins is configured
 });
 
 // The whole point of the board: a rule the developer wrote, registered in their
-// own `.oxlintrc.json`, has to arrive in the editor as a squiggle on the `.tsrx`
+// own `.oxlintrc.json`, has to arrive in the editor as a squiggle on the `.tsui`
 // file, at the bytes they actually wrote. Before this, the editor path never
 // reached the plugin lane at all and a custom rule was invisible there.
-test("native LSP publishes the developer's own plugin rule as a .tsrx squiggle", async () => {
+test("native LSP publishes the developer's own plugin rule as a .tsui squiggle", async () => {
   await withPluginWorkspace(JS_PLUGIN_CONFIG, async (workspace) => {
-    const { client, source, diagnostics } = await openTsrx(workspace);
+    const { client, source, diagnostics } = await openTsui(workspace);
     try {
       const reported = diagnostics.filter(
-        (diagnostic) => diagnostic.code === "tsrx-js-demo(no-banned-identifier)",
+        (diagnostic) => diagnostic.code === "tsui-js-demo(no-banned-identifier)",
       );
       // The fixture plugin reports every identifier literally named `banned`, so
       // the expected spans are readable straight out of the authored source and a
@@ -378,7 +378,7 @@ test("native LSP publishes the developer's own plugin rule as a .tsrx squiggle",
           start: editorPositionOf(source, expected[index]),
           end: editorPositionOf(source, expected[index] + "banned".length),
         });
-        assert.equal(diagnostic.severity, 1, "the config sets this rule to error on .tsrx");
+        assert.equal(diagnostic.severity, 1, "the config sets this rule to error on .tsui");
         assert.equal(diagnostic.data.jsPlugin, true);
         assert.equal(diagnostic.data.rule, "no-banned-identifier");
       }
@@ -397,8 +397,8 @@ test("native LSP publishes the developer's own plugin rule as a .tsrx squiggle",
         [],
       );
       // The extra parse is disclosed once, in the server log, with its opt-out.
-      assert.match(client.stderr, /running this project's Oxlint JS plugins on \.tsrx/u);
-      assert.match(client.stderr, /jsPluginsOnTsrx/u);
+      assert.match(client.stderr, /running this project's Oxlint JS plugins on \.tsui/u);
+      assert.match(client.stderr, /jsPluginsOnTsui/u);
       await client.close();
     } finally {
       client.terminate();
@@ -411,7 +411,7 @@ test("native LSP publishes the developer's own plugin rule as a .tsrx squiggle",
 // disk. This edits the file in memory only and checks the rule follows.
 test("native LSP re-runs the plugin lane on an unsaved edit", async () => {
   await withPluginWorkspace(JS_PLUGIN_CONFIG, async (workspace) => {
-    const { client, uri, source } = await openTsrx(workspace);
+    const { client, uri, source } = await openTsui(workspace);
     try {
       const edited = `// a line nobody saved\n${source}`;
       client.notify("textDocument/didChange", {
@@ -425,7 +425,7 @@ test("native LSP re-runs the plugin lane on an unsaved edit", async () => {
         "plugin diagnostics after an unsaved edit",
       );
       const reported = changed.params.diagnostics.filter(
-        (diagnostic) => diagnostic.code === "tsrx-js-demo(no-banned-identifier)",
+        (diagnostic) => diagnostic.code === "tsui-js-demo(no-banned-identifier)",
       );
       const expected = [...edited.matchAll(/banned/gu)].map((match) => match.index);
       assert.equal(reported.length, expected.length, JSON.stringify(changed.params.diagnostics));
@@ -450,9 +450,9 @@ test("native LSP re-runs the plugin lane on an unsaved edit", async () => {
 
 test("native LSP publishes a capability refusal instead of going silent", async () => {
   await withPluginWorkspace(
-    { ...JS_PLUGIN_CONFIG, settings: { oxcTsrx: { jsPluginsOnTsrx: false } } },
+    { ...JS_PLUGIN_CONFIG, settings: { oxcTsui: { jsPluginsOnTsui: false } } },
     async (workspace) => {
-      const { client, diagnostics } = await openTsrx(workspace);
+      const { client, diagnostics } = await openTsui(workspace);
       try {
         // The opt-out is the one configuration that asks for the native refusal.
         // It has to arrive as something the developer can read, not as an empty
@@ -462,11 +462,11 @@ test("native LSP publishes a capability refusal instead of going silent", async 
         assert.equal(diagnostics[0].severity, 1);
         assert.match(
           diagnostics[0].message,
-          /JavaScript plugins are not hosted by the native TSRX lint target itself/u,
+          /JavaScript plugins are not hosted by the native TSUI lint target itself/u,
         );
-        assert.match(diagnostics[0].message, /jsPluginsOnTsrx/u);
+        assert.match(diagnostics[0].message, /jsPluginsOnTsui/u);
         // And in the client's server log, for anyone reading that instead.
-        assert.match(client.stderr, /TSRX linting is unavailable/u);
+        assert.match(client.stderr, /TSUI linting is unavailable/u);
         await client.close();
       } finally {
         client.terminate();
@@ -475,9 +475,9 @@ test("native LSP publishes a capability refusal instead of going silent", async 
   );
 });
 
-test("native LSP keeps type-aware lint opt-in and authored TSRX diagnostics", async () => {
+test("native LSP keeps type-aware lint opt-in and authored TSUI diagnostics", async () => {
   const typeRoot = join(root, "tests/fixtures/type-aware/single");
-  const typePath = join(typeRoot, "View.tsrx");
+  const typePath = join(typeRoot, "View.tsui");
   const typeUri = pathToFileUri(typePath);
   const rootUri = pathToFileUri(typeRoot);
   const source = await readFile(typePath, "utf8");
@@ -489,7 +489,7 @@ test("native LSP keeps type-aware lint opt-in and authored TSRX diagnostics", as
     client.notify("textDocument/didOpen", {
       textDocument: {
         uri: typeUri,
-        languageId: "markless-tsrx",
+        languageId: "markless-tsui",
         version: 1,
         text: source,
       },
@@ -503,7 +503,7 @@ test("native LSP keeps type-aware lint opt-in and authored TSRX diagnostics", as
       (item) => item.code === "no-floating-promises",
     );
     assert.ok(diagnostic, JSON.stringify(published));
-    assert.equal(diagnostic.source, "oxlint-tsrx");
+    assert.equal(diagnostic.source, "oxlint-tsui");
     // tsgolint 7.x labels `save()` rather than the whole `save();` statement.
     assert.deepEqual(diagnostic.range, {
       start: { line: 3, character: 2 },

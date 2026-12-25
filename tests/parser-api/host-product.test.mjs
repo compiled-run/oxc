@@ -74,7 +74,7 @@ test("untouched packed parser and host-native tarballs load, parse, and preserve
   // for the final name, so a fixture rooted on the short form makes the addon
   // this test expects and the addon the child reports two different strings for
   // the same file.
-  const temporary = await temporaryDirectory("oxc-tsrx-parser-host-product-");
+  const temporary = await temporaryDirectory("oxc-tsui-parser-host-product-");
   try {
     const artifacts = join(temporary, "artifacts");
     const consumer = join(temporary, "consumer");
@@ -84,7 +84,7 @@ test("untouched packed parser and host-native tarballs load, parse, and preserve
       ...process.env,
       npm_config_cache: npmCache,
     };
-    delete npmEnvironment.OXC_TSRX_PARSER_ADDON;
+    delete npmEnvironment.OXC_TSUI_PARSER_ADDON;
 
     const addon = join(temporary, "parser.node");
     await run(scriptNode(), [
@@ -144,7 +144,7 @@ test("untouched packed parser and host-native tarballs load, parse, and preserve
     { cwd: consumer, env: npmEnvironment },
     );
 
-    const parserRoot = join(consumer, "node_modules", "@tsrx/oxc");
+    const parserRoot = join(consumer, "node_modules", "@markless/oxc");
     const nativeRoot = join(
     consumer,
     "node_modules",
@@ -160,16 +160,16 @@ test("untouched packed parser and host-native tarballs load, parse, and preserve
 
     const childSource = String.raw`
     import { createRequire } from "node:module";
-    import { capabilities, parse, parseSync } from "@tsrx/oxc/parser";
+    import { capabilities, parse, parseSync } from "@markless/oxc/parser";
     const require = createRequire(import.meta.url);
     const ordinary = parseSync("entry.tsx", "export const value = <main>{1n}</main>");
     const source = "function View() @{ @if(ok){<main/>}@else{<aside/>} }";
-    const tsrx = parseSync("View.tsrx", source);
-    const asyncResult = await parse("View.tsrx", source);
-    const invalid = parseSync("Broken.tsrx", "function Broken() @{ @if(ok){");
+    const tsui = parseSync("View.tsui", source);
+    const asyncResult = await parse("View.tsui", source);
+    const invalid = parseSync("Broken.tsui", "function Broken() @{ @if(ok){");
     const descriptors = Object.fromEntries(
       ["program", "module", "comments", "errors"].map((name) => {
-        const descriptor = Object.getOwnPropertyDescriptor(tsrx, name);
+        const descriptor = Object.getOwnPropertyDescriptor(tsui, name);
         return [name, {
           enumerable: descriptor.enumerable,
           configurable: descriptor.configurable,
@@ -189,13 +189,13 @@ test("untouched packed parser and host-native tarballs load, parse, and preserve
         comments: ordinary.comments.length,
         errors: ordinary.errors.length,
       },
-      tsrx: {
-        program: tsrx.program.type,
-        sameProgram: tsrx.program === tsrx.program,
-        sameModule: tsrx.module === tsrx.module,
-        sameComments: tsrx.comments === tsrx.comments,
-        sameErrors: tsrx.errors === tsrx.errors,
-        errors: tsrx.errors.length,
+      tsui: {
+        program: tsui.program.type,
+        sameProgram: tsui.program === tsui.program,
+        sameModule: tsui.module === tsui.module,
+        sameComments: tsui.comments === tsui.comments,
+        sameErrors: tsui.errors === tsui.errors,
+        errors: tsui.errors.length,
       },
       async: {
         program: asyncResult.program.type,
@@ -212,7 +212,7 @@ test("untouched packed parser and host-native tarballs load, parse, and preserve
     }));
     `;
     const childEnvironment = { ...process.env };
-    delete childEnvironment.OXC_TSRX_PARSER_ADDON;
+    delete childEnvironment.OXC_TSUI_PARSER_ADDON;
     const observation = JSON.parse(
     (
       await run(process.execPath, ["--input-type=module", "-e", childSource], {
@@ -224,7 +224,7 @@ test("untouched packed parser and host-native tarballs load, parse, and preserve
 
     assert.deepEqual(observation.capabilities, {
     apiVersion: 1,
-    languages: ["js", "jsx", "ts", "tsx", "dts", "tsrx"],
+    languages: ["js", "jsx", "ts", "tsx", "dts", "tsui"],
     target: hostTarget().target,
     nodeApi: 8,
     nodeEngine: "^20.19.0 || >=22.12.0",
@@ -242,7 +242,7 @@ test("untouched packed parser and host-native tarballs load, parse, and preserve
     comments: 0,
     errors: 0,
     });
-    assert.deepEqual(observation.tsrx, {
+    assert.deepEqual(observation.tsui, {
     program: "Program",
     sameProgram: true,
     sameModule: true,

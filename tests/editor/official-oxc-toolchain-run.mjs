@@ -25,8 +25,8 @@ import { startLocalRegistry } from "../packaging/local-registry.mjs";
 /**
  * Real VS Code sessions run against the released `oxc.oxc-vscode` build.
  *
- * 1. The compatibility session: `oxc-tsrx setup` runs, the official extension
- *    finds `node_modules/.bin/oxlint`, and TSRX is served because this package
+ * 1. The compatibility session: `oxc-tsui setup` runs, the official extension
+ *    finds `node_modules/.bin/oxlint`, and TSUI is served because this package
  *    owns the canonical `oxlint` bin name. That is how adoption works today and
  *    its assertions are unchanged.
  * 2. The install-only discovery session: nothing but `npm install` runs, the
@@ -40,7 +40,7 @@ import { startLocalRegistry } from "../packaging/local-registry.mjs";
  *    own `package.json` is discovered, and the `lsp` bin it declares is started
  *    as a real process that answers real editor requests.
  * 3. The patched-host session, which only runs when
- *    `OXC_TSRX_PATCHED_OXLINT_PACKAGE` points at a locally built upstream Oxlint
+ *    `OXC_TSUI_PATCHED_OXLINT_PACKAGE` points at a locally built upstream Oxlint
  *    npm wrapper carrying the provider-dispatch patch. It is the same
  *    install-only workspace with **no `oxc.path.oxlint` setting at all**: the
  *    released extension resolves the literal `oxlint` package by ordinary Node
@@ -50,11 +50,11 @@ import { startLocalRegistry } from "../packaging/local-registry.mjs";
  *    released, and this lane must never be described as evidence that it was.
  * 4. The setup-value session, which is the only lane that runs the artifact a
  *    consumer actually gets. A synthetic Vite+ takes `node_modules/.bin/oxlint`,
- *    `oxc-tsrx setup` writes its own key, and this file never writes any
+ *    `oxc-tsui setup` writes its own key, and this file never writes any
  *    `oxc.path.*` or `oxc.useExecPath` of its own. It runs twice on the same
  *    workspace: once with the workspace-trust feature on and the folder not
  *    trusted, where the key must be invisible to the extension, and once with
- *    the window trusted, where `.tsrx` diagnostics, formatting and a quick fix
+ *    the window trusted, where `.tsui` diagnostics, formatting and a quick fix
  *    must all work.
  */
 
@@ -155,7 +155,7 @@ function cleanEnvironment(consumer, registry, extra = {}) {
   for (const key of Object.keys(environment)) {
     if (
       key === "NODE_PATH" ||
-      key.startsWith("OXC_TSRX_") ||
+      key.startsWith("OXC_TSUI_") ||
       key.startsWith("OXLINT_TSGOLINT")
     ) {
       delete environment[key];
@@ -231,7 +231,7 @@ async function assertMissing(path, message) {
 /** The workspace both sessions author, byte for byte. */
 async function writeWorkspaceFixtures(directory, settings) {
   const ordinaryPath = join(directory, "ordinary.ts");
-  const tsrxPath = join(directory, "View.tsrx");
+  const tsuiPath = join(directory, "View.tsui");
   await mkdir(join(directory, ".vscode"), { recursive: true });
   await Promise.all([
     writeFile(
@@ -255,7 +255,7 @@ async function writeWorkspaceFixtures(directory, settings) {
       "export function ordinary() {\n  debugger;\n  return 1;\n}\n",
     ),
     writeFile(
-      tsrxPath,
+      tsuiPath,
       [
         "export function View( ) @{",
         "var count=0;",
@@ -266,7 +266,7 @@ async function writeWorkspaceFixtures(directory, settings) {
       ].join("\n"),
     ),
   ]);
-  return { ordinaryPath, tsrxPath };
+  return { ordinaryPath, tsuiPath };
 }
 
 /**
@@ -275,14 +275,14 @@ async function writeWorkspaceFixtures(directory, settings) {
  * falsifiable claim: a lookup by tool name leaves a file behind.
  */
 const DECOY_TOOL_NAMES = Object.freeze([
-  "oxc-tsrx",
-  "oxc-tsrx-fmt",
-  "oxc-tsrx-lint",
-  "oxc-tsrx-lsp",
+  "oxc-tsui",
+  "oxc-tsui-fmt",
+  "oxc-tsui-lint",
+  "oxc-tsui-lsp",
   "oxfmt",
-  "oxfmt-tsrx",
+  "oxfmt-tsui",
   "oxlint",
-  "oxlint-tsrx",
+  "oxlint-tsui",
 ]);
 const DECOY_STATUS = 87;
 
@@ -317,7 +317,7 @@ async function writePathDecoys(directory, marker) {
  *
  * The patch is a local source build. It is not published, not submitted, and
  * not merged, so this lane is opt-in: without
- * `OXC_TSRX_PATCHED_OXLINT_PACKAGE` it reports that it was skipped and the two
+ * `OXC_TSUI_PATCHED_OXLINT_PACKAGE` it reports that it was skipped and the two
  * released-software sessions above stand on their own.
  */
 async function runPatchedHostSession({
@@ -330,10 +330,10 @@ async function runPatchedHostSession({
   search,
   toolchainVersion,
 }) {
-  const patchedPackage = process.env.OXC_TSRX_PATCHED_OXLINT_PACKAGE;
+  const patchedPackage = process.env.OXC_TSUI_PATCHED_OXLINT_PACKAGE;
   if (!patchedPackage) {
     process.stdout.write(
-      "[patched-host] SKIP set OXC_TSRX_PATCHED_OXLINT_PACKAGE to a locally built patched upstream oxlint package\n",
+      "[patched-host] SKIP set OXC_TSUI_PATCHED_OXLINT_PACKAGE to a locally built patched upstream oxlint package\n",
     );
     return;
   }
@@ -344,7 +344,7 @@ async function runPatchedHostSession({
   assert.equal(
     patchedManifest.name,
     "oxlint",
-    "OXC_TSRX_PATCHED_OXLINT_PACKAGE must point at a package named oxlint",
+    "OXC_TSUI_PATCHED_OXLINT_PACKAGE must point at a package named oxlint",
   );
   assert.equal(
     patchedManifest.oxc?.provider,
@@ -360,10 +360,10 @@ async function runPatchedHostSession({
     join(patched, "package.json"),
     `${JSON.stringify(
       {
-        name: "oxc-tsrx-patched-host-discovery-proof",
+        name: "oxc-tsui-patched-host-discovery-proof",
         private: true,
         type: "module",
-        dependencies: { "@tsrx/oxc": "0.26.0" },
+        dependencies: { "@markless/oxc": "0.26.0" },
       },
       null,
       2,
@@ -384,14 +384,14 @@ async function runPatchedHostSession({
   for (const facade of ["oxfmt", "oxc-parser"]) {
     await assertMissing(
       join(patched, "node_modules", facade),
-      `${facade} exists without oxc-tsrx setup`,
+      `${facade} exists without oxc-tsui setup`,
     );
   }
 
   // The patched wrapper is placed exactly where `npm install oxlint` would put
   // it. It is a local source build of upstream, so it cannot come from the
   // local registry; the copy is the only thing this session does by hand, and
-  // it is a *host*, carrying no TSRX knowledge of any kind.
+  // it is a *host*, carrying no TSUI knowledge of any kind.
   const hostRoot = join(patched, "node_modules/oxlint");
   await cp(patchedRoot, hostRoot, { recursive: true, dereference: true });
   const hostBin = join(hostRoot, "bin/oxlint");
@@ -419,15 +419,15 @@ async function runPatchedHostSession({
     extensionTestsEnv: cleanEnvironment(patched, registry.url, {
       PATH: search,
       SHELL: join(temporary, "absent-login-shell"),
-      OXC_TSRX_SUITE_MODE: "patched-host",
-      OXC_TSRX_DISCOVERY_ROOT: patched,
-      OXC_TSRX_EXPECTED_DEPENDENCIES: JSON.stringify({ "@tsrx/oxc": toolchainVersion }),
-      OXC_TSRX_PATH_DECOY_DIR: decoys,
-      OXC_TSRX_PATH_DECOY_MARKER: decoyMarker,
-      OXC_TSRX_EDITOR_FILE: fixtures.tsrxPath,
-      OXC_TSRX_ORDINARY_EDITOR_FILE: fixtures.ordinaryPath,
-      OXC_TSRX_EXPECTED_EXTENSION_PATH: officialExtension,
-      OXC_TSRX_EXPECTED_HOST_BIN: hostBin,
+      OXC_TSUI_SUITE_MODE: "patched-host",
+      OXC_TSUI_DISCOVERY_ROOT: patched,
+      OXC_TSUI_EXPECTED_DEPENDENCIES: JSON.stringify({ "@markless/oxc": toolchainVersion }),
+      OXC_TSUI_PATH_DECOY_DIR: decoys,
+      OXC_TSUI_PATH_DECOY_MARKER: decoyMarker,
+      OXC_TSUI_EDITOR_FILE: fixtures.tsuiPath,
+      OXC_TSUI_ORDINARY_EDITOR_FILE: fixtures.ordinaryPath,
+      OXC_TSUI_EXPECTED_EXTENSION_PATH: officialExtension,
+      OXC_TSUI_EXPECTED_HOST_BIN: hostBin,
     }),
     launchArgs: [
       patched,
@@ -453,17 +453,17 @@ async function runPatchedHostSession({
 }
 
 /**
- * The direct-dependency session (tsrx-org/oxc#69): the consumer declares the
+ * The direct-dependency session (old report 69): the consumer declares the
  * official `oxlint` package itself, next to this one. That package keeps the
  * command name by design and, under pnpm, keeps `node_modules/.bin/oxlint` too,
- * so the extension's own lookup starts an Oxlint that serves no `.tsrx`. Before
- * this session existed, `oxc-tsrx setup` refused that tree outright and the
+ * so the extension's own lookup starts an Oxlint that serves no `.tsui`. Before
+ * this session existed, `oxc-tsui setup` refused that tree outright and the
  * launcher handed `--lsp` to the official package, so nothing could rescue it.
  *
  * Now `setup` leaves the official package alone, reports the collision, and
  * writes the editor key; the launcher composes for `--lsp`, with the project's
  * own Oxlint as the canonical upstream. Everything below is measured in a real
- * trusted window: native `.tsrx` diagnostics, formatting and a quick fix, and
+ * trusted window: native `.tsui` diagnostics, formatting and a quick fix, and
  * ordinary TypeScript served by a live `--lsp` process of the *project's*
  * official Oxlint, not this package's pinned copy.
  */
@@ -496,10 +496,10 @@ async function runDirectDependencySession({
     join(consumer, "package.json"),
     `${JSON.stringify(
       {
-        name: "oxc-tsrx-direct-dependency-proof",
+        name: "oxc-tsui-direct-dependency-proof",
         private: true,
         type: "module",
-        devDependencies: { "@tsrx/oxc": toolchainVersion, oxlint: officialVersion },
+        devDependencies: { "@markless/oxc": toolchainVersion, oxlint: officialVersion },
       },
       null,
       2,
@@ -511,7 +511,7 @@ async function runDirectDependencySession({
     { cwd: consumer, env: environment },
   );
 
-  const providerReal = await realpath(join(consumer, "node_modules/@tsrx/oxc"));
+  const providerReal = await realpath(join(consumer, "node_modules/@markless/oxc"));
   const initialShim = await linterShimOwner(consumer, providerReal);
   assert.equal(
     initialShim.present && !initialShim.ours,
@@ -530,7 +530,7 @@ async function runDirectDependencySession({
   });
   const setup = await mustRun(
     process.execPath,
-    [join(consumer, "node_modules/@tsrx/oxc/bin/oxc-tsrx"), "setup", "--json"],
+    [join(consumer, "node_modules/@markless/oxc/bin/oxc-tsui"), "setup", "--json"],
     { cwd: consumer, env: environment },
   );
   const report = JSON.parse(setup.stdout);
@@ -558,13 +558,13 @@ async function runDirectDependencySession({
     extensionDirectory: join(temporary, "direct-dependency-extensions"),
     userDirectory: join(temporary, "direct-dependency-user"),
     suiteEnvironment: cleanEnvironment(consumer, registry.url, {
-      OXC_TSRX_SUITE_MODE: "direct-dependency",
-      OXC_TSRX_SETUP_VALUE_ROOT: consumer,
-      OXC_TSRX_EXPECTED_EDITOR_VALUE: EDITOR_VALUE,
-      OXC_TSRX_EXPECTED_OFFICIAL_OXLINT: officialBin,
-      OXC_TSRX_EDITOR_FILE: fixtures.tsrxPath,
-      OXC_TSRX_ORDINARY_EDITOR_FILE: fixtures.ordinaryPath,
-      OXC_TSRX_EXPECTED_EXTENSION_PATH: officialExtension,
+      OXC_TSUI_SUITE_MODE: "direct-dependency",
+      OXC_TSUI_SETUP_VALUE_ROOT: consumer,
+      OXC_TSUI_EXPECTED_EDITOR_VALUE: EDITOR_VALUE,
+      OXC_TSUI_EXPECTED_OFFICIAL_OXLINT: officialBin,
+      OXC_TSUI_EDITOR_FILE: fixtures.tsuiPath,
+      OXC_TSUI_ORDINARY_EDITOR_FILE: fixtures.ordinaryPath,
+      OXC_TSUI_EXPECTED_EXTENSION_PATH: officialExtension,
     }),
     trustFeature: "bypassed",
   });
@@ -582,16 +582,16 @@ async function runDirectDependencySession({
 
 /**
  * A synthetic Vite+. It publishes the two bin names Vite+ publishes and sorts
- * after `@tsrx/oxc`, which is the shape `tests/packaging/reinstall-survival`
+ * after `@markless/oxc`, which is the shape `tests/packaging/reinstall-survival`
  * measured taking both names under pnpm 10.33. Both of its shims fail loudly,
- * so a `.tsrx` request that ever reached one would be unmistakable rather than
+ * so a `.tsui` request that ever reached one would be unmistakable rather than
  * merely diagnostic free.
  */
 const COLLIDER = "vite-plus-bin-collider";
 const COLLIDER_VERSION = "9.9.9";
-/** Exactly what `oxc-tsrx setup` writes, and the only thing that may write it. */
+/** Exactly what `oxc-tsui setup` writes, and the only thing that may write it. */
 const EDITOR_KEY = "oxc.path.oxlint";
-const EDITOR_VALUE = "node_modules/@tsrx/oxc/bin/oxlint";
+const EDITOR_VALUE = "node_modules/@markless/oxc/bin/oxlint";
 
 async function writeBinCollider(directory) {
   await mkdir(join(directory, "bin"), { recursive: true });
@@ -615,7 +615,7 @@ async function writeBinCollider(directory) {
     const shim = join(directory, "bin", name);
     await writeFile(
       shim,
-      `#!/usr/bin/env node\nconsole.error("${COLLIDER} owns ${name}; it knows nothing about .tsrx");\nprocess.exit(3);\n`,
+      `#!/usr/bin/env node\nconsole.error("${COLLIDER} owns ${name}; it knows nothing about .tsui");\nprocess.exit(3);\n`,
     );
     await chmod(shim, 0o755);
   }
@@ -638,8 +638,8 @@ async function linterShimOwner(consumer, providerReal) {
   }
   const source =
     info.isFile() && !info.isSymbolicLink() ? await readFile(shim, "utf8").catch(() => "") : "";
-  if (/@tsrx[\\/]oxc[\\/]bin[\\/]oxlint/u.test(source)) {
-    return { present: true, ours: true, detail: "text shim naming @tsrx/oxc" };
+  if (/@tsui[\\/]oxc[\\/]bin[\\/]oxlint/u.test(source)) {
+    return { present: true, ours: true, detail: "text shim naming @markless/oxc" };
   }
   return { present: true, ours: false, detail: target ?? "text shim naming another package" };
 }
@@ -650,7 +650,7 @@ async function linterShimOwner(consumer, providerReal) {
  * binary.
  *
  * Everything the other three sessions do to make the extension find our linter,
- * this one refuses to do. It writes no `oxc.path.*`; `oxc-tsrx setup` writes
+ * this one refuses to do. It writes no `oxc.path.*`; `oxc-tsui setup` writes
  * its own key and the assertions read it back off disk. It writes no
  * `oxc.useExecPath`, so the extension spawns the value as written rather than
  * handing it to the editor's Node. And a synthetic Vite+ owns
@@ -663,7 +663,7 @@ async function linterShimOwner(consumer, providerReal) {
  *   trust the folder. `oxc.path.oxlint` is a restricted configuration, so VS
  *   Code drops it and the extension cannot see it. This is the measurement
  *   behind the claim that the written key is worth nothing in Restricted Mode.
- * - `setup-value` is the proof: a trusted window, the key visible, and `.tsrx`
+ * - `setup-value` is the proof: a trusted window, the key visible, and `.tsui`
  *   diagnostics, formatting and a quick fix all served by the file the relative
  *   value names.
  */
@@ -693,11 +693,11 @@ async function runSetupValueSession({
     join(consumer, "package.json"),
     `${JSON.stringify(
       {
-        name: "oxc-tsrx-setup-value-proof",
+        name: "oxc-tsui-setup-value-proof",
         private: true,
         type: "module",
         devDependencies: {
-          "@tsrx/oxc": toolchainVersion,
+          "@markless/oxc": toolchainVersion,
           [COLLIDER]: COLLIDER_VERSION,
         },
       },
@@ -713,7 +713,7 @@ async function runSetupValueSession({
     { cwd: consumer, env: environment },
   );
 
-  const providerReal = await realpath(join(consumer, "node_modules/@tsrx/oxc"));
+  const providerReal = await realpath(join(consumer, "node_modules/@markless/oxc"));
   const initialShim = await linterShimOwner(consumer, providerReal);
   assert.equal(
     initialShim.present && !initialShim.ours,
@@ -731,7 +731,7 @@ async function runSetupValueSession({
   });
   await mustRun(
     process.execPath,
-    [join(consumer, "node_modules/@tsrx/oxc/bin/oxc-tsrx"), "setup"],
+    [join(consumer, "node_modules/@markless/oxc/bin/oxc-tsui"), "setup"],
     { cwd: consumer, env: environment },
   );
 
@@ -760,12 +760,12 @@ async function runSetupValueSession({
 
   const suiteEnvironment = (mode) =>
     cleanEnvironment(consumer, registry.url, {
-      OXC_TSRX_SUITE_MODE: mode,
-      OXC_TSRX_SETUP_VALUE_ROOT: consumer,
-      OXC_TSRX_EXPECTED_EDITOR_VALUE: EDITOR_VALUE,
-      OXC_TSRX_EDITOR_FILE: fixtures.tsrxPath,
-      OXC_TSRX_ORDINARY_EDITOR_FILE: fixtures.ordinaryPath,
-      OXC_TSRX_EXPECTED_EXTENSION_PATH: officialExtension,
+      OXC_TSUI_SUITE_MODE: mode,
+      OXC_TSUI_SETUP_VALUE_ROOT: consumer,
+      OXC_TSUI_EXPECTED_EDITOR_VALUE: EDITOR_VALUE,
+      OXC_TSUI_EDITOR_FILE: fixtures.tsuiPath,
+      OXC_TSUI_ORDINARY_EDITOR_FILE: fixtures.ordinaryPath,
+      OXC_TSUI_EXPECTED_EXTENSION_PATH: officialExtension,
     });
 
   await launchEditor({
@@ -843,7 +843,7 @@ async function main() {
       scriptNode(),
       [
         "scripts/package-native.ts",
-        // The editor lanes never import `@tsrx/oxc/parser`, and building the
+        // The editor lanes never import `@markless/oxc/parser`, and building the
         // addon is a separate `build:parser-native` step this proof does not
         // ask for. `tests/packaging/clean-install.test.mjs` opts out the same
         // way.
@@ -878,10 +878,10 @@ async function main() {
       join(consumer, "package.json"),
       `${JSON.stringify(
         {
-          name: "oxc-tsrx-official-extension-proof",
+          name: "oxc-tsui-official-extension-proof",
           private: true,
           type: "module",
-          dependencies: { "@tsrx/oxc": "0.26.0" },
+          dependencies: { "@markless/oxc": "0.26.0" },
         },
         null,
         2,
@@ -894,22 +894,22 @@ async function main() {
     );
     await mustRun(
       process.execPath,
-      [join(consumer, "node_modules/@tsrx/oxc/bin/oxc-tsrx"), "setup"],
+      [join(consumer, "node_modules/@markless/oxc/bin/oxc-tsui"), "setup"],
       { cwd: consumer, env: environment },
     );
 
     const installedOxlint = await realpath(join(consumer, "node_modules/.bin/oxlint"));
     assert.equal(
       installedOxlint,
-      await realpath(join(consumer, "node_modules/@tsrx/oxc/bin/oxlint")),
+      await realpath(join(consumer, "node_modules/@markless/oxc/bin/oxlint")),
       "the official extension must discover the public package's oxlint launcher",
     );
     const directDependencies = JSON.parse(
       await readFile(join(consumer, "package.json"), "utf8"),
     ).dependencies;
-    assert.deepEqual(directDependencies, { "@tsrx/oxc": "0.26.0" });
+    assert.deepEqual(directDependencies, { "@markless/oxc": "0.26.0" });
 
-    const { ordinaryPath, tsrxPath } = await writeWorkspaceFixtures(consumer, {
+    const { ordinaryPath, tsuiPath } = await writeWorkspaceFixtures(consumer, {
       "oxc.enable.oxlint": true,
       "oxc.enable.oxfmt": false,
       "oxc.requireConfig": false,
@@ -921,9 +921,9 @@ async function main() {
       extensionDevelopmentPath: officialExtension,
       extensionTestsPath: join(root, "tests/editor/official-oxc-toolchain-suite.cjs"),
       extensionTestsEnv: cleanEnvironment(consumer, registry.url, {
-        OXC_TSRX_EDITOR_FILE: tsrxPath,
-        OXC_TSRX_ORDINARY_EDITOR_FILE: ordinaryPath,
-        OXC_TSRX_EXPECTED_EXTENSION_PATH: officialExtension,
+        OXC_TSUI_EDITOR_FILE: tsuiPath,
+        OXC_TSUI_ORDINARY_EDITOR_FILE: ordinaryPath,
+        OXC_TSUI_EXPECTED_EXTENSION_PATH: officialExtension,
       }),
       launchArgs: [
         consumer,
@@ -945,10 +945,10 @@ async function main() {
       join(discovery, "package.json"),
       `${JSON.stringify(
         {
-          name: "oxc-tsrx-install-only-discovery-proof",
+          name: "oxc-tsui-install-only-discovery-proof",
           private: true,
           type: "module",
-          dependencies: { "@tsrx/oxc": "0.26.0" },
+          dependencies: { "@markless/oxc": "0.26.0" },
         },
         null,
         2,
@@ -962,7 +962,7 @@ async function main() {
 
     // Nothing else runs in this workspace. `.bin` is removed outright so the
     // compatibility route the official extension normally takes cannot exist, and
-    // `oxc-tsrx setup` is never invoked, so none of its facades are installed.
+    // `oxc-tsui setup` is never invoked, so none of its facades are installed.
     await rm(join(discovery, "node_modules/.bin"), { recursive: true, force: true });
     await assertMissing(
       join(discovery, "node_modules/.bin"),
@@ -971,12 +971,12 @@ async function main() {
     for (const facade of ["oxlint", "oxfmt", "oxc-parser"]) {
       await assertMissing(
         join(discovery, "node_modules", facade),
-        `${facade} exists without oxc-tsrx setup`,
+        `${facade} exists without oxc-tsui setup`,
       );
     }
 
-    const discoveredHost = join(discovery, "node_modules/@tsrx/oxc/bin/oxlint");
-    const discoveredServer = join(discovery, "node_modules/@tsrx/oxc/bin/oxc-tsrx-lsp");
+    const discoveredHost = join(discovery, "node_modules/@markless/oxc/bin/oxlint");
+    const discoveredServer = join(discovery, "node_modules/@markless/oxc/bin/oxc-tsui-lsp");
     await access(discoveredHost);
     await access(discoveredServer);
 
@@ -1032,14 +1032,14 @@ async function main() {
         // login shell's, which would discard the shadowed `PATH` above. Pointing
         // `SHELL` at a path that does not exist makes it keep this one.
         SHELL: join(temporary, "absent-login-shell"),
-        OXC_TSRX_SUITE_MODE: "discovery",
-        OXC_TSRX_DISCOVERY_ROOT: discovery,
-        OXC_TSRX_EXPECTED_DEPENDENCIES: JSON.stringify({ "@tsrx/oxc": toolchainVersion }),
-        OXC_TSRX_PATH_DECOY_DIR: decoys,
-        OXC_TSRX_PATH_DECOY_MARKER: decoyMarker,
-        OXC_TSRX_EDITOR_FILE: discoveryFixtures.tsrxPath,
-        OXC_TSRX_ORDINARY_EDITOR_FILE: discoveryFixtures.ordinaryPath,
-        OXC_TSRX_EXPECTED_EXTENSION_PATH: officialExtension,
+        OXC_TSUI_SUITE_MODE: "discovery",
+        OXC_TSUI_DISCOVERY_ROOT: discovery,
+        OXC_TSUI_EXPECTED_DEPENDENCIES: JSON.stringify({ "@markless/oxc": toolchainVersion }),
+        OXC_TSUI_PATH_DECOY_DIR: decoys,
+        OXC_TSUI_PATH_DECOY_MARKER: decoyMarker,
+        OXC_TSUI_EDITOR_FILE: discoveryFixtures.tsuiPath,
+        OXC_TSUI_ORDINARY_EDITOR_FILE: discoveryFixtures.ordinaryPath,
+        OXC_TSUI_EXPECTED_EXTENSION_PATH: officialExtension,
       }),
       launchArgs: [
         discovery,
@@ -1087,7 +1087,7 @@ async function main() {
 
     // ---------------------------------------------------------------------------
     // The direct-dependency session: the project's own official Oxlint keeps the
-    // command name, and the editor still serves .tsrx.
+    // command name, and the editor still serves .tsui.
     // ---------------------------------------------------------------------------
 
     await runDirectDependencySession({

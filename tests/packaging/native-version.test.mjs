@@ -21,16 +21,16 @@ function run(executable, args) {
 const executable = join(
   root,
   "target/release",
-  process.platform === "win32" ? "oxc-tsrx.exe" : "oxc-tsrx",
+  process.platform === "win32" ? "oxc-tsui.exe" : "oxc-tsui",
 );
 
 // One multi-call binary answers to all three tool identities. Each is reachable
 // two ways, and both have to keep working: an explicit subcommand, and `argv[0]`
 // for anything that still execs the old file name.
 const tools = [
-  { name: "oxc-tsrx", subcommand: [] },
-  { name: "oxc-tsrx-fmt", subcommand: ["fmt"] },
-  { name: "oxc-tsrx-lsp", subcommand: ["lsp"] },
+  { name: "oxc-tsui", subcommand: [] },
+  { name: "oxc-tsui-fmt", subcommand: ["fmt"] },
+  { name: "oxc-tsui-lsp", subcommand: ["lsp"] },
 ];
 
 for (const tool of tools) {
@@ -44,7 +44,7 @@ for (const tool of tools) {
 test("the explicit lint subcommand selects the same tool as no subcommand", async () => {
   const { stdout, stderr } = await run(executable, ["lint", "--version"]);
   assert.equal(stderr, "");
-  assert.equal(stdout, `oxc-tsrx ${version} (OXC ${revision})\n`);
+  assert.equal(stdout, `oxc-tsui ${version} (OXC ${revision})\n`);
 });
 
 test("argv[0] selects a tool for anything that still execs an old binary name", async (t) => {
@@ -52,7 +52,7 @@ test("argv[0] selects a tool for anything that still execs an old binary name", 
     t.skip("Windows shims resolve to the real file name; the subcommand form covers it");
     return;
   }
-  const directory = await mkdtemp(join(tmpdir(), "oxc-tsrx-argv0-"));
+  const directory = await mkdtemp(join(tmpdir(), "oxc-tsui-argv0-"));
   try {
     for (const tool of tools) {
       const alias = join(directory, tool.name);

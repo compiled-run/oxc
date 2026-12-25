@@ -1,5 +1,5 @@
 //#region src/index.ts
-const extensions = Object.freeze([".tsrx"]);
+const extensions = Object.freeze([".tsui"]);
 const capabilities = Object.freeze([
 	"parser",
 	"lint",
@@ -7,8 +7,8 @@ const capabilities = Object.freeze([
 	"languageServer"
 ]);
 const toolchain = Object.freeze({
-	name: "@tsrx/oxc",
-	language: "tsrx",
+	name: "@markless/oxc",
+	language: "tsui",
 	extensions,
 	capabilities
 });

@@ -25,8 +25,8 @@ function run(executable, args) {
 }
 
 async function withParser(callback) {
-  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsrx-utf16-lazy-"));
-  const previous = process.env.OXC_TSRX_PARSER_ADDON;
+  const temporary = await mkdtemp(join(tmpdir(), "oxc-tsui-utf16-lazy-"));
+  const previous = process.env.OXC_TSUI_PARSER_ADDON;
   try {
     const addon = join(temporary, "parser.node");
     await run(scriptNode(), [
@@ -35,12 +35,12 @@ async function withParser(callback) {
       "--out",
       addon,
     ]);
-    process.env.OXC_TSRX_PARSER_ADDON = addon;
+    process.env.OXC_TSUI_PARSER_ADDON = addon;
     const parser = await import(`../../packages/toolchain/dist/parser.js?utf16=${Date.now()}`);
     return await callback(parser);
   } finally {
-    if (previous === undefined) delete process.env.OXC_TSRX_PARSER_ADDON;
-    else process.env.OXC_TSRX_PARSER_ADDON = previous;
+    if (previous === undefined) delete process.env.OXC_TSUI_PARSER_ADDON;
+    else process.env.OXC_TSUI_PARSER_ADDON = previous;
     await removeAddonFixture(temporary);
   }
 }
@@ -62,7 +62,7 @@ function findNode(rootValue, type) {
 test("the Node boundary preserves astral offsets and opaque lone surrogate halves exactly", async () => {
   await withParser(async ({ parse, parseSync }) => {
     const unicode = "/*😀*/ import x from \"m😀\";\r\nexport function Viéw() @{ <main title=\"é😀\">T😀</main> }";
-    const unicodeResult = parseSync("Unicode.tsrx", unicode);
+    const unicodeResult = parseSync("Unicode.tsui", unicode);
     assert.equal(unicodeResult.errors.length, 0);
     assert.equal(unicodeResult.program.start, 0);
     assert.equal(unicodeResult.program.end, unicode.length);
@@ -75,8 +75,8 @@ test("the Node boundary preserves astral offsets and opaque lone surrogate halve
     for (const unit of [0xd800, 0xdc00]) {
       const surrogate = String.fromCharCode(unit);
       const source = `/*c${surrogate}*/ const value="q${surrogate}"; function View() @{ <main>x${surrogate}<style>.x{content:"s${surrogate}"}</style></main> }`;
-      const sync = parseSync("Opaque.tsrx", source);
-      const asyncResult = await parse("Opaque.tsrx", source);
+      const sync = parseSync("Opaque.tsui", source);
+      const asyncResult = await parse("Opaque.tsui", source);
       assert.equal(sync.errors.length, 0);
       assert.equal(asyncResult.errors.length, 0);
       assert.equal(sync.comments[0].value.charCodeAt(1), unit);
@@ -91,12 +91,12 @@ test("the Node boundary preserves astral offsets and opaque lone surrogate halve
   });
 });
 
-test("TypeScript fields reconstructed inside TSRX bodies keep authored UTF-16 spans", async () => {
+test("TypeScript fields reconstructed inside TSUI bodies keep authored UTF-16 spans", async () => {
   await withParser(async ({ parseSync }) => {
     const source =
       "/*😀*/ export function View(props: { value: string }) @{ const label: string = props.value; <p>{label}</p> }";
-    const result = parseSync("TypedUnicode.tsrx", source, {
-      lang: "tsrx",
+    const result = parseSync("TypedUnicode.tsui", source, {
+      lang: "tsui",
       astType: "ts",
     });
 
@@ -116,12 +116,12 @@ test("TypeScript fields reconstructed inside TSRX bodies keep authored UTF-16 sp
   });
 });
 
-test("JSX block comments inside keyed TSRX loops have authored spans", async () => {
+test("JSX block comments inside keyed TSUI loops have authored spans", async () => {
   await withParser(async ({ parseSync }) => {
     const source =
       "function ItemList({ items }) @{\n\t<ul>\n\t\t@for (const item of items; key item.id) {\n\t\t\t{\n\t\t\t\t/* distinct */\n\t\t\t}\n\t\t\t<li>x</li>\n\t\t}\n\t</ul>\n}";
-    const result = parseSync("CommentedLoop.tsrx", source, {
-      lang: "tsrx",
+    const result = parseSync("CommentedLoop.tsui", source, {
+      lang: "tsui",
       astType: "ts",
     });
 
@@ -141,7 +141,7 @@ test("active lone surrogates fail closed at their exact UTF-16 unit and null is 
     for (const unit of [0xd800, 0xdc00]) {
       const surrogate = String.fromCharCode(unit);
       const source = `const value=${surrogate};`;
-      const result = parseSync("Active.tsrx", source);
+      const result = parseSync("Active.tsui", source);
       const descriptorsBefore = Object.fromEntries(
         ["program", "module", "comments", "errors"].map((name) => [
           name,
@@ -168,7 +168,7 @@ test("active lone surrogates fail closed at their exact UTF-16 unit and null is 
         assert.equal(Object.hasOwn(descriptor, "writable"), false);
       }
 
-      const asyncResult = await parse("Active.tsrx", source);
+      const asyncResult = await parse("Active.tsui", source);
       assert.equal(asyncResult.program, null);
       assert.equal(asyncResult.module, null);
       assert.deepEqual(asyncResult.errors, errors);
@@ -182,7 +182,7 @@ test("unavailable raw transport fails before parsing with a stable operational c
       () => parseSync("x.js", "let x", { experimentalRawTransfer: true }),
       (error) =>
         error instanceof ParserOperationalError &&
-        error.code === "ERR_TSRX_CAPABILITY_RAW_TRANSFER",
+        error.code === "ERR_TSUI_CAPABILITY_RAW_TRANSFER",
     );
   });
 });
@@ -190,12 +190,12 @@ test("unavailable raw transport fails before parsing with a stable operational c
 test("editor recovery returns authored partial programs through sync and async APIs", async () => {
   await withParser(async ({ parse, parseSync }) => {
     const source = "export function View() @{";
-    const sync = parseSync("View.tsrx", source, { recovery: "editor" });
+    const sync = parseSync("View.tsui", source, { recovery: "editor" });
     assert.notEqual(sync.program, null);
     assert.equal(sync.program.end, source.length);
     assert.ok(sync.errors.length > 0);
 
-    const asyncResult = await parse("View.tsrx", source, { recovery: "editor" });
+    const asyncResult = await parse("View.tsui", source, { recovery: "editor" });
     assert.deepEqual(asyncResult, sync);
   });
 });
