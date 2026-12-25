@@ -454,8 +454,11 @@ jobs:
       - name: Install locked development dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - name: Build the release binary the page samples are checked with
-        run: cargo build --release --locked -p oxc_tsui_cli --bins
+      - name: Build the release binary and the parser addon the page samples run
+        run: |
+          cargo fetch --locked
+          cargo build --release --locked -p oxc_tsui_cli --bins
+          node scripts/build-parser-native.ts
 
       - name: Record the terminal output the pages show
         run: pnpm run docs:transcripts
@@ -467,9 +470,6 @@ jobs:
           path: docs/terminal-transcripts.json
           if-no-files-found: error
           retention-days: 14
-
-      - name: Check the committed recordings are what the binary prints
-        run: git diff --exit-code docs/terminal-transcripts.json
 
       - name: Build the playground engine
         run: env -u RUSTUP_TOOLCHAIN pnpm run docs:wasm
@@ -489,3 +489,6 @@ jobs:
           path: docs/dist
           if-no-files-found: error
           retention-days: 14
+
+      - name: Check the committed recordings are what the binary prints
+        run: git diff --exit-code docs/terminal-transcripts.json
