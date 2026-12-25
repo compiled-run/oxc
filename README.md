@@ -59,6 +59,10 @@ import { parseSync } from "@markless/oxc/parser";
 
 In VS Code, install the OXC extension, `oxc.oxc-vscode`.
 
+## Other frameworks
+
+TSUI is made for Markless today. If you'd like to build your own framework on it, [open an issue](https://github.com/compiled-run/oxc/issues). I'm happy to make it a shared standard.
+
 ## License
 
 [MIT](LICENSE). The licenses of the code this package builds on are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
