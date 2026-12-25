@@ -40,11 +40,11 @@ export function TaskList({ tasks, ready }: { tasks: Task[]; ready: boolean }) @{
   @if (ready) {
     <ul class="tasks">
       @for (const task of tasks) {
-        <li>{task.label}</li>;
+        <li>{task.label}</li>
       }
-    </ul>;
+    </ul>
   } @else {
-    <p>Loading tasks</p>;
+    <p>Loading tasks</p>
   }
 }
 ```
@@ -121,7 +121,7 @@ type Task = { id: string; label: string; done: boolean };
 export function TaskFeed({ tasks }: { tasks: Task[] }) @{
   const rows = tasks.map((task) => <li>{task.label}</li>);
 
-  <ul class="feed">{rows}</ul>;
+  <ul class="feed">{rows}</ul>
 }
 ```
 

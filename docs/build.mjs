@@ -1592,8 +1592,8 @@ const RULE_SEES = [
     label: 'Control blocks',
     summary:
       'TSUI control syntax is already compiled away, so a rule keyed on <code>JSXForExpression</code> never fires. Your rule does visit the compiled statement, but a report on one is dropped, because its span covers text the copy wrote.',
-    yours: '@for (const task of tasks) {\n  <li>{task.label}</li>;\n}',
-    copy: 'for (const task of tasks) {\n  <li>{task.label}</li>;\n}',
+    yours: '@for (const task of tasks) {\n  <li>{task.label}</li>\n}',
+    copy: 'for (const task of tasks) {\n  <li>{task.label}</li>\n}',
     note: 'Measured one rule per node type: <code>JSXElement</code> reported 7 and dropped 0, while <code>IfStatement</code>, <code>SwitchStatement</code>, and <code>FunctionDeclaration</code> each reported 0 and dropped 1.',
   },
   {
