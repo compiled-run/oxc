@@ -1517,7 +1517,9 @@ mod tests {
             "        <></>\n",
             "      }\n",
             "    } @else {\n",
-            "      <{tag}>none</{tag}>\n",
+            "      <{tag}>\n",
+            "        none\n",
+            "      </{tag}>\n",
             "    }\n",
             "    @switch (count) {\n",
             "      @case 1: {\n",
@@ -2080,7 +2082,7 @@ mod tests {
             "}\n",
         );
         let first = format_text(Path::new("Regex.tsui"), source).unwrap();
-        assert!(first.code.contains("<{ok ? /\\{/ : Tag} />;"));
+        assert!(first.code.contains("<{ok ? /\\{/ : Tag} />\n"));
         assert!(first.code.contains("\n}\n"), "{}", first.code);
         let second = format_text(Path::new("Regex.tsui"), &first.code).unwrap();
         assert_eq!(second.code, first.code);
