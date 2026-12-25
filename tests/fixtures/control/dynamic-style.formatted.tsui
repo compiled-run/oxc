@@ -6,5 +6,5 @@ export function DynamicStyled({ tag, Other }: { tag: string; Other: string }) @{
     <{Other} />
     <style>.card{color:red}.title{font-weight:700}</style>
     <h2 class="title">Done</h2>
-  </section>;
+  </section>
 }

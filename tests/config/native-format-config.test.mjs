@@ -148,7 +148,7 @@ function lastLine(text) {
 }
 
 const FIXTURES = {
-  clean: { ts: "export const value = 1;\n", tsui: "export function Clean() @{\n  <p>a</p>;\n}\n" },
+  clean: { ts: "export const value = 1;\n", tsui: "export function Clean() @{\n  <p>a</p>\n}\n" },
   dirty: {
     ts: "export   const  other=2\n",
     tsui: "export function Dirty( ) @{\n     let x   = 1;\n  <p>b</p>;\n}\n",

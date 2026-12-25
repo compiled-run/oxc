@@ -5,10 +5,10 @@ export function Branch({ ready }: Props) @{
     @if (ready) {
       var legacy = 1;
       debugger;
-      <p>{legacy}</p>;
+      <p>{legacy}</p>
     } @else {
       const unused = 2;
-      <span>no</span>;
+      <span>no</span>
     }
-  </section>;
+  </section>
 }

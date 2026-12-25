@@ -4,8 +4,8 @@
 // silently becomes a no-op, which is exactly how the hero's "Type-aware lint"
 // example went dead. The assertions below turn that drift into a build error.
 
-// Real TSUI hero snippet, highlighted with the actual TSUI grammar. It is
-// written the way people write TSUI, with no `;` after an element.
+// Real TSUI hero snippet, highlighted with the actual TSUI grammar. This is
+// oxc-tsui-fmt's converged output, so the default demo state is format-clean.
 //
 // The outer @if guards on `user`, not on `pending.length`: the @for already
 // owns the empty case through @empty, and guarding the loop on the list's

@@ -90,7 +90,7 @@ const messyCartTsui = `export function Cart({items}:Props) @{
 }
 `
 
-const simpleCounterTsui = `export function Counter({ start }: { start: number }) @{
+const simpleCounterTsui = `export function Counter({start}: {start: number}) @{
   var count = start;
   console.log("mounted");
   debugger;
@@ -646,7 +646,7 @@ const demos = {
 
   'formatting-usage': {
     caption:
-      'Real output, captured at build time. The sample src/Counter.tsui starts with double quotes and no statement semicolons after JSX, so the formatter has work to do.',
+      'Real output, captured at build time. The sample src/Counter.tsui starts with double quotes and sloppy spacing, so the formatter has work to do.',
     files: {
       'src/Counter.tsui': simpleCounterTsui,
       'src/View.tsx': viewTsx,

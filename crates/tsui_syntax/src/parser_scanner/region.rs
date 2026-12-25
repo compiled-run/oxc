@@ -148,14 +148,19 @@ impl Scanner<'_> {
                     // the element is scanned, so an element nested inside this one's expression
                     // children lands after it and the list stays in source order; a rollback
                     // truncates it with everything else.
-                    if matches!(
+                    let statement = matches!(
                         self.code_context(index, root_control_start),
                         ControlContext::Statement
-                    ) {
-                        self.markup_statements.push(to_u32(index)?);
+                    )
+                    .then_some(self.markup_statements.len());
+                    if statement.is_some() {
+                        self.markup_statements.push(ByteSpan::new(to_u32(index)?, to_u32(index)?));
                     }
                     match self.scan_jsx_element(index) {
                         Ok(end) => {
+                            if let Some(slot) = statement {
+                                self.markup_statements[slot].end = to_u32(end)?;
+                            }
                             self.last_markup_end = end;
                             if case_body && delimiters.len() == 1 {
                                 case_markup_end = Some(end);

@@ -29,13 +29,13 @@ pub(crate) struct Scanner<'a> {
     pub(super) style_blocks: Vec<StyleBlock>,
     pub(super) script_blocks: Vec<ScriptBlock>,
     pub(super) statement_boundaries: Vec<u32>,
-    /// Offsets of every markup opening scanned at statement position, in source order: the
+    /// Every markup element scanned at statement position, in source order of its opening: the
     /// `<` that `scan_region` admitted where a statement may begin rather than inside an
     /// expression or as a JSX child. An element nested in another element's expression children
     /// (a callback body, a render attribute) is recorded after its enclosing element, because
     /// each opening is pushed before its element is scanned. The formatter lift consults this
-    /// list before dropping an ASI guard Oxfmt printed in front of one.
-    pub(super) markup_statements: Vec<u32>,
+    /// list before dropping the ASI guard Oxfmt printed in front of one or the `;` it printed after.
+    pub(super) markup_statements: Vec<ByteSpan>,
     /// One past the `>` of the last markup element `scan_region` read, or `usize::MAX` before
     /// the first. A line-leading control right after it follows a complete element, so
     /// `token_demands_an_operand` reads that `>` as a close rather than an operator; a byte walk
@@ -107,12 +107,12 @@ impl<'a> Scanner<'a> {
         Ok(self.into_overlay(source_len))
     }
 
-    /// [`Self::finish`], also handing back the statement-position markup openings the scan
+    /// [`Self::finish`], also handing back the statement-position markup elements the scan
     /// admitted. The overlay itself does not carry them: they are a fact about one scan of one
     /// text, consumed by the formatter lift and nothing else.
     pub(crate) fn finish_with_markup_statements(
         mut self,
-    ) -> Result<(Overlay, Vec<u32>), ProjectionError> {
+    ) -> Result<(Overlay, Vec<ByteSpan>), ProjectionError> {
         let source_len = to_u32(self.bytes.len())?;
         self.scan_region(0, None)?;
         let markup_statements = std::mem::take(&mut self.markup_statements);

@@ -1259,7 +1259,7 @@ export async function initDemo(panel) {
   const scenarios = {
     clean: {
       make: () => original,
-      note: 'The clean example: oxlint finds nothing.',
+      note: 'The clean example: oxlint finds nothing, and oxfmt changes nothing.',
     },
     lint: {
       make: lintVariant,

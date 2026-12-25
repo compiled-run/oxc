@@ -5,14 +5,14 @@ export function SwitchView({ status }: { status: Status }) @{
       @case 0: {
         var legacy = 1;
         debugger;
-        <p>{legacy}</p>;
+        <p>{legacy}</p>
       }
       @default: {
-        <strong>Other</strong>;
+        <strong>Other</strong>
       }
       @case 1: {
-        <em>Ready</em>;
+        <em>Ready</em>
       }
     }
-  </main>;
+  </main>
 }

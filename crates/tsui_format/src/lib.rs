@@ -908,7 +908,7 @@ mod tests {
                 "    // <b>x</b>\n",
                 "    /* {a} */\n",
                 "    <i>y</i>\n",
-                "  </div>;\n",
+                "  </div>\n",
                 "}\n",
                 "\n",
                 "export function Plain() {\n",
@@ -935,7 +935,7 @@ mod tests {
         let first = format_text(Path::new("App.tsui"), source).unwrap();
         assert_eq!(
             first.code,
-            "export function App() @{\n  <p className=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\">\n    <b>qqqqqqqqqqqqqqqqqqqqqqq</b> /* a */ xxxxxxxxxxxxxxxxxxxxx <i>y</i>\n  </p>;\n}\n"
+            "export function App() @{\n  <p className=\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\">\n    <b>qqqqqqqqqqqqqqqqqqqqqqq</b> /* a */ xxxxxxxxxxxxxxxxxxxxx <i>y</i>\n  </p>\n}\n"
         );
         assert_eq!(format_text(Path::new("App.tsui"), &first.code).unwrap().code, first.code);
 
@@ -954,11 +954,11 @@ mod tests {
         for (source, expected) in [
             (
                 "export function App({ x }) @{\n\t<div>\n\t\t@if (x) {\n\t\t\t<i />\n\t\t} // e\n\t\t/* a *//* b */\n\t\t/*\n\t\t * x\n\t\t */\n\t\ty\n\t</div>\n}\n",
-                "export function App({ x }) @{\n  <div>\n    @if (x) {\n      <i />;\n    } // e\n    /* a *//* b */\n    /*\n     * x\n     */\n    y\n  </div>;\n}\n",
+                "export function App({ x }) @{\n  <div>\n    @if (x) {\n      <i />\n    } // e\n    /* a *//* b */\n    /*\n     * x\n     */\n    y\n  </div>\n}\n",
             ),
             (
                 "export function App() @{\r\t<p>\r\t\ta // c\r\t\tb\r\t</p>\r}\r",
-                "export function App() @{\n  <p>\n    a // c\n    b\n  </p>;\n}\n",
+                "export function App() @{\n  <p>\n    a // c\n    b\n  </p>\n}\n",
             ),
         ] {
             let first = format_text(Path::new("App.tsui"), source).unwrap();
@@ -989,11 +989,11 @@ mod tests {
         for (source, expected) in [
             (
                 "export function App() @{\n  <div> /* c */\n    <b />\n  </div>\n}\n",
-                "export function App() @{\n  <div>\n    {\" \"}\n    /* c */\n    <b />\n  </div>;\n}\n",
+                "export function App() @{\n  <div>\n    {\" \"}\n    /* c */\n    <b />\n  </div>\n}\n",
             ),
             (
                 "export function App() @{\n  <div> // c\n    <b />\n  </div>\n}\n",
-                "export function App() @{\n  <div>\n    {\" \"}\n    // c\n    <b />\n  </div>;\n}\n",
+                "export function App() @{\n  <div>\n    {\" \"}\n    // c\n    <b />\n  </div>\n}\n",
             ),
         ] {
             let first = format_text(Path::new("App.tsui"), source).unwrap();
@@ -1037,15 +1037,15 @@ mod tests {
                 "    <p>></p>\n",
                 "    <code>@else</code> <code>@empty</code> me@catch.com\n",
                 "    @if (x) {\n",
-                "      <p>c > d</p>;\n",
+                "      <p>c > d</p>\n",
                 "    } @else {\n",
-                "      <p>@pending > none</p>;\n",
+                "      <p>@pending > none</p>\n",
                 "    }\n",
                 "    <p>\n",
                 "      a very long line of text with many words that will surely need to wrap > past the print width\n",
                 "      > limit\n",
                 "    </p>\n",
-                "  </div>;\n",
+                "  </div>\n",
                 "}\n",
                 "\n",
                 "export function Plain() {\n",
@@ -1089,7 +1089,7 @@ mod tests {
                 "      {id}\n",
                 "    </{tag}>\n",
                 "    <a {href} {/* note */ href} {class} {this} />\n",
-                "  </div>;\n",
+                "  </div>\n",
                 "}\n",
                 "\n",
                 "export function link({ href }) {\n",
@@ -1136,7 +1136,7 @@ mod tests {
                 "  <main>\n",
                 "    <List<string> items={items} />\n",
                 "    <List<string>>{\"a\"}</List>\n",
-                "  </main>;\n",
+                "  </main>\n",
                 "}\n",
             )
         );
@@ -1148,10 +1148,7 @@ mod tests {
         // without a `;` is markup, not a comparison.
         let source = "export function App() @{\n\tconst x = 1\n\t<List<string> />\n}\n";
         let first = format_text(Path::new("App.tsui"), source).unwrap();
-        assert_eq!(
-            first.code,
-            "export function App() @{\n  const x = 1;\n  <List<string> />;\n}\n"
-        );
+        assert_eq!(first.code, "export function App() @{\n  const x = 1;\n  <List<string> />\n}\n");
     }
 
     #[test]
@@ -1496,13 +1493,71 @@ mod tests {
             format_text_with_options(Path::new("Outer.tsui"), &first.code, Some(&options)).unwrap();
         assert_eq!(second.code, first.code);
 
-        // The same shape under `semi: true` keeps its trailing semicolons and gains no guard.
+        // The same shape under `semi: true` gains no guard and no `;` behind an element either.
         let options = root_options(&json!({ "semi": true }));
         let first =
             format_text_with_options(Path::new("Outer.tsui"), nested, Some(&options)).unwrap();
-        assert!(first.code.contains("      <span />;\n"), "{}", first.code);
-        assert!(first.code.contains("      <i />;\n"), "{}", first.code);
+        assert!(first.code.contains("      <span />\n"), "{}", first.code);
+        assert!(first.code.contains("      <i />\n"), "{}", first.code);
         assert!(!first.code.contains(";<"), "{}", first.code);
+    }
+
+    #[test]
+    fn an_element_that_stands_on_its_own_gets_no_semicolon() {
+        // Through the real formatter, with and without the author's `;`, in every kind of block.
+        // The places one by one are in `tsui_syntax`'s `format_round_trip` tests.
+        let expected = concat!(
+            "export function View({ items, tag }) @{\n",
+            "  const count = items.length;\n",
+            "  <section>\n",
+            "    @if (count > 0) {\n",
+            "      @for (const item of items; key item.id) {\n",
+            "        <Row {item} />\n",
+            "      } @empty {\n",
+            "        <></>\n",
+            "      }\n",
+            "    } @else {\n",
+            "      <{tag}>\n",
+            "        none\n",
+            "      </{tag}>\n",
+            "    }\n",
+            "    @switch (count) {\n",
+            "      @case 1: {\n",
+            "        <i>one</i>\n",
+            "      }\n",
+            "      @default: {\n",
+            "        <b>more</b>\n",
+            "      }\n",
+            "    }\n",
+            "    @try {\n",
+            "      <Late />\n",
+            "    } @pending {\n",
+            "      <Wait />\n",
+            "    } @catch (error) {\n",
+            "      <p>{String(error)}</p>\n",
+            "    }\n",
+            "  </section>\n",
+            "  <style>.a{color:red}</style>\n",
+            "}\n",
+            "\n",
+            "function plain(a) {\n",
+            "  const b = <i />;\n",
+            "  <p>{b}</p>;\n",
+            "  [a].forEach(use);\n",
+            "  return <b />;\n",
+            "}\n",
+        );
+        let written_with = expected.replace(" />\n", " />;\n").replace("</p>\n", "</p>;\n");
+        assert_ne!(written_with, expected);
+        for options in [json!({}), json!({ "semi": true })] {
+            let options = root_options(&options);
+            for source in [expected, written_with.as_str()] {
+                let formatted =
+                    format_text_with_options(Path::new("View.tsui"), source, Some(&options))
+                        .unwrap();
+                assert_eq!(formatted.code, expected);
+            }
+        }
     }
 
     #[test]
@@ -1575,11 +1630,11 @@ mod tests {
             format_text_with_options(Path::new("Plain.tsui"), plain, Some(&options)).unwrap();
         assert_eq!(formatted.code, plain);
 
-        // `semi: true` is what it was: a trailing semicolon per statement and no guard.
+        // `semi: true` ends every other statement with a `;`, and prints no guard.
         let options = root_options(&json!({ "semi": true, "useTabs": true }));
         let formatted =
             format_text_with_options(Path::new("Hazards.tsui"), hazards, Some(&options)).unwrap();
-        assert!(formatted.code.contains("\t<p>{a}</p>;\n"), "{}", formatted.code);
+        assert!(formatted.code.contains("\t<p>{a}</p>\n"), "{}", formatted.code);
         assert!(formatted.code.contains("\t[a].forEach(use);\n"), "{}", formatted.code);
         assert!(!formatted.code.contains(";<"), "{}", formatted.code);
     }
@@ -2027,7 +2082,7 @@ mod tests {
             "}\n",
         );
         let first = format_text(Path::new("Regex.tsui"), source).unwrap();
-        assert!(first.code.contains("<{ok ? /\\{/ : Tag} />;"));
+        assert!(first.code.contains("<{ok ? /\\{/ : Tag} />\n"));
         assert!(first.code.contains("\n}\n"), "{}", first.code);
         let second = format_text(Path::new("Regex.tsui"), &first.code).unwrap();
         assert_eq!(second.code, first.code);
