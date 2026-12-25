@@ -13,7 +13,7 @@ use crate::diagnostics::ProjectionError;
 use super::{format::FormatProjection, marker::structural_fingerprint};
 use case_expressions::lift_case_expressions;
 use embedded::lift_embedded;
-use guards::lift_markup_guards;
+use guards::lift_markup_semicolons;
 use parser::lift_parser_scaffolds;
 use scaffold::lift_scaffolds;
 use text_comments::lift_text_comments;
@@ -86,7 +86,7 @@ pub fn lift_formatted(
     if lifted.contains(&projection.prefix) {
         return Err(ProjectionError::MarkerResidual);
     }
-    let (lifted, rescanned) = lift_markup_guards(lifted)?;
+    let (lifted, rescanned) = lift_markup_semicolons(lifted)?;
     if structural_fingerprint(&rescanned) != projection.shape_fingerprint {
         return Err(ProjectionError::StructuralMismatch);
     }

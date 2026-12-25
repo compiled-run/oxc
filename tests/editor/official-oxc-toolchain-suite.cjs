@@ -169,7 +169,7 @@ async function runCompatibility() {
       (text) =>
         text.includes("export function View() @{") &&
         text.includes("var count = 0;") &&
-        text.includes("<button>{count}</button>;"),
+        text.includes("<button>{count}</button>\n"),
       "formatted authored TSUI",
     );
   });
@@ -913,7 +913,7 @@ async function runSetupValue(mode) {
       (text) =>
         text.includes("export function View() @{") &&
         text.includes("var count = 0;") &&
-        text.includes("<button>{count}</button>;"),
+        text.includes("<button>{count}</button>\n"),
       "formatted authored TSUI",
     );
   });
